@@ -20,6 +20,7 @@ import {otaPayoutPreview} from './ota-payout-preview.mjs';
 import {signupHref,loginHref} from './signup-links.mjs';
 import {renderPageContext} from './page-context.mjs';
 import {hotelSystems} from './hotel-systems.mjs';
+import {productUpdatesPage} from './product-updates.mjs';
 import {salesChannelCount,salesChannelNames} from './channel-directory.mjs';
 
 const e=escape;
@@ -42,6 +43,7 @@ const otaLogos=[
 const commonLinks={integrations:['/integrations','інтеграції'],calendar:['/hotel-booking-calendar','календар бронювань'],checkin:['/hotel-check-in','підготовка до заїзду'],operations:['/hotel-operations','операційні процеси'],communication:['/guest-communication','комунікація з гостем'],automation:['/hotel-automation','автоматизація процесів'],pricing:['/pricing','тарифи'],registration:['/sign-up','як почати роботу']};
 
 const pages={
+ '/updates':productUpdatesPage,
  '/compare/pms-vs-excel':{
   title:'PMS чи Excel для обліку бронювань готелю | VDALO',
   description:'Перевірте нову бронь, перенесення й скасування в Excel та в календарі VDALO. Дізнайтеся, що синхронізується з каналами та як працює команда.',
@@ -324,6 +326,7 @@ const seoRelatedPages={
   ['/blog/yak-obraty-pms-dlya-gotelyu','Питання перед вибором PMS']
  ],
  '/about':[
+  ['/updates','Оновлення VDALO'],
   ['/authors','Автори матеріалів VDALO'],
   ['/blog','Статті та практичні кейси'],
   ['/cases','Кейси готельних процесів']
@@ -335,6 +338,7 @@ const seoRelatedPages={
  ]
 };
 Object.assign(seoRelatedPages, {
+ '/updates':[['/about','Команда й підхід VDALO'],['/solutions','Можливості VDALO для вашого об’єкта'],['/blog','Практичні матеріали для готельєрів']],
  '/compare/pms-vs-excel':[['/tools/hotel-booking-calendar-excel/','Шахівниця Excel на тиждень'],['/blog/perehid-na-pms-bez-vtraty-danyh','Як підготувати перенесення даних']],
  '/help':[['/hotel-booking-calendar','Календар бронювань'],['/contact','Звернутися до команди VDALO']],
  '/solutions':[['/hotel-direct-booking','Віджет прямих бронювань'],['/hotel-channel-manager','Канали бронювання'],['/hotel-finance','Фінансовий облік'],['/hotel-site-builder','Конструктор сайту: статус розробки'],['/hotel-pms-modules','Статуси всіх функцій PMS']],
@@ -462,22 +466,6 @@ const launchPreviewPages={
    ['ПРИЙМАННЯ','Як перевірити імпорт',`<p>У тестовому кабінеті знайдіть очікуваний результат для кожного коду М-01–М-05. Звірте категорію, дати, статус і зміни доступності. У М-02 перевірте відсутність дубля. Для М-04 окремо запишіть, чи перенесено його як скасований, чи залишено у вихідному архіві за погодженим правилом.</p>`],
    ['ПІСЛЯ ПЕРЕНЕСЕННЯ','Де команда працює з новими бронюваннями',`<p>Погодьте дату переходу й ведіть нові записи у <a href="/hotel-booking-calendar#pms">календарі VDALO</a>. Збережіть копію вихідної таблиці для звірки. Для бронювань із підключених каналів перевірте, як у календарі з’являються нові записи, зміни й скасування.</p>`],
    ['','Поширені запитання',`<details><summary>Чи підходить довільна таблиця?</summary><p>Формат перенесення погодьте з командою VDALO. Спочатку зіставте колонки, дати й статуси та перевірте контрольну вибірку.</p></details>`]
-  ]
- },
- '/updates':{
-  title:'Що нового у VDALO | Журнал оновлень',
-  description:'Перегляньте датовані оновлення сайту VDALO, матеріали для готелів і поточні статуси функцій у каталозі PMS.',
-  h1:'Що нового у VDALO',
-  lead:'Перегляньте оновлення сайту й відкрийте потрібну інструкцію. Для функцій PMS звірте статус і доступність у конфігурації вашого об’єкта.',
-  heroCta:'Відкрити інструкції',heroPrimaryHref:'/help',
-  heroSecondary:'Перейти до останніх випусків',heroSecondaryHref:'#recent-updates',
-  heroImage:'vdalo-hotel-team-review.jpg',heroAlt:'Команда готелю звіряє робочі записи поруч із ноутбуком',
-  previewNote:'Внутрішній перегляд. Дати випусків сайту звірено. Для публікації додайте підтверджені дати випусків PMS і погодьте відповідального за журнал.',
-  sections:[
-   ['ПУБЛІЧНИЙ САЙТ','Останні випуски',`<div id="recent-updates"><p>Дати нижче стосуються пакетів оновлення сайту VDALO. Для кожного пакета вказано, де відкривається результат.</p><article><p><time datetime="2026-11-07">7 листопада 2026</time> · Випущено на сайті</p><h3>Практичні матеріали про овербукінг</h3><p>Додано гіди для рецепції та керівника: попередження накладень, звірка доступності та дії після подвійного бронювання. <a href="/blog/overbuking-u-goteli">Відкрити гід про овербукінг</a></p></article><article><p><time datetime="2026-10-30">30 жовтня 2026</time> · Випущено на сайті</p><h3>Довідник і реєстр туристичного збору</h3><p>Додано нові локації, пошук за назвою та позначки стану перевірки. Довідник і реєстр доступні на сайті без кабінету PMS. <a href="/tourist-tax/rates/">Відкрити реєстр зі джерелами</a></p></article></div>`],
-   ['СТАТУС ПРОДУКТУ','Що змінилося для користувача',`<p>Бета й розробка мають окремі статуси у каталозі. Доступ до сценаріїв перевіряйте для свого об’єкта.</p><ul><li><strong>Бета.</strong> PIN для цифрового заїзду перевіряють у погоджених конфігураціях. <a href="/hotel-access-control">Цифрове заселення й PIN</a></li><li><strong>У розробці.</strong> Онлайн-оплата бронювання. <a href="/hotel-direct-booking">Прямі бронювання з сайту</a></li><li><strong>Заплановано.</strong> Оплата на кіоску. <a href="/hotel-access-control">Цифровий доступ і кіоск</a></li></ul>`],
-   ['','Де відкрити функцію',`<p>Знайдіть потрібний сценарій у <a href="/hotel-pms-modules">каталозі модулів</a>. Для відтворення дій скористайтеся <a href="/help">довідковим центром</a>. Якщо потрібна перевірка в кабінеті, опишіть задачу на <a href="/contact">сторінці звернення</a>.</p>`],
-   ['','Поширені запитання',`<details><summary>Чи доступне оновлення в моєму об’єкті?</summary><p>Уточніть тариф, конфігурацію і спосіб підключення. Для бета-сценарію команда погоджує доступ до тесту окремо.</p></details>`]
   ]
  },
  '/demo':{
