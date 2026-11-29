@@ -21,14 +21,17 @@ test('homepage preloads only the displayed responsive property illustration',()=
  assert.ok(srcset&&sizes);
  assert.ok(preloads[0].includes(`imagesrcset="${srcset}"`));
  assert.ok(preloads[0].includes(`imagesizes="${sizes}"`));
- assert.match(image,/src="\/v1\/assets\/home-property-hotels-768\.webp\?/);
+ assert.match(image,/src="\/v1\/assets\/home-property-aparthotels-768\.webp\?/);
  assert.match(image,/width="1200" height="800"/);
  assert.match(image,/fetchpriority="high"/);
  assert.doesNotMatch(image,/loading="lazy"/);
  assert.match(html,/data-property-controls hidden/,'controls appear only once JavaScript initializes them');
 
  const slides=slidesFrom(html);
- assert.equal(slides.length,10);
+ assert.deepEqual(slides.map(slide=>slide.label),[
+  'Апарт-готелі','Готелі','Бази відпочинку','Котеджі й будиночки','Гостьові будинки',
+  'Апартаменти','Глемпінги','Кемпінги','Курортні комплекси','Хостели'
+ ]);
  assert.equal(new Set(slides.map(slide=>slide.label)).size,10);
  assert.equal(new Set(slides.map(slide=>slide.alt)).size,10);
  for(const slide of slides){

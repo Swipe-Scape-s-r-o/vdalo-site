@@ -110,6 +110,7 @@ export const site = {
       "label": "Про VDALO",
       "children": [
         { "label": "Команда", "href": "/about" },
+        { "label": "Оновлення", "href": "/updates" },
         { "label": "Автори", "href": "/authors" },
         { "label": "Партнери та інтегратори", "href": "/partners" },
         { "label": "Контакти", "href": "/contact" }

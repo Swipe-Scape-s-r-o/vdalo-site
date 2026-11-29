@@ -5,14 +5,14 @@ import {escapeHtml as e} from './content-revisions/html-fragments.mjs';
 const sizes = '(max-width: 700px) calc(100vw - 40px), (max-width: 1320px) 51vw, 635px';
 const widths = [480, 768, 1200];
 const slides = [
+  ['aparthotels', 'Апарт-готелі', 'Багатоповерховий апарт-готель із балконами', '/solutions/apartments#aparthotel-workflow'],
   ['hotels', 'Готелі', 'Цегляний готель зі скляним фасадом і відкритим холом', '/solutions#independent-hotel-workflow'],
-  ['cottages', 'Котеджі', 'Дерев’яний котедж із високим трикутним дахом', '/solutions/glamping#cottage-complex-workflow'],
+  ['holiday-parks', 'Бази відпочинку', 'Будиночки бази відпочинку біля води та дерев’яна альтанка', '/solutions#holiday-parks'],
+  ['cottages', 'Котеджі й будиночки', 'Дерев’яний котедж із високим трикутним дахом', '/solutions/glamping#cottage-complex-workflow'],
+  ['guesthouses', 'Гостьові будинки', 'Гостьовий будинок із верандою й садом', '/solutions#guesthouses'],
+  ['apartments', 'Апартаменти', 'Апартаменти зі скляним фасадом та окремими житловими зонами', '/solutions/apartments'],
   ['glamping', 'Глемпінги', 'Два купольні намети глемпінгу на дерев’яних терасах', '/solutions/glamping'],
   ['camping', 'Кемпінги', 'Караван і намет поруч із невеликою спорудою кемпінгу', '/solutions#camping'],
-  ['apartments', 'Апартаменти', 'Апартаменти зі скляним фасадом та окремими житловими зонами', '/solutions/apartments'],
-  ['holiday-parks', 'Бази відпочинку', 'Будиночки бази відпочинку біля води та дерев’яна альтанка', '/solutions#holiday-parks'],
-  ['aparthotels', 'Апарт-готелі', 'Багатоповерховий апарт-готель із балконами', '/solutions/apartments#aparthotel-workflow'],
-  ['guesthouses', 'Гостьові будинки', 'Гостьовий будинок із верандою й садом', '/solutions#guesthouses'],
   ['resorts', 'Курортні комплекси', 'Курортний комплекс із басейном і терасами', '/solutions#resorts'],
   ['hostels', 'Хостели', 'Хостел у розрізі зі спільною спальнею та зоною відпочинку', '/solutions#hostels']
 ].map(([key, label, alt, href]) => {

@@ -220,11 +220,29 @@ test('help instructions link to the working calendar and contact routes', async 
   }
 });
 
+test('product updates use the public route, dated releases and distinct roadmap sections', async () => {
+  const {status, html} = await renderRouteForReview('/updates');
+  assert.equal(status, 200);
+  assert.match(html, /rel="canonical" href="https:\/\/www\.vdalo\.tech\/updates"/);
+  assert.match(html, /<h1>Що нового у VDALO<\/h1>/);
+  assert.doesNotMatch(html, /Внутрішній перегляд/);
+  assert.deepEqual([...html.matchAll(/<time datetime="([^"]+)"/g)].map(([, date]) => date), [
+    '2026-11-07', '2026-10-30'
+  ]);
+  assert.match(html, /id="product-roadmap"[\s\S]*?<h2>На бета-тестуванні<\/h2>/);
+  assert.match(html, /id="in-development"[\s\S]*?<h2>У розробці<\/h2>/);
+  assert.match(html, /id="planned"[\s\S]*?<h2>Заплановано<\/h2>/);
+  assert.match((await renderRouteForReview('/about')).html, /href="\/updates">Оновлення VDALO/);
+  assert.match((await renderRouteForReview('/sitemap.xml')).html, /<loc>https:\/\/www\.vdalo\.tech\/updates<\/loc>/);
+  const staging = await renderRouteForReview('/updates', undefined, {host: 'staging.vdalo.tech'});
+  assert.equal(staging.status, 200);
+  assert.equal(staging.headers['X-Robots-Tag'], 'noindex, nofollow');
+});
+
 test('content drafts require an explicitly enabled loopback request', async (context) => {
   const previews = [
     ['/multi-property-booking-page', /Потрібна жива перевірка/],
     ['/demo', /id="reservation-grid"/],
-    ['/updates', /datetime="2026-11-07"/],
     ['/hotel-process-audit', /id="audit-example"/],
     ['/hotelier-interview', /id="interview-topics"/],
     ['/migration/spreadsheets', /id="migration-csv"/],
@@ -316,11 +334,6 @@ test('content drafts require an explicitly enabled loopback request', async (con
     assert.match(html, /name="robots" content="noindex,nofollow"/);
     assert.match(html, /Внутрішній перегляд/);
     assert.match(html, marker);
-    if (route === '/updates') {
-      assert.match(html, /href="\/help"[^>]*>Відкрити інструкції/);
-      assert.doesNotMatch(html, /href="\/v1\/help"/);
-      assert.equal((await renderRouteForReview('/help')).status, 200);
-    }
     assert.doesNotMatch(html, /rel="canonical"|application\/ld\+json/);
   }
 
