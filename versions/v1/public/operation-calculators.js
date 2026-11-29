@@ -1,3 +1,5 @@
+import {clearToolError,inputErrorText,showToolError} from './tool-field-validation.js';
+
 const money = new Intl.NumberFormat('uk-UA',{style:'currency',currency:'UAH'});
 const number = new Intl.NumberFormat('uk-UA',{maximumFractionDigits:2});
 const cents = value => Math.round(value*100);
@@ -169,16 +171,9 @@ function mount(form,config) {
  const text=form.querySelector('[data-ops-quote]');
  const copy=form.querySelector('[data-ops-copy]');
  const feedback=form.querySelector('[data-ops-feedback]');
- const showError=(field,message)=>{
-  error.textContent=message;
-  if(!field)return;
-  field.setAttribute('aria-invalid','true');
-  field.focus();
- };
  function invalidate() {
-  for(const field of Object.values(fields))field.removeAttribute('aria-invalid');
+  clearToolError(error,Object.values(fields));
   results.hidden=true;
-  error.textContent='';
   if(text)text.value='';
   if(feedback)feedback.textContent='';
  }
@@ -194,15 +189,14 @@ function mount(form,config) {
   invalidate();
   const field=Object.values(fields).find(item=>!item.validity.valid);
   if(field){
-   showError(field,'Заповніть виділене поле в межах, зазначених у формі.');
-   field.reportValidity();
+   showToolError(error,field,inputErrorText(field));
    return;
   }
   const values=Object.fromEntries(Object.entries(fields).map(([key,item])=>[key,!item.required&&item.value===''?null:item.valueAsNumber]));
   const conflict=config.fieldError?.(values);
-  if(conflict){showError(fields[conflict[0]],conflict[1]);return;}
+  if(conflict){showToolError(error,fields[conflict[0]],conflict[1]);return;}
   const result=config.calculate(values);
-  if(result.error){showError(null,result.error);return;}
+  if(result.error){showToolError(error,null,result.error);return;}
   const output=config.values(result);
   for(const element of results.querySelectorAll('[data-ops-output]'))element.textContent=output[element.dataset.opsOutput];
   if(text)text.value=config.copy(result,values);

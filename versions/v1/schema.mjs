@@ -108,13 +108,17 @@ function articleNode(nodes, pathname, canonical, title, description, image) {
     article.author = { '@type': 'Person', '@id': AUTHOR_ID, name: 'Олег Степенєв', url: AUTHOR_URL };
   } else if (source.author) {
     const sourceAuthor = Array.isArray(source.author) ? source.author[0] : source.author;
-    const authorUrl = sourceAuthor.url || (sourceAuthor['@id'] || '').replace(/#person$/, '');
-    article.author = {
-      ...sourceAuthor,
-      '@type': 'Person',
-      ...(authorUrl ? { '@id': `${authorUrl}#person`, url: authorUrl } : { '@id': AUTHOR_ID, url: AUTHOR_URL }),
-      name: sourceAuthor.name || 'Олег Степенєв',
-    };
+    if(nodeTypes(sourceAuthor).has('Organization')){
+      article.author = sourceAuthor;
+    }else{
+      const authorUrl = sourceAuthor.url || (sourceAuthor['@id'] || '').replace(/#person$/, '');
+      article.author = {
+        ...sourceAuthor,
+        '@type': 'Person',
+        ...(authorUrl ? { '@id': `${authorUrl}#person`, url: authorUrl } : { '@id': AUTHOR_ID, url: AUTHOR_URL }),
+        name: sourceAuthor.name || 'Олег Степенєв',
+      };
+    }
   }
   return article;
 }

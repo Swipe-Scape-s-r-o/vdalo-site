@@ -44,6 +44,7 @@
 .tco-extension{border-top:1px solid #e7dce4;padding:34px 0;margin:36px 0}.tco-extension h2{font:750 30px/1.2 "Inter Tight",Inter,sans-serif}.tco-extension>p{line-height:1.65;color:#655365;max-width:900px}.tco-horizon{display:grid;gap:8px;max-width:320px;font-weight:700}.tco-proposal{margin:20px 0;padding:20px;border:1px solid #e5d9e3;border-radius:18px;background:#fff}.tco-proposal legend{font-weight:750;padding:0 8px}.tco-proposal .tool-form-grid{margin:12px 0;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.tco-results>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.tco-results article{padding:18px;border-radius:16px;background:#fff3f8}.tco-results h4{margin:0 0 12px}.tco-results dl{display:grid;grid-template-columns:1fr auto;gap:8px}.tco-results dd{margin:0;font-weight:700;text-align:right}
 .worksheet-tool-page .worksheet-download{scroll-margin-top:100px}
 .worksheet-download .tool-actions{margin-bottom:0}
+.worksheet-download .tool-actions+h3{margin-block:20px 8px;padding-block-start:16px;border-block-start:1px solid #eadde4}
 .tool-print-scroll{overflow-x:auto}
 .tool-print-scroll:focus-visible{outline:2px solid #a43165;outline-offset:3px}
 .tool-print-sheet table{width:100%;min-width:740px;border-collapse:collapse}
@@ -80,3 +81,9 @@
 .ops-quote label{display:grid;gap:8px;font-weight:750}
 .ops-quote textarea{width:100%;padding:12px;border:1px solid #b69cb0;border-radius:10px;color:#39233e;font:inherit;font-weight:400}
 .ops-quote button{margin-top:12px}
+.resource-card details summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:8px 10px;border:1px solid #e2ceda;border-radius:10px;background:#fff;list-style:none;cursor:pointer}
+.resource-card details summary::-webkit-details-marker{display:none}
+.resource-card details summary:focus-visible{outline:2px solid #85325e;outline-offset:2px}
+.resource-disclosure-mark{display:grid;place-items:center;width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:#f6e8f1;color:#85325e;font-size:16px;line-height:1}
+.resource-disclosure-mark::before{content:'+'}
+.resource-card details[open] .resource-disclosure-mark::before{content:'−'}

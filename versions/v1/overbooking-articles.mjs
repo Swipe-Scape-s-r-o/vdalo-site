@@ -1,10 +1,12 @@
 import {readFileSync} from 'node:fs';
 import {renderPage,escape as e} from './render.mjs';
 import {renderArticleMarkdown} from './article-markdown.mjs';
-import {readerByline,readerContents,readerAuthorCard,readingStyles} from './editorial-layout.mjs';
+import {readerByline,readerContents,readerMobileContents,readerAuthorCard,readingStyles} from './editorial-layout.mjs';
 import {getAuthor} from './authors.mjs';
 import {frontDeskGuides} from './front-desk-guides.mjs';
 import {pageDesignStyles, pageMark} from './page-design.mjs';
+import {pageContexts,renderPageContext} from './page-context.mjs';
+import {editorialGuides} from './editorial-columns.mjs';
 
 const origin='https://www.vdalo.tech';
 const coverImages={
@@ -48,7 +50,7 @@ export const overbookingArticles=definitions.map(([filename,slug,title,descripti
  return Object.freeze({slug:`/blog/${slug}`,title,description,headline:h1[1].trim(),lead:description,image,imageAlt,imageWidth:1672,imageHeight:941,minutes,body,authorSlug,pendingPublicationDate:true});
 });
 
-export const bookingGuides=[...overbookingArticles,...frontDeskGuides];
+export const bookingGuides=[...overbookingArticles,...frontDeskGuides,...editorialGuides];
 
 export function renderOverbookingArticle(slug){
  const article=overbookingArticles.find(item=>item.slug===slug);
@@ -57,19 +59,30 @@ export function renderOverbookingArticle(slug){
 
 export function renderBookingGuide(article){
  const author=getAuthor(article.authorSlug);
+ const column=article.column;
  const topic=article.topic||'Бронювання та канали';
  const mark=pageMark(article.slug,'design-guide-mark');
+ const columnLink=column?`<p class="reader-guide-action"><a href="${e(column.profilePath)}">Рубрика «${e(column.title)}»</a></p>`:'';
+ const authorCard=column
+  ? `<section class="reader-author-card" aria-label="Про рубрику"><img src="${e(column.image)}" width="64" height="64" alt="" loading="lazy"><div><p class="reader-contents-label">Вигаданий персонаж · ${e(column.name)}</p><h2><a href="${e(column.profilePath)}">${e(column.title)}</a></h2><p>${e(column.description)}</p><a class="reader-author-link" href="${e(column.profilePath)}">Переглянути профіль рубрики <span aria-hidden="true">↗</span></a></div></section>`
+  : readerAuthorCard(article.authorSlug);
  const conclusion=article.topic
   ?'Опишіть задачу рецепції або готельної команди. Разом визначимо, який робочий сценарій перевірити.'
   :'Розкажіть про свій об’єкт і канали бронювання. Разом визначимо, які сценарії варто перевірити.';
- const rendered=renderArticleMarkdown(article.body);
+ const context=pageContexts[article.slug];
+ const rendered=renderArticleMarkdown(article.body,{focusSections:Boolean(context)});
+ const lastSection=rendered.toc.at(-1);
+ const contextId=context&&lastSection?.[0]===context[0]?lastSection[1]:null;
+ const contextStart=contextId?rendered.html.lastIndexOf(`<section id="${e(contextId)}" tabindex="-1">`):-1;
+ const body=contextStart<0?rendered.html:rendered.html.slice(0,contextStart)+renderPageContext(article.slug,{id:contextId});
  const action=article.action?`<div class="reader-guide-action"><a class="button" href="${e(article.action[0])}">${e(article.action[1])}</a></div>`:'';
  const download=article.download;
- const downloadBlock=download?`<section class="article-conclusion" id="${e(download[0])}"><h2>${e(download[1])}</h2><p>${e(download[4])}</p><a class="button" href="${e(download[2])}" download>${e(download[3])}</a></section>`:'';
+ const downloadBlock=download?`<section class="article-conclusion" id="${e(download[0])}" tabindex="-1"><h2>${e(download[1])}</h2><p>${e(download[4])}</p><a class="button" href="${e(download[2])}" download>${e(download[3])}</a></section>`:'';
  const sections=download?[...rendered.toc,[download[1],download[0]]]:rendered.toc;
  const contents=sections.map(([heading,id])=>`<a href="#${e(id)}">${e(heading)}</a>`).join('');
+ const mobileContents=context?readerMobileContents(contents):'';
  const imageUrl=`${origin}/v1${article.image}`;
- const schema=JSON.stringify({'@context':'https://schema.org','@type':'BlogPosting',headline:article.headline,description:article.description,url:`${origin}${article.slug}`,image:[imageUrl],author:{'@type':'Person',name:author.name,url:`${origin}${author.profilePath}`},publisher:{'@type':'Organization',name:'VDALO'},inLanguage:'uk'}).replace(/</g,'\\u003c');
+ const schema=JSON.stringify({'@context':'https://schema.org','@type':'BlogPosting',headline:article.headline,description:article.description,url:`${origin}${article.slug}`,image:[imageUrl],author:{'@type':author.schemaType||'Person',name:author.name,url:`${origin}${author.profilePath}`},publisher:{'@type':'Organization',name:'VDALO'},inLanguage:'uk'}).replace(/</g,'\\u003c');
  let html=renderPage({origin,full:true})
   .replace(/<title>[\s\S]*?<\/title>/,`<title>${e(article.title)}</title>`)
   .replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="${e(article.description)}">`)
@@ -83,7 +96,7 @@ export function renderBookingGuide(article){
   .replace(/<link rel="canonical" href="[^"]*">/,`<link rel="canonical" href="${origin}${article.slug}">`)
   .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,`<script type="application/ld+json">${schema}</script>`)
   .replace('</head>',`<meta property="og:image:alt" content="${e(article.imageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${imageUrl}"><link rel="stylesheet" href="/v1/editorial-seo.css">${readingStyles}${mark ? pageDesignStyles : ''}</head>`);
- const content=`<main id="main" class="pms-article-page editorial-reading article-reader${mark ? ' article-guide-designed' : ''}"><div class="article-wrap"><nav class="article-breadcrumbs" aria-label="Навігаційний ланцюжок"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><span aria-current="page">${e(topic)}</span></nav><div class="reader-hero"><header class="article-header"><p class="article-eyebrow">${mark}ПРАКТИЧНИЙ ПОСІБНИК · ${article.topic?e(topic.toLocaleUpperCase('uk')):'БРОНЮВАННЯ'}</p><h1>${e(article.headline)}</h1><p class="article-lead">${e(article.description)}</p>${readerByline({authorSlug:article.authorSlug,minutes:`${article.minutes} хв читання`})}${action}</header><figure class="article-cover"><img src="${article.image}" width="${article.imageWidth}" height="${article.imageHeight}" alt="${e(article.imageAlt)}" fetchpriority="high"></figure></div><div class="article-layout">${readerContents(contents)}<article class="article-body">${rendered.html}${downloadBlock}<section class="article-conclusion"><h2>Обговоріть процес із командою VDALO</h2><p>${e(conclusion)}</p><a class="button" href="/contact">Зв’язатися з командою</a></section></article></div></div><div class="reader-author-end">${readerAuthorCard(article.authorSlug)}</div></main>`;
+ const content=`<main id="main" class="pms-article-page editorial-reading article-reader${mark ? ' article-guide-designed' : ''}"><div class="article-wrap"><nav class="article-breadcrumbs" aria-label="Навігаційний ланцюжок"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><span aria-current="page">${e(topic)}</span></nav><div class="reader-hero"><header class="article-header"><p class="article-eyebrow">${mark}ПРАКТИЧНИЙ ПОСІБНИК · ${article.topic?e(topic.toLocaleUpperCase('uk')):'БРОНЮВАННЯ'}</p><h1>${e(article.headline)}</h1><p class="article-lead">${e(article.description)}</p>${readerByline({authorSlug:article.authorSlug,minutes:`${article.minutes} хв читання`})}${columnLink}${action}${mobileContents}</header><figure class="article-cover"><img src="${article.image}" width="${article.imageWidth}" height="${article.imageHeight}" alt="${e(article.imageAlt)}" fetchpriority="high"></figure></div><div class="article-layout">${readerContents(contents,{includeMobile:!context})}<article class="article-body">${body}${downloadBlock}<section class="article-conclusion"><h2>Обговоріть процес із командою VDALO</h2><p>${e(conclusion)}</p><a class="button" href="/contact">Зв’язатися з командою</a></section></article></div></div><div class="reader-author-end">${authorCard}</div></main>`;
  html=html.replace(/<main id="main">[\s\S]*?<\/main>/,content);
  return html.replace(/<nav id="navigation"[\s\S]*?<\/nav>/,nav=>nav.replace(/href="#([^"]+)"/g,'href="/#$1"'))
   .replace(/<footer[\s\S]*?<\/footer>/,footer=>footer.replace(/href="#([^"]+)"/g,'href="/#$1"'));

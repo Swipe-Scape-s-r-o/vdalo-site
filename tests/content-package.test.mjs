@@ -37,7 +37,15 @@ test('every existing form preserves its action, fields, required constraints and
   // The shared invitation now contains its own contact form. Keep every
   // original page form contract byte-for-byte outside this explicit addition.
   const withoutOffer=html.replace(renderTrialOffer(),'');
-  if(page.route==='/tourist-tax/odesa/'){
+  if(page.route==='/tourist-tax/'){
+   const nodes=elements(withoutOffer);
+   const form=nodes.find(node=>node.tag==='form'&&node.attrs.id==='tourist-tax-calculator');
+   const selector=nodes.find(node=>node.tag==='select'&&node.attrs.id==='tt-accommodation-type');
+   assert.ok(form&&selector&&selector.start>form.openEnd&&selector.end<=form.closeStart);
+   assert.deepEqual(selector.attrs,{id:'tt-accommodation-type',name:'accommodationType',disabled:''});
+   const originalControls=withoutOffer.slice(0,selector.start)+withoutOffer.slice(selector.end);
+   assert.deepEqual(formContract(originalControls),baseline[page.route],page.route);
+  }else if(page.route==='/tourist-tax/odesa/'){
    const odesaForm=elements(withoutOffer).find(node=>node.tag==='form'&&node.attrs.id==='tourist-tax-calculator');
    assert.ok(odesaForm,'released Odesa calculation page should expose its date-aware calculator');
    assert.equal(odesaForm.attrs.action,'/api/tourist-tax/calculate');
@@ -49,10 +57,12 @@ test('every existing form preserves its action, fields, required constraints and
 });
 
 const reviewedProductRoutes=new Set(['/hotel-direct-booking','/hotel-finance','/hotel-channel-manager','/hotel-revenue-management','/hotel-guest-profile','/hotel-housekeeping','/hotel-access-control','/hotel-pms-modules','/hotel-ai-assistant','/hotel-guest-app','/hotel-pms-migration','/hotel-site-builder','/hotel-multi-property','/hotel-energy-management','/hotel-prro','/hotel-events','/solutions','/integrations','/hotel-check-in','/hotel-operations','/guest-communication']);
+reviewedProductRoutes.add('/hotel-booking-calendar');
+reviewedProductRoutes.add('/hotel-tourist-tax');
 
-test('unrevised pages retain their content apart from approved metadata and calendar link',async()=>{
+test('unrevised pages retain their content apart from approved shared changes',async()=>{
  assert.equal(Object.keys(unchanged).length,36);
- assert.equal([...reviewedProductRoutes].filter(route=>route in unchanged).length,21);
+ assert.equal([...reviewedProductRoutes].filter(route=>route in unchanged).length,23);
  for(const [route,hash] of Object.entries(unchanged)){
   if(reviewedProductRoutes.has(route))continue;
   const {html}=await rendered(route);
@@ -72,26 +82,6 @@ test('unrevised pages retain their content apart from approved metadata and cale
    .replace(/<section class="seo-section partner-integration-bridge"[^>]*>[\s\S]*?<\/section>/g,'');
   // The current content pass adds a practical checklist to feature pages.
   previousChrome=previousChrome.replace(/<section class="seo-section"><div class="seo-content"><p class="eyebrow">ПРАКТИЧНИЙ ЧЕКЛІСТ<\/p>[\s\S]*?<\/section>/g,'');
-  if(route==='/hotel-booking-calendar'){
-   const approvedLink='<p>Якщо внутрішня доступність відрізняється від каналу, скористайтеся <a href="/blog/pms-booking-rizna-dostupnist">інструкцією зі звірки PMS і Booking.com</a>.</p>';
-   assert.ok(previousChrome.includes(approvedLink),route);
-   assert.equal(previousChrome.split(approvedLink).length,2,route);
-   previousChrome=previousChrome.replace(approvedLink,'');
-   // The product brief adds the long-range date example and contextual front-desk link.
-   const frontDeskSection=previousChrome.match(/<div class="seo-wrap product-release-related"><section class="seo-section">[\s\S]*?<\/section><\/div>/)?.[0];
-   assert.match(frontDeskSection??'',/«Перейти до дати»[^<]*92 дні/);
-   assert.match(frontDeskSection??'',/href="\/hotel-front-desk"/);
-   previousChrome=previousChrome.replace(frontDeskSection,'');
-   const demo=previousChrome.match(/<section class="section pms-section seo-calendar-demo" id="pms">[\s\S]*?<\/section>/)?.[0];
-   assert.match(demo??'',/Демонстраційні дані\. Ваші бронювання не змінюються\./);
-   assert.match(demo,/id="calendar-data"/);
-   assert.match(demo,/data-week="next"/);
-   assert.match(demo,/data-filter="direct"/);
-   assert.equal(previousChrome.split('id="calendar-data"').length,2,route);
-   const demoLink='<a class="seo-secondary" href="#pms">Спробувати демо календаря <span aria-hidden="true">↗</span></a>';
-   assert.ok(previousChrome.includes(demoLink),route);
-   previousChrome=previousChrome.replace(demo,'').replace(demoLink,'<a class="seo-secondary" href="/solutions">Переглянути можливості <span aria-hidden="true">↗</span></a>');
-  }
   // The short campaign titles are intentional; every other byte remains checked.
   const campaignTitles={
    '/q6':['Бронювання в зошиті та месенджерах | VDALO','Бронювання в зошиті, а заявки губляться у Viber та Instagram? | VDALO'],

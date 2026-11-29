@@ -60,7 +60,7 @@ test('author article cards agree with their rendered article title, reading time
    assert.equal(item?.author?.url,`https://www.vdalo.tech${profile}`,route);
   }
  }
- assert.deepEqual(displayed.sort(),[...preparedPages.map(page=>page.route).filter(route=>route.startsWith('/blog/')),...bookingGuides.map(article=>article.slug)].sort());
+ assert.deepEqual(displayed.sort(),[...preparedPages.map(page=>page.route).filter(route=>route.startsWith('/blog/')),...bookingGuides.filter(article=>!article.column).map(article=>article.slug)].sort());
 });
 
 test('fiscalization guidance distinguishes payment methods and links to tax authority explanations',async()=>{

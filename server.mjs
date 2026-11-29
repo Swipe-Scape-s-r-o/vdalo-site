@@ -32,7 +32,8 @@ import {hotelExportPreviewRoute,hotelExportSample,hotelExportSampleFile} from '.
 import {homeCssBundle,siteCssBundle,assetVersion,canonicalFontFaces} from './versions/v1/assets.mjs';
 import {withSiteTrialOffer} from './versions/v1/trial-offer.mjs';
 import {renderOfferPage,renderRefundPage} from './versions/v1/legal.mjs';
-import {renderAuthorPage,renderKostiantynAuthorPage,renderAuthorsDirectory} from './versions/v1/author-page.mjs';
+import {renderAuthorPage,renderKostiantynAuthorPage,renderAuthorsDirectory,renderEditorialColumnPage} from './versions/v1/author-page.mjs';
+import {editorialColumns} from './versions/v1/editorial-columns.mjs';
 import {handleWayForPay} from './payments/wayforpay.mjs';
 import {applySitewideSchema} from './versions/v1/schema.mjs';
 import {getPublicSitemapRoutes,serializeSitemapXml} from './versions/v1/sitemap.mjs';
@@ -186,7 +187,7 @@ function sendVideo(req,res,data){
  res.writeHead(status,{'Content-Type':'video/mp4','Content-Length':body.length,'Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff','Accept-Ranges':'bytes',...(status===206?{'Content-Range':`bytes ${start}-${end}/${size}`}:{})});
  res.end(req.method==='HEAD'?undefined:body);
 }
-function prefix(html,version){return html.replace(/\b(src|href|action|poster)="\/([^\"]*)"/g,(match,attribute,path)=>{if(path.startsWith('/')||path.startsWith('v1/')||path.startsWith('v2/')||path.startsWith('v3/'))return match;if(attribute==='href'&&(publicSeoRoutes.has('/'+path.split(/[?#]/,1)[0])||/^(?:$|#|privacy(?:\/|$)|offer(?:\/|$)|refunds?(?:\/|$)|cases(?:\/|$)|blog(?:\/|$)|authors(?:\/|$)|tools(?:\/|$)|resources(?:\/|$)|downloads\/hotel\/|solutions(?:\/|$)|integrations(?:\/|$)|pricing(?:\/|$)|hotel-[a-z0-9-]+(?:\/|$)|guest-communication(?:\/|$)|hotel-automation(?:\/|$)|about(?:\/|$)|partners(?:\/|$)|contact(?:\/|$)|tourist-tax(?:\/|$)|sign-up(?:\/|$)|registration(?:\/|$))/.test(path)))return match;return `${attribute}="/${version}/${path}"`;});}
+function prefix(html,version){return html.replace(/\b(src|href|action|poster)="\/([^\"]*)"/g,(match,attribute,path)=>{if(path.startsWith('/')||path.startsWith('v1/')||path.startsWith('v2/')||path.startsWith('v3/'))return match;if(attribute==='href'&&(publicSeoRoutes.has('/'+path.split(/[?#]/,1)[0])||/^(?:$|#|privacy(?:\/|$)|offer(?:\/|$)|refunds?(?:\/|$)|cases(?:\/|$)|blog(?:\/|$)|authors(?:\/|[?#]|$)|tools(?:\/|$)|resources(?:\/|$)|downloads\/hotel\/|solutions(?:\/|$)|integrations(?:\/|$)|pricing(?:\/|$)|hotel-[a-z0-9-]+(?:\/|$)|guest-communication(?:\/|$)|hotel-automation(?:\/|$)|about(?:\/|$)|partners(?:\/|$)|contact(?:\/|$)|tourist-tax(?:\/|$)|sign-up(?:\/|$)|registration(?:\/|$))/.test(path)))return match;return `${attribute}="/${version}/${path}"`;});}
 function renderNotFound(){
  return `<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Сторінку не знайдено | VDALO</title><meta name="robots" content="noindex,follow"><link rel="stylesheet" href="/v1/site.css"></head><body><header class="site-header"><a href="/" aria-label="VDALO, на головну"><img src="/v1/assets/vdalo-canonical-496.png" width="124" height="41" alt="VDALO"></a></header><main id="main" class="wrap" style="min-height:65vh;display:grid;align-content:center;gap:1rem"><p class="eyebrow">VDALO · 404</p><h1>Сторінку не знайдено</h1><p>Можливо, адресу змінено. Перейдіть на головну або відкрийте довідник туристичного збору.</p><p><a class="button primary" href="/">На головну</a> <a class="button outline" href="/tourist-tax/">Туристичний збір</a></p></main></body></html>`;
 }
@@ -254,6 +255,14 @@ const server=http.createServer(async(req,res)=>{
   if(pathname==='/authors/oleh-stepeniev')return send(res,200,prefix(renderAuthorPage(),'v1'));
   if(pathname==='/authors/kostiantyn-tripailo/'){res.writeHead(308,{Location:'/authors/kostiantyn-tripailo'+url.search,'Cache-Control':'public, max-age=300'});return res.end();}
   if(pathname==='/authors/kostiantyn-tripailo')return send(res,200,prefix(renderKostiantynAuthorPage(),'v1'));
+  if(pathname.startsWith('/authors/columns/')){
+   const canonicalPath=pathname.replace(/\/$/,'');
+   const column=editorialColumns.find(item=>item.profilePath===canonicalPath);
+   if(column){
+    if(pathname!==canonicalPath){res.writeHead(308,{Location:canonicalPath+url.search,'Cache-Control':'public, max-age=300'});return res.end();}
+    return send(res,200,prefix(renderEditorialColumnPage(column),'v1'));
+   }
+  }
   if(pathname==='/tools/qr-studio'){res.writeHead(308,{Location:`/tools/qr-studio/${url.search}`,'Cache-Control':'public, max-age=300'});return res.end();}
   if(pathname.startsWith('/tools/qr-studio/')){
    const qrDist=path.resolve(root,'qr-lab','dist');
@@ -416,7 +425,7 @@ const server=http.createServer(async(req,res)=>{
   if(version!=='v1' && !(version==='v3' && (/^\/assets\/[a-zA-Z0-9_.-]+$/.test(relative)||relative==='/editorial.css')))return send(res,404,'Сторінку не знайдено.','text/plain; charset=utf-8');
   if(version==='v1' && relative==='/')return sendCompressed(req,res,200,prefix(firstPage({origin:'',full:true,homepage:true}),'v1'),'text/html; charset=utf-8');
   if(version==='v1' && relative==='/privacy')return send(res,200,prefix(privacyPage(),'v1'));
-  if(!/^\/(assets\/[a-zA-Z0-9_.-]+|author-page\.css|blog\.css|editorial-seo\.css|reading-layout\.css|prepared-content\.css|partners\.(?:css|js)|homepage\.(?:css|js)|trial-offer\.(?:css|js)|tools\.(?:css|js)|pms-budget\.js|operation-calculators\.js|seo-pages\.css|page-design\.css|integration-channels\.css|pricing\.(?:css|js)|pricing-core\.js|site-config\.js|styles\.css|site\.css|home\.css|design-system-2\.css|dark-edition\.css|polish\.css|refinement\.css|cases\.css|editorial\.css|experience\.css|experience\.js|app\.js|clarity-consent\.(?:css|js)|living-hotel(?:-mobile|-dispatch)?\.(?:css|js))$/.test(relative))return send(res,404,'Сторінку не знайдено.','text/plain; charset=utf-8');
+  if(!/^\/(assets\/[a-zA-Z0-9_.-]+|author-page\.css|blog\.css|editorial-seo\.css|reading-layout\.css|prepared-content\.css|partners\.(?:css|js)|homepage\.(?:css|js)|trial-offer\.(?:css|js)|tools\.(?:css|js)|pms-budget\.js|operation-calculators\.js|tool-field-validation\.js|seo-pages\.css|channel-catalog\.js|page-design\.css|integration-channels\.css|pricing\.(?:css|js)|pricing-core\.js|site-config\.js|styles\.css|site\.css|home\.css|design-system-2\.css|dark-edition\.css|polish\.css|refinement\.css|cases\.css|editorial\.css|experience\.css|experience\.js|app\.js|clarity-consent\.(?:css|js)|living-hotel(?:-mobile|-dispatch)?\.(?:css|js))$/.test(relative))return send(res,404,'Сторінку не знайдено.','text/plain; charset=utf-8');
   const file=path.join(root,'versions',version,'public',relative.slice(1));
   const bundle=version==='v1'&&relative==='/home.css'?homeCssBundle:version==='v1'&&relative==='/site.css'?siteCssBundle:null;
   const data=bundle?Buffer.from(bundle.css):await readFile(file);

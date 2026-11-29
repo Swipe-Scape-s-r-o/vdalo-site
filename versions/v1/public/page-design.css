@@ -198,3 +198,234 @@
   background: radial-gradient(ellipse, #6b3a55, #39233e 74%);
 }
 .seo-hero-visual.design-archviz img { object-fit: contain; }
+.seo-hero .seo-hero-grid:has(> .design-archviz) h1 {
+  letter-spacing: -.035em;
+  word-spacing: .055em;
+}
+.seo-hero .seo-hero-grid:has(> .design-archviz) .seo-secondary {
+  gap: .25em;
+}
+@media (max-width: 767px) {
+  .ds2 .seo-hero-grid > .seo-hero-visual.design-archviz {
+    position: relative;
+    aspect-ratio: 1.55;
+    height: auto;
+    margin-block-start: 20px;
+  }
+  .ds2 .seo-hero-visual.design-archviz img {
+    object-fit: contain;
+    filter: none;
+  }
+  .ds2 .seo-hero-visual.design-archviz::after {
+    background: none;
+  }
+  .ds2 .seo-hero-grid:has(> .design-archviz) .seo-hero-actions .button {
+    white-space: normal;
+  }
+}
+
+.workflow-preview {
+  align-self: center;
+  min-width: 0;
+  max-width: 36rem;
+  margin: 0;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid #ff92bd66;
+  border-radius: 22px;
+  background: #492c4d;
+  color: #fff5f7;
+}
+.seo-hero :is(.seo-hero-grid, .product-release-hero-grid):has(> .workflow-preview) h1 {
+  letter-spacing: -.035em;
+  word-spacing: .055em;
+}
+.seo-hero :is(.seo-hero-grid, .product-release-hero-grid):has(> .workflow-preview) .seo-secondary {
+  gap: .25em;
+}
+.workflow-preview figcaption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+.workflow-preview .design-mark { width: 42px; flex: 0 0 42px; }
+.workflow-preview dl { display: grid; gap: 8px; margin: 0; }
+.workflow-preview dl div {
+  padding: 10px 12px;
+  border-inline-start: 3px solid #ff92bd;
+  border-radius: 8px;
+  background: #342038;
+}
+.workflow-preview dt { color: #ffb3d1; font-size: .875rem; font-weight: 650; }
+.workflow-preview dd { margin: 3px 0 0; font-size: .95rem; line-height: 1.45; }
+.workflow-preview > p { margin: 12px 0 0; color: #f0dbe6; font-size: .875rem; }
+.seo-card .workflow-card-mark { display: block; width: 42px; margin-bottom: 12px; }
+.seo-content .workflow-steps { display: grid; gap: 10px; padding-inline-start: 1.6rem; }
+.workflow-steps li { padding: 10px 12px; border-radius: 10px; background: #f0e7ec; }
+.workflow-steps li::marker { color: #8e315f; font-weight: 750; }
+.seo-content .workflow-message {
+  margin: 20px 0 14px;
+  padding: 16px 18px;
+  border-inline-start: 3px solid #a13c71;
+  border-radius: 0 12px 12px 0;
+  background: #f0e7ec;
+  color: #39233e;
+}
+.workflow-message figcaption { margin-bottom: 7px; font-weight: 750; }
+.workflow-message blockquote,
+.seo-content .workflow-message p { margin: 0; }
+.product-release-example .workflow-example-link { margin-top: 18px; }
+.product-release-example .workflow-steps li + li { margin-top: 0; }
+.product-release-example .workflow-steps strong { display: block; margin-bottom: 3px; }
+.product-release-details .seo-content .workflow-detail-link { margin-top: 14px; }
+.product-release-hero-grid:has(> .product-release-stage-property) h1 {
+  letter-spacing: -.035em;
+  word-spacing: .055em;
+}
+
+@media (min-width: 651px) {
+  #integration-platforms .seo-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.channel-catalog summary { min-height: 44px; align-content: center; }
+.channel-catalog summary:focus-visible { outline: 3px solid #8e315f; outline-offset: 4px; border-radius: 4px; }
+
+@media (max-width: 600px) {
+  .workflow-preview { align-self: stretch; border-radius: 16px; }
+  .workflow-preview figcaption { margin-bottom: 10px; }
+  .workflow-preview .design-mark { width: 36px; flex-basis: 36px; }
+  .workflow-preview dl div { padding: 8px 10px; }
+}
+
+/* The practical example uses the same hierarchy on product, guide and tool pages. */
+.page-context-panel,
+.tool-method.page-context-panel {
+  margin: clamp(24px, 4vw, 48px) auto;
+  padding: clamp(18px, 3.4vw, 36px);
+  border: 1px solid #d9cbd4;
+  border-inline-start: 4px solid #a13c71;
+  border-radius: 18px;
+  background: linear-gradient(125deg, #fff9fb 45%, #f6e7f0);
+  color: var(--plum, #39233e);
+  scroll-margin-top: 12px;
+}
+.seo-wrap > .page-context-panel { max-width: 970px; }
+.article-guide-designed .article-body > .page-context-panel { margin-block: 36px; }
+.page-context-panel > h2,
+.editorial-reading .article-body .page-context-panel > h2 {
+  margin: 0 0 12px;
+  max-width: 40ch;
+  font-size: clamp(1.28rem, 2.4vw, 1.8rem);
+  line-height: 1.22;
+  letter-spacing: -.018em;
+  text-wrap: balance;
+}
+.page-context-panel > p,
+.editorial-reading .article-body .page-context-panel > p {
+  max-width: 71ch;
+  margin: 0;
+  color: #534256;
+  line-height: 1.65;
+}
+.page-context-panel > p + p { margin-top: 12px; }
+.page-context-panel a,
+.editorial-reading .article-body .page-context-panel a {
+  color: #792953;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  text-decoration-thickness: .09em;
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
+}
+.page-context-panel a:hover { color: #541737; background: #ffe1ec; }
+.page-context-panel a:focus-visible,
+.article-guide-designed .reader-mobile-contents :is(summary,a):focus-visible {
+  outline: 2px solid #8e315f;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.article-guide-designed .reader-mobile-contents summary { min-height: 48px; align-content: center; }
+.article-guide-designed .article-cover { border-radius: 19px; }
+.article-guide-designed .article-header .reader-mobile-contents { margin: 18px 0 0; }
+.article-guide-designed .article-body > [tabindex="-1"] { scroll-margin-top: 16px; }
+.page-context-panel:focus-visible,
+.article-guide-designed .article-body > [tabindex="-1"]:focus-visible,
+.seo-page [id][tabindex="-1"]:focus-visible,
+.tool-page #instrument:focus-visible {
+  outline: 2px solid #8e315f;
+  outline-offset: 4px;
+}
+
+.worksheet-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-block-start: 14px;
+}
+.design-tool-hero .worksheet-hero-actions .tool-primary { margin-top: 0; }
+.worksheet-example-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .35em;
+  min-height: 44px;
+  color: #792953;
+  font-weight: 650;
+  text-underline-offset: .2em;
+}
+.worksheet-example-link:focus-visible { outline: 3px solid #8e315f; outline-offset: 3px; }
+
+/* Tool questions share a full-row target with the product disclosures. */
+.tool-wrap:has(> .page-context-panel) .tool-faq details {
+  margin-top: 8px;
+  padding: 0;
+  border: 1px solid #d9cbd4;
+  border-radius: 14px;
+  background: #fff9fb;
+}
+.tool-wrap:has(> .page-context-panel) .tool-faq summary {
+  min-height: 48px;
+  padding: 12px 16px;
+  color: #39233e;
+  border-radius: inherit;
+}
+.tool-wrap:has(> .page-context-panel) .tool-faq summary::marker { color: #8e315f; }
+.tool-wrap:has(> .page-context-panel) .tool-faq summary:focus-visible {
+  outline: 3px solid #8e315f;
+  outline-offset: 3px;
+}
+.tool-wrap:has(> .page-context-panel) .tool-faq details > p { margin: 0; padding: 0 16px 16px; }
+
+.product-release-hero h1 { letter-spacing: -.034em; word-spacing: .045em; }
+.product-release-hero .seo-secondary { min-height: 44px; display: inline-flex; align-items: center; gap: .25em; }
+.product-release-hero .seo-secondary:focus-visible { outline: 3px solid #fff5f7; outline-offset: 4px; }
+.product-release-details .design-mark { width: 2.8rem; border-radius: .75rem; }
+
+@media (max-width: 600px) {
+  .product-release-hero { padding-block: 22px 30px; }
+  .product-release-hero .product-release-breadcrumb { margin-bottom: 16px; }
+  .product-release-hero .seo-lead { margin-block: 14px 18px; line-height: 1.52; }
+  .product-release-hero .seo-hero-actions { gap: 8px; }
+  .product-release-hero-grid { gap: 12px; }
+  .product-release-example .seo-content { border-radius: 18px; }
+  .tool-wrap:has(> .page-context-panel) .tool-crumb { flex-wrap: wrap; gap: 5px 9px; margin-bottom: 16px; }
+  .tool-wrap:has(> .page-context-panel) .tool-crumb [aria-current] { flex-basis: 100%; }
+  .tool-hero.design-tool-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 40px;
+    align-items: center;
+    gap: 8px;
+    padding: 18px;
+    border-radius: 18px;
+  }
+  .design-tool-hero::after { display: none; }
+  .design-tool-hero > .design-mark { grid-row: 1; grid-column: 2; width: 40px; margin: 0; border-radius: 10px; }
+  .design-tool-hero > .tool-kicker { grid-row: 1; grid-column: 1; margin: 0; }
+  .design-tool-hero > :is(h1,p:not(.tool-kicker),a,.worksheet-hero-actions) { grid-column: 1 / -1; }
+  .ds2 .tool-hero.design-tool-hero h1 { margin: 2px 0 0; font-size: clamp(1.8rem, 7vw, 2.4rem); line-height: 1.11; }
+  .design-tool-hero > p:not(.tool-kicker) { margin-block: 0 4px; }
+  .design-tool-hero .tool-primary { margin-top: 4px; }
+  .worksheet-hero-actions { margin-block-start: 4px; gap: 2px 14px; }
+}

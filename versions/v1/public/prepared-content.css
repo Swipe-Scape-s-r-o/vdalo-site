@@ -25,6 +25,12 @@
 .prepared-anchor{display:block;position:relative;scroll-margin-top:7rem;height:0}
 .prepared-service{max-width:960px;margin:0 auto 3rem;padding:1rem 1.25rem 0}
 .prepared-service>section{max-width:76ch}
+.prepared-shortcuts{display:flex;flex-wrap:wrap;gap:.65rem;max-width:960px;margin:1.5rem auto;padding:0 1.25rem}
+.prepared-shortcuts a{display:flex;align-items:center;min-height:44px;padding:.55rem .9rem;border:1px solid #e5cadc;border-radius:12px;background:#fff9fc;color:#70264e;font-weight:650;line-height:1.35;text-decoration:underline;text-underline-offset:.16em}
+.prepared-shortcuts a:hover{background:#f7e8f1}
+.prepared-shortcuts a:focus-visible{outline:3px solid #9b3576;outline-offset:3px}
+.case-index-hero .prepared-shortcuts,.blog-published .prepared-shortcuts{max-width:none;margin-inline:0;padding-inline:0}
+.case-index-cards .case-card{scroll-margin-top:7rem}
 .prepared-request{display:flex;align-items:center;justify-content:space-between;gap:2rem;background:#f7e8f1;border:1px solid #e5cadc;border-radius:22px;padding:2rem;max-width:1040px;margin:2rem auto 4rem;color:#39233e}
 .prepared-request h2{font-size:clamp(1.4rem,2vw,1.9rem);max-width:24ch;line-height:1.25;margin:.5rem 0 1rem}
 .prepared-request p{max-width:58ch;line-height:1.6;margin:.5rem 0}
@@ -65,6 +71,7 @@
  .prepared-copy h3{font-size:1.13rem}
  .prepared-copy th,.prepared-copy td{padding:.8rem .85rem}
  .prepared-service,.prepared-author,.prepared-collection,.prepared-tools{padding-inline:0}
+ .prepared-shortcuts{padding-inline:0;margin-block:1.15rem}
  .prepared-author{padding-inline:1.15rem}
  .prepared-request{display:block;padding:1.4rem;margin-bottom:2rem;border-radius:18px}
  .prepared-request .button{width:100%;margin-top:1rem}

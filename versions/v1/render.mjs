@@ -19,9 +19,10 @@ function header({full=false,homepage=false}={}) {
     const children=hasNested
      ? `<ul class="nav-submenu nav-submenu-level-${level+1} nav-mega-columns">${[0,1].map(column=>`<li class="nav-mega-column"><ul class="nav-mega-list">${navItems(item.children.filter((_,index)=>index%2===column),level+1)}</ul></li>`).join('')}</ul><ul class="nav-submenu nav-submenu-level-${level+1} nav-mega-mobile-list">${navItems(item.children,level+1)}</ul>`
     : `<ul class="nav-submenu nav-submenu-level-${level+1}">${navItems(item.children,level+1)}</ul>`;
-   return `<li class="nav-item nav-item-level-${level}${hasNested?' nav-mega-trigger':''}"><details class="nav-disclosure" data-nav-level="${level}"${hasNested?' data-nav-panel="mega"':''}><summary>${e(item.label)}</summary>${children}</details></li>`;
+   const panel=hasNested?'mega':item.navPanel;
+   return `<li class="nav-item nav-item-level-${level}${hasNested?' nav-mega-trigger':''}"><details class="nav-disclosure" data-nav-level="${level}"${panel?` data-nav-panel="${e(panel)}"`:''}><summary>${e(item.label)}</summary>${children}</details></li>`;
   }
-  return `<li class="nav-item nav-item-level-${level}"><a href="${sectionLink(item.href)}">${e(item.label)}</a></li>`;
+  return `<li class="nav-item nav-item-level-${level}"><a href="${sectionLink(item.href)}"${item.navShortcut?' data-nav-shortcut':''}>${e(item.label)}</a></li>`;
  }).join('');
   return `<a class="skip-link" href="#main">Перейти до змісту</a><header class="header"><div class="wrap header-inner"><a class="brand" href="/" aria-label="VDALO, головна">${logo(homepage)}</a><nav id="navigation" aria-label="Головна навігація"><ul class="site-nav">${navItems(site.navigation)}<li class="nav-item mobile-nav-action"><a class="mobile-login" href="${loginHref}">Увійти</a></li></ul></nav><div class="header-actions"><a class="header-phone" data-requires-config="phone" data-config-href="phone" hidden><span data-config-text="phone"></span></a><a class="header-telegram" data-requires-config="telegramUrl" data-config-href="telegramUrl" hidden>Telegram</a><a class="header-login" href="${loginHref}">Увійти</a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Відкрити меню"><span></span><span></span></button></div></div></header>`;
 }
@@ -29,6 +30,7 @@ export function withCurrentNavigation(html, pathname) {
  const current = pathname.replace(/\/$/, '');
  if (!current) return html;
  const menu = /<nav id="navigation"(?=[\s>])[^>]*>[\s\S]*?<\/nav>/;
+ // Shortcut links point to a page that belongs to a different menu group.
  const link = /<a href="(\/(?!\/)[^"#?]+)"(?=>)/g;
  return html.replace(menu, navigation => {
   const routes = [...navigation.matchAll(link)].map(([, href]) => href.replace(/\/$/, ''));

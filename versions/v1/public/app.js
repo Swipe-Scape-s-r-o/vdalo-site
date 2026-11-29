@@ -119,7 +119,22 @@ const track = (event, properties={}) => {
 };
 track('page_view',{path:location.pathname});
 let opener=null;
-function openForm(kind,source,interest='',mode='start') {
+const auditDialog=document.getElementById('audit-dialog');
+const auditCopyFields=auditDialog ? [
+ auditDialog.querySelector('.dialog-body > .eyebrow'),
+ auditDialog.querySelector('#audit-title'),
+ auditDialog.querySelector('[data-dialog-intro]'),
+ auditDialog.querySelector('label[for="audit-pain"]')
+] : [];
+const defaultAuditCopy=auditCopyFields.map(field=>field.textContent);
+const channelAuditCopy=[
+ 'VDALO / Канали бронювання',
+ 'Обговорити підключення каналів',
+ 'Вкажіть канал, який хочете підключити, і формат вашого житла. Команда перевірить сумісність та пояснить, які дані можна передавати.',
+ 'Назва каналу й тип об’єкта'
+];
+
+function openForm(kind,source,interest='',mode='start',context='') {
  const dialog=document.querySelector(`#${kind}-dialog`);
  if(!dialog) return;
  opener=document.activeElement;
@@ -129,6 +144,14 @@ function openForm(kind,source,interest='',mode='start') {
  for(const field of form.querySelectorAll('[aria-invalid]'))field.removeAttribute('aria-invalid');
  const formMode=kind==='trial'&&mode==='implementation'?'implementation':'start';
  dialog.dataset.mode=formMode;form.dataset.mode=formMode;form.elements.mode.value=formMode;
+ const channelInquiry=kind==='audit'&&context==='channels';
+ if(kind==='audit') {
+  form.dataset.formContext=channelInquiry?'channels':'';
+  const copy=channelInquiry?channelAuditCopy:defaultAuditCopy;
+  auditCopyFields.forEach((field,index)=>{field.textContent=copy[index];});
+  form.querySelector('.form-optional').open=channelInquiry;
+  form.elements.pain.placeholder=channelInquiry?'Наприклад, Booking.com, мініготель на 12 номерів':'';
+ }
  if(kind==='trial') {
   const implementation=formMode==='implementation';
   dialog.querySelector(`#${kind}-title`).textContent=implementation?'Обговорімо впровадження у вашому готелі.':'Почнімо з вашого готелю.';
@@ -143,10 +166,10 @@ function openForm(kind,source,interest='',mode='start') {
  }
  if(interest && (!form.elements.pain.value || form.elements.pain.value===form.dataset.autoInterest)) {
   const value=`Хочу перевірити сценарій: ${interest}`;
-  form.elements.pain.value=value;
+  if(!channelInquiry)form.elements.pain.value=value;
   form.dataset.autoInterest=value;
   const context=dialog.querySelector('.selected-interest');
-  if(context) {context.hidden=false;context.textContent=`Обраний сценарій: ${interest}`;}
+  if(context&&!channelInquiry) {context.hidden=false;context.textContent=`Обраний сценарій: ${interest}`;}
  }
  dialog.showModal();
  document.body.classList.add('dialog-open');
@@ -174,7 +197,7 @@ function closeForm(dialog) { dialog.close(); }
 document.querySelectorAll('a[data-location="product-page"][data-cta-placement]').forEach(link=>link.addEventListener('click',()=>{
  track('primary_cta_click',{path:location.pathname,location:link.dataset.ctaPlacement,label:link.dataset.ctaLabel});
 }));
-document.querySelectorAll('[data-open]').forEach(control=>control.addEventListener('click',()=>openForm(control.dataset.open,control.dataset.location,control.dataset.interest,control.dataset.mode)));
+document.querySelectorAll('[data-open]').forEach(control=>control.addEventListener('click',()=>openForm(control.dataset.open,control.dataset.location,control.dataset.interest,control.dataset.mode,control.dataset.formContext)));
 document.querySelectorAll('[data-contact-dialog-trigger]').forEach(control=>control.addEventListener('click',event=>{if(!document.querySelector('#contact-dialog'))return;event.preventDefault();openContactDialog(control);}));
 document.querySelectorAll('a[href="#pricing-addons"]').forEach(link=>link.addEventListener('click',()=>{const disclosure=document.querySelector('#pricing-addons details');if(disclosure)disclosure.open=true;}));
 document.querySelectorAll('.addons-calc-link').forEach(link=>link.addEventListener('click',()=>{const modulePicker=document.querySelector('.calculator-modules');if(modulePicker)modulePicker.open=true;}));
@@ -246,6 +269,7 @@ document.querySelectorAll('form[data-kind]').forEach(form=>{
   const submit=form.querySelector('[type=submit]');
   if(submit.disabled) return;
   const raw=Object.fromEntries(new FormData(form));
+  if(form.dataset.formContext==='channels'&&!raw.pain?.trim())raw.pain=form.dataset.autoInterest||'';
   submissionId= submissionId||crypto.randomUUID();
   const data={...raw,submission_id:submissionId,name:(raw.name||'').trim(),property:(raw.property||'').trim(),contact:(raw.contact||'').trim(),email:(raw.email||'').trim(),phone:(raw.phone||'').trim(),city:(raw.city||'').trim(),property_type:(raw.property_type||'').trim(),units:raw.units||'',mode:kind==='trial'?(raw.mode==='implementation'?'implementation':'start'):'',estimate:raw.estimate||'',consent:raw.consent==='on',utm:{}};
   if(kind==='trial')try{const quiz=JSON.parse(sessionStorage.getItem('vdalo-quiz-context')||'null');if(quiz&&typeof quiz==='object')data.quiz_answers=quiz;}catch{}

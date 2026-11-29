@@ -140,6 +140,57 @@ test('tourist-tax hub copy no longer labels verified Kyiv and Zhytomyr rates as 
   assert.doesNotMatch(content,/Київ і Житомир потребують завершення перевірки/);
 });
 
+test('a late calculation cannot overwrite a changed form or a newer request',async()=>{
+  const client=readFileSync(new URL('../versions/v1/public/tourist-tax.js',import.meta.url),'utf8');
+  const handlers=new Map(),attributes=new Map(),requests=[];
+  const field=value=>({value:String(value)});
+  const form={dataset:{placeSlug:'odesa'},elements:{
+    start:field('2026-10-10'),days:field(1),domesticGuests:field(1),inboundGuests:field(0),exemption:field('none'),
+  },addEventListener:(event,handler)=>handlers.set(event,handler)};
+  const output={textContent:'',querySelector:()=>null,setAttribute:(name,value)=>attributes.set(name,value),removeAttribute:name=>attributes.delete(name)};
+  runInNewContext(client,{
+    document:{getElementById:id=>({'tourist-tax-calculator':form,'tt-result':output})[id],querySelector:()=>null,querySelectorAll:()=>[]},
+    window:{matchMedia:()=>({matches:true})},AbortController,
+    fetch:(_url,options)=>new Promise(resolve=>requests.push({resolve,options})),
+  });
+  const submit=()=>handlers.get('submit')({preventDefault(){}});
+  const finish=(request,reason)=>request.resolve({ok:true,json:async()=>({state:'RATE_OUT_OF_PERIOD',reason})});
+  const old=submit();
+  assert.equal(attributes.get('aria-busy'),'true');
+  form.elements.days.value='2';
+  handlers.get('input')();
+  assert.equal(requests[0].options.signal.aborted,true);
+  assert.match(output.textContent,/Дані змінено/);
+  const latest=submit();
+  assert.equal(JSON.parse(requests[1].options.body).days,2);
+  finish(requests[0],'Застаріла відповідь');
+  await old;
+  assert.match(output.textContent,/Перевіряємо/);
+  assert.equal(attributes.get('aria-busy'),'true');
+  finish(requests[1],'Поточна відповідь');
+  await latest;
+  assert.equal(output.textContent,'Поточна відповідь');
+  assert.equal(attributes.has('aria-busy'),false);
+});
+
+test('the register searches for Drahobrat through the existing Yasinia row',()=>{
+  const html=renderTouristTaxRates();
+  const aliasRows=[...html.matchAll(/<tr data-search="[^"]*драгобрат[^"]*"[^>]*>[\s\S]*?<\/tr>/gu)];
+  assert.equal(aliasRows.length,1);
+  assert.match(aliasRows[0][0],/href="\/tourist-tax\/yasinya\//);
+});
+
+test('the hub exposes the same accommodation choices as the Yaremche calculator',()=>{
+  const html=renderTouristTaxHub();
+  const json=html.match(/<script[^>]+id="tourist-tax-config"[^>]*>([\s\S]*?)<\/script>/)?.[1];
+  const place=JSON.parse(json).publicPlaces.find(item=>item.slug==='yaremche');
+  assert.equal(place.rateModel,'accommodation');
+  const city=renderTouristTaxCity('yaremche');
+  assert.ok(place.accommodationTypes.length>=2);
+  for(const [key] of place.accommodationTypes)assert.ok(city.includes(`<option value="${key}">`),key);
+  assert.match(html,/id="tt-accommodation-type" name="accommodationType" disabled/);
+});
+
 test('Sumy 2026 rate, city page and calculator are verified',()=>{
   const place=touristTaxPlaces.find(item=>item.slug==='sumy');
   const community=touristTaxCommunities.find(item=>item.slug===place.communitySlug);
@@ -675,7 +726,10 @@ test('directory and all reviewed city pages are indexable and included in the si
   assert.match(hub,/id="tt-place-search-results"[^>]+role="listbox"[^>]+hidden/);
   const preliminarySlugs=(await import('../versions/v1/tourist-tax.mjs')).touristTaxBatch24_25PreviewSlugs();
   const directoryPlaces=[...new Map([...publishedPlaces,...touristTaxPlaces.filter(place=>preliminarySlugs.includes(place.slug)),...touristTaxBatch004Places].map(place=>[place.route,place])).values()];
-  assert.ok(hub.includes(`${directoryPlaces.length} ${directoryPlaces.length===1?'локація':directoryPlaces.length>=2&&directoryPlaces.length<=4?'локації':'локацій'} у довіднику`));
+  const count=directoryPlaces.length;
+  const last=count%10,lastTwo=count%100;
+  const localityLabel=lastTwo>=11&&lastTwo<=14?'локацій':last===1?'локація':last>=2&&last<=4?'локації':'локацій';
+  assert.ok(hub.includes(`${count} ${localityLabel} у довіднику`));
   assert.doesNotMatch(hub,/Сторінки, що проходять перевірку|Попередні дані, перевірка триває/);
   const canonicalRegions=new Set(directoryPlaces.map(place=>{
     const region=String(place.region||'Інші регіони').trim().replace(/\s+/gu,' ');

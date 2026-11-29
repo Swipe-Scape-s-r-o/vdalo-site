@@ -5,6 +5,10 @@ import {editorialArticles} from './article-library.mjs';
 import {secondPassArticles} from './article-second-pass.mjs';
 import {bookingGuides} from './overbooking-articles.mjs';
 import {authors} from './authors.mjs';
+import {assetVersion} from './assets.mjs';
+import {editorialColumns,editorialGuides} from './editorial-columns.mjs';
+import {renderPageContext} from './page-context.mjs';
+import {pageDesignStyles} from './page-design.mjs';
 
 const origin='https://www.vdalo.tech';
 const profilePath='/authors/oleh-stepeniev';
@@ -33,7 +37,7 @@ function articleCard(article){
 
 export function renderAuthorPage(){
  const canonical=profileUrl;
- const cards=articles.filter(article=>article.authorSlug!=='kostiantyn-tripailo').map(articleCard).join('');
+ const cards=articles.filter(article=>(article.authorSlug||'oleh-stepeniev')==='oleh-stepeniev').map(articleCard).join('');
  let html=renderPage({origin,full:false});
  html=html.replace(/<title>[\s\S]*?<\/title>/,`<title>Олег Степенєв - автор матеріалів VDALO про готелі</title>`)
   .replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="Олег Степенєв має понад 20 років підприємницького досвіду й останні сім років працює з модульними будинками та готельною нерухомістю.">`)
@@ -69,7 +73,7 @@ function updateAuthorMetadata(html,{title,description,canonical,image,ogType='pr
   .replace(/<meta property="og:url" content="[^"]*">/,`<meta property="og:url" content="${canonical}">`)
   .replace(/<link rel="canonical" href="[^"]*">/,`<link rel="canonical" href="${canonical}">`)
   .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,`<script type="application/ld+json">${schema}</script>`)
-  .replace('</head>',`<meta property="og:image" content="${image}"><meta property="og:image:alt" content="${e(title)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(title)}"><meta name="twitter:description" content="${e(description)}"><meta name="twitter:image" content="${image}"><link rel="stylesheet" href="/author-page.css"></head>`);
+  .replace('</head>',`<meta property="og:image" content="${image}"><meta property="og:image:alt" content="${e(title)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(title)}"><meta name="twitter:description" content="${e(description)}"><meta name="twitter:image" content="${image}">${editorialColumnStyles}</head>`);
 }
 
 export function renderKostiantynAuthorPage(){
@@ -85,6 +89,35 @@ export function renderKostiantynAuthorPage(){
   .replace(/<footer[\s\S]*?<\/footer>/,footer=>footer.replace(/href="#([^\"]+)"/g,'href="/#$1"'));
 }
 
+export const editorialColumnStyles=`<link rel="stylesheet" href="/author-page.css?v=${assetVersion('author-page.css')}">`;
+
+export function renderEditorialColumns(id='editorial-columns'){
+ const cards=editorialColumns.map(column=>`<a class="editorial-column-card" href="${e(column.profilePath)}"><img src="${e(column.image)}" width="72" height="72" loading="lazy" alt=""><span><strong>${e(column.title)}</strong><span>${e(column.name)} · ${e(column.role.toLocaleLowerCase('uk'))}</span></span><span aria-hidden="true">↗</span></a>`).join('');
+ return `<section class="editorial-columns" id="${e(id)}" aria-labelledby="${e(id)}-title"><h2 id="${e(id)}-title">Ведучі редакційних рубрик</h2><p>Це вигадані персонажі VDALO. Вони показують, як готельні команди працюють у навчальних ситуаціях. Статті готує редакція VDALO.</p><div class="editorial-column-grid">${cards}</div></section>`;
+}
+
+export function renderEditorialColumnPage(column){
+ const canonical=origin+column.profilePath;
+ const guide=editorialGuides.find(article=>article.slug===column.articlePath);
+ const title=`${column.title} – ${column.name} | VDALO`;
+ const schema=JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:title,description:column.description,url:canonical,inLanguage:'uk'});
+ const base=renderPage({origin,full:false}).replace(/<meta property="og:image(?::(?:width|height))?"[^>]*>/g,'');
+ const html=updateAuthorMetadata(base,{title,description:column.description,canonical,image:origin+column.image,ogType:'website',schema})
+  .replace('</head>',`${pageDesignStyles}</head>`);
+ const profile=`<main id="main" class="author-page"><div class="author-page-wrap">
+  <nav class="author-breadcrumbs" aria-label="Навігаційний ланцюжок"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><a href="/authors#editorial-columns">Редакційні рубрики</a><span aria-hidden="true">/</span><span aria-current="page">${e(column.title)}</span></nav>
+  <section class="author-profile editorial-column-profile">
+   <header class="editorial-column-heading"><p class="author-eyebrow">РЕДАКЦІЙНА РУБРИКА</p><h1>${e(column.title)}</h1><p class="author-profile-lead">${e(column.name)} · ${e(column.role.toLocaleLowerCase('uk'))}</p></header>
+   <figure class="author-profile-photo"><img src="${e(column.image)}" width="320" height="320" alt="Ілюстрація персонажа рубрики «${e(column.title)}»" fetchpriority="high"></figure>
+   <div class="author-profile-copy"><p class="editorial-column-disclosure">Вигаданий редакційний персонаж. Навчальні приклади й матеріали рубрики готує <a href="/authors">редакція VDALO</a>.</p><p>${e(column.bio)}</p><div class="editorial-column-actions"><a class="button editorial-column-cta" href="${e(column.articlePath)}">Читати статтю рубрики <span aria-hidden="true">↗</span></a><a class="editorial-column-example" href="#reading-next">До робочого прикладу <span aria-hidden="true">↓</span></a></div></div>
+  </section>
+  <section class="author-articles"><div class="author-articles-heading"><h2>Матеріали рубрики</h2><p>${e(column.description)}</p></div><div class="author-articles-grid">${articleCard(guide)}</div></section>
+  ${renderPageContext(column.profilePath)}
+ </div></main>`;
+ return html.replace(/<main id="main">[\s\S]*?<\/main>/,()=>profile)
+  .replace(/<footer[\s\S]*?<\/footer>/,footer=>footer.replace(/href="#([^"]+)"/g,'href="/#$1"'));
+}
+
 export function renderAuthorsDirectory(){
  const canonical=`${origin}/authors`,cards=authors.map(author=>{const hasPublishedArticles=articles.some(article=>(article.authorSlug||'oleh-stepeniev')===author.slug);const action=hasPublishedArticles?'Статті й профіль':'Переглянути профіль';return `<a class="authors-directory-card" href="${author.profilePath}"><img src="${author.image}" width="120" height="120" loading="lazy" alt="${e(author.name)}"><span><strong>${e(author.name)}</strong><small>${e(author.role)}</small><span class="authors-directory-topics">${author.expertise.map(e).join(' · ')}</span><b>${action} <span aria-hidden="true">↗</span></b></span></a>`}).join('');
  let html=renderPage({origin,full:false});
@@ -94,5 +127,5 @@ export function renderAuthorsDirectory(){
   canonical,image:`${origin}/v1/assets/vdalo-canonical-496.png`,ogType:'website',
   schema:JSON.stringify({'@context':'https://schema.org','@type':'CollectionPage','name':'Автори VDALO','url':canonical,'inLanguage':'uk','mainEntity':{'@type':'ItemList','itemListElement':authors.map((author,index)=>({'@type':'ListItem','position':index+1,'item':{'@type':'Person','name':author.name,'url':`${origin}${author.profilePath}`}}))}}).replace(/</g,'\\u003c'),
  });
- return html.replace(/<main id="main">[\s\S]*?<\/main>/,`<main id="main" class="author-page"><div class="author-page-wrap"><nav class="author-breadcrumbs" aria-label="Навігаційний ланцюжок"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><span aria-current="page">Автори</span></nav><section class="authors-directory-intro"><p class="author-eyebrow">АВТОРИ VDALO</p><h1>Автори VDALO</h1><p>Оберіть автора, щоб переглянути його досвід, професійні напрями та опубліковані матеріали про готельний бізнес.</p></section><section class="authors-directory-list" aria-label="Автори VDALO">${cards}</section><section class="authors-editorial-note" aria-labelledby="authors-editorial-title"><p class="author-eyebrow">РЕДАКЦІЙНИЙ ПІДХІД</p><h2 id="authors-editorial-title">Хто і про що пише у VDALO</h2><p class="authors-editorial-lead">Матеріали для готельного бізнесу поєднують досвід авторів із практичними сценаріями роботи об’єктів розміщення.</p><div class="authors-editorial-grid"><article><h3>Олег Степенєв</h3><p>Публікує практичні матеріали про роботу готелю, бронювання, PMS, комунікацію з гостями, автоматизацію процесів і туристичний збір.</p><a href="/authors/oleh-stepeniev">Переглянути статті та профіль <span aria-hidden="true">↗</span></a></article><article><h3>Костянтин Тріпайло</h3><p>Експерт із продажів та маркетингу VDALO. Пише про маркетинг і продажі гостинного бізнесу, QR-сценарії ресторану та вимірювання шляху гостя від переходу до замовлення.</p><a href="/authors/kostiantyn-tripailo">Переглянути профіль автора <span aria-hidden="true">↗</span></a></article></div><p class="authors-editorial-principles">У статтях вказуємо автора й дати публікації та оновлення. У кейсах окремо описуємо контекст, джерело результатів і межі висновків. Авторські дані не подаємо як незалежно підтверджене дослідження; навчальні приклади позначаємо окремо. Податкові відомості звіряємо з офіційними актами та роз’ясненнями, вказуємо дату перевірки. Редакційне оновлення статті не означає нову дату чинності закону. Про помилку можна <a href="/contact">повідомити команді</a>, додавши сторінку та першоджерело. <a href="/blog">Переглянути статті та кейси VDALO</a>.</p></section></div></main>`).replace(/<footer[\s\S]*?<\/footer>/,footer=>footer.replace(/href="#([^\"]+)"/g,'href="/#$1"'));
+ return html.replace(/<main id="main">[\s\S]*?<\/main>/,`<main id="main" class="author-page"><div class="author-page-wrap"><nav class="author-breadcrumbs" aria-label="Навігаційний ланцюжок"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><span aria-current="page">Автори</span></nav><section class="authors-directory-intro"><p class="author-eyebrow">АВТОРИ VDALO</p><h1>Автори VDALO</h1><p>Оберіть автора, щоб переглянути його досвід, професійні напрями та опубліковані матеріали про готельний бізнес.</p></section><section class="authors-directory-list" aria-label="Автори VDALO">${cards}</section>${renderEditorialColumns()}<section class="authors-editorial-note" aria-labelledby="authors-editorial-title"><p class="author-eyebrow">РЕДАКЦІЙНИЙ ПІДХІД</p><h2 id="authors-editorial-title">Хто і про що пише у VDALO</h2><p class="authors-editorial-lead">Матеріали для готельного бізнесу поєднують досвід авторів із практичними сценаріями роботи об’єктів розміщення.</p><div class="authors-editorial-grid"><article><h3>Олег Степенєв</h3><p>Публікує практичні матеріали про роботу готелю, бронювання, PMS, комунікацію з гостями, автоматизацію процесів і туристичний збір.</p><a href="/authors/oleh-stepeniev">Переглянути статті та профіль <span aria-hidden="true">↗</span></a></article><article><h3>Костянтин Тріпайло</h3><p>Експерт із продажів та маркетингу VDALO. Пише про маркетинг і продажі гостинного бізнесу, QR-сценарії ресторану та вимірювання шляху гостя від переходу до замовлення.</p><a href="/authors/kostiantyn-tripailo">Переглянути профіль автора <span aria-hidden="true">↗</span></a></article></div><p class="authors-editorial-principles">У статтях вказуємо автора й дати публікації та оновлення. У кейсах окремо описуємо контекст, джерело результатів і межі висновків. Авторські дані не подаємо як незалежно підтверджене дослідження; навчальні приклади позначаємо окремо. Податкові відомості звіряємо з офіційними актами та роз’ясненнями, вказуємо дату перевірки. Редакційне оновлення статті не означає нову дату чинності закону. Про помилку можна <a href="/contact">повідомити команді</a>, додавши сторінку та першоджерело. <a href="/blog">Переглянути статті та кейси VDALO</a>.</p></section></div></main>`).replace(/<footer[\s\S]*?<\/footer>/,footer=>footer.replace(/href="#([^\"]+)"/g,'href="/#$1"'));
 }

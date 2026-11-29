@@ -3,10 +3,12 @@ import {reportEmailReady} from './pms-report.mjs';
 import {pmsCriteria} from './pms-criteria.mjs';
 import {assetVersion} from './assets.mjs';
 import {pageDesignStyles, pageIconPath, pageMark} from './page-design.mjs';
+import {renderPageContext} from './page-context.mjs';
 
 export {pmsCriteria};
 
 const esc=escape;
+const toolContext=path=>renderPageContext(path,{className:'tool-method'});
 function headMeta(html,{title,description,path}){
  html=html.replace(/<title>[\s\S]*?<\/title>/,`<title>${esc(title)}</title>`).replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="${esc(description)}">`).replace(/<meta name="robots" content="[^"]*">/,'<meta name="robots" content="index,follow">').replace(/<meta property="og:title" content="[^"]*">/,`<meta property="og:title" content="${esc(title)}">`).replace(/<meta property="og:description" content="[^"]*">/,`<meta property="og:description" content="${esc(description)}">`).replace(/<link rel="canonical" href="[^"]*">/,`<link rel="canonical" href="https://www.vdalo.tech${path}">`).replace(/<meta property="og:url" content="[^"]*">/,`<meta property="og:url" content="https://www.vdalo.tech${path}">`);
  return html.replace('</head>','<link rel="stylesheet" href="/tools.css"><script src="/tools.js" defer></script>' + (pageIconPath(path) ? pageDesignStyles : '') + '</head>');
@@ -45,6 +47,7 @@ export const worksheetTools=[
   description:'Завантажте бланк і приклад шахівниці бронювань в Excel. Побачте заїзди, виїзди та перетини записів за номерами на тиждень.',
   file:'VDALO_Booking_Week_UA.xlsx',
   downloadLabel:'Завантажити шахівницю (XLSX)',
+  workflow:['Ведіть прямі бронювання в календарі VDALO. Підключені через Channel Manager канали передають нові бронювання, зміни й скасування в той самий календар. Шахівниця Excel підійде для навчання або окремої ручної звірки.','/hotel-booking-calendar#pms','Спробувати календар VDALO'],
   steps:[
    'На аркуші «Бланк» введіть перший день тижня й перелік номерів, які хочете бачити в сітці.',
    'Додайте код бронювання, номер, дати заїзду й виїзду та статус. Указуйте день виїзду як дату завершення проживання.',
@@ -55,7 +58,7 @@ export const worksheetTools=[
   faq:[
    ['Що буде зі скасованою бронею?','Залиште її в журналі і виберіть «Скасоване». Такий запис зберігається для звірки й не займає ніч у сітці.'],
    ['Як перейти на інший тиждень?','Змініть перший день тижня. Сітка перераховується за датами введених бронювань.'],
-   ['Як вести бронювання з кількох каналів?','Переносьте зміни до таблиці після звірки з джерелом. Для обміну даними з каналами перевірте сценарій у робочому календарі PMS.']
+   ['Як вести бронювання з кількох каналів?','Підключіть потрібні канали через Channel Manager VDALO. Рецепція бачить нові бронювання, зміни й скасування в календарі PMS. Склад обміну залежить від каналу.']
   ],
   related:[['/hotel-booking-calendar','Календар бронювань VDALO'],['/blog/shakhmatka-bronyuvan-gotelyu','Як вести шахівницю бронювань']]
  },
@@ -66,6 +69,7 @@ export const worksheetTools=[
   description:'Передайте колезі заїзди, виїзди, оплати й відкриті запити. Завантажте журнал передачі зміни у форматі Excel або надрукуйте бланк.',
   file:'VDALO_Front_Desk_Handover_UA.xlsx',
   downloadLabel:'Завантажити журнал (XLSX)',
+  workflow:['Адміністратор звіряє заїзди, виїзди та бронювання у VDALO. Команда бачить поточний стан номера, а в окремому модулі задач може призначити виконавця, строк і відмітити виконання. Бланк зручно використати для навчання або під час збою.','/hotel-front-desk','Переглянути робоче місце рецепції'],
   steps:[
    'Запишіть дату й межі зміни. Позначте, хто передає інформацію й хто її приймає.',
    'Для кожного питання внесіть код броні або номера, короткий стан, наступну дію, відповідального й строк.',
@@ -93,6 +97,7 @@ export const worksheetTools=[
   description:'Завантажте тарифну сітку на тиждень. Додайте будні, вихідні, сезон і святковий виняток, щоб звірити ціну для трьох категорій.',
   file:'VDALO_Season_Rate_Calendar_UA.xlsx',
   downloadLabel:'Завантажити тарифну сітку (XLSX)',
+  workflow:['Налаштовуйте тарифи, сезони й підтримувані обмеження у VDALO. Channel Manager передає погоджені ціни та правила продажу на підключені канали. Тарифна сітка XLSX допоможе підготувати ціни до налаштування або звірити окремий тиждень.','/hotel-revenue-management','Переглянути налаштування тарифів'],
   stepsTitle:'Базові ціни й категорії',
   steps:[
    'На аркуші «Бланк» введіть перший день тижня. Заповніть до трьох категорій і ціни за будні та вихідні.',
@@ -105,7 +110,7 @@ export const worksheetTools=[
   faq:[
    ['Яку ціну показує шаблон, якщо діють два правила?','Святковий виняток має пріоритет над сезонною ціною, а сезонна ціна над базовою ціною буднів або вихідних.'],
    ['Як перевірити дати на межі місяців?','Задайте перший день тижня наприкінці місяця. Сітка послідовно покаже сім дат, у тому числі початок наступного місяця.'],
-   ['Чи передає XLSX обмеження до каналів?','XLSX зберігає правила для планування й ручної звірки. Результат продажу перевіряйте в підключеному каналі на тих самих датах.']
+   ['Як передати обмеження до каналів?','Налаштуйте правило продажу у VDALO. Channel Manager передасть його на канали, які підтримують це правило. Звірте результат на тих самих датах у каналі.']
   ],
   related:[['/hotel-channel-manager','Канали продажу та синхронізація'],['/blog/hotel-rate-plans','Як скласти тарифні плани'],['/blog/hotel-rate-restrictions','Мінімальна тривалість і обмеження дат']]
  },
@@ -116,7 +121,7 @@ export const worksheetTools=[
   description:'Оформіть знахідку від першого запису до повернення власнику. Завантажте журнал із прикладом передачі між змінами або надрукуйте бланк.',
   file:'VDALO_Lost_And_Found_UA.xlsx',
   downloadLabel:'Завантажити журнал (XLSX)',
-  heroAction:'Завантажити журнал знахідок',
+  workflow:['Для окремого обліку знайдених речей скористайтеся журналом. Якщо для повернення потрібна дія іншої зміни, призначте відповідального й строк у модулі задач VDALO та додайте номер запису зі свого журналу.','/hotel-operations','Як команда передає задачі'],
   stepsTitle:'Як створити запис',
   steps:[
    'Присвойте знахідці номер. Запишіть час, місце й потрібні ознаки предмета.',
@@ -146,7 +151,7 @@ export const worksheetTools=[
   description:'Звірте включені й додаткові сніданки для дорослих і дітей на конкретну дату. Завантажте бланк із формулами та прикладом пізнього заїзду.',
   file:'VDALO_Breakfast_List_UA.xlsx',
   downloadLabel:'Завантажити відомість (XLSX)',
-  heroAction:'Завантажити відомість сніданків',
+  workflow:['Рецепція звіряє дати проживання та кількість гостей у бронюванні VDALO. Погоджені запити можна передати відповідальному через модуль задач. Відомість підходить для окремого підрахунку порцій і передачі на кухню.','/hotel-front-desk','Переглянути роботу з бронюванням'],
   stepsTitle:'Список на день',
   steps:[
    'Виберіть дату сніданку й підготуйте перелік номерів із підтвердженим проживанням.',
@@ -176,7 +181,7 @@ export const worksheetTools=[
   description:'Зареєструйте дефект, призначте виконавця й позначте готовність номера. Завантажте журнал зі списком відкритих заявок для наступної зміни.',
   file:'VDALO_Maintenance_Log_UA.xlsx',
   downloadLabel:'Завантажити журнал ремонтів (XLSX)',
-  heroAction:'Завантажити журнал ремонтів',
+  workflow:['Поки номер на ремонті, заблокуйте дати в календарі VDALO. У модулі задач можна призначити виконавця й строк, а після огляду рецепція звіряє статус номера та повертає його в продаж. Журнал зручний для окремої історії робіт, кошторису й актів.','/hotel-operations','Як команда передає роботу техніку'],
   stepsTitle:'Реєстрація несправності',
   steps:[
    'Запишіть номер, час або дату, код заявки й короткий опис дефекту. Якщо несправність повторилася, вкажіть попередній код.',
@@ -200,7 +205,7 @@ export const worksheetTools=[
   description:'Порівняйте два зрізи бронювань на ті самі дати проживання. XLSX покаже нові й вилучені записи, зміни та чистий приріст у номероночах.',
   file:'VDALO_Pickup_Report_UA.xlsx',
   downloadLabel:'Завантажити шаблон звіту (XLSX)',
-  heroAction:'Завантажити шаблон звіту',
+  workflow:['Ведіть бронювання в календарі VDALO. Нові записи, зміни й скасування з підключених каналів надходять через Channel Manager. Шаблон використовуйте, коли потрібно окремо порівняти два зрізи бронювань за власною методикою.','/hotel-booking-calendar#pms','Переглянути календар бронювань'],
   stepsTitle:'Що входить до двох зрізів',
   steps:[
    'Виберіть дві дати зняття звіту й один спільний період проживання. Кінцева дата – межа виїзду, ця ніч у розрахунок не входить.',
@@ -224,7 +229,7 @@ export const worksheetTools=[
   description:'Зведіть продані й доступні номероночі, виручку та скасування. Порівняйте завантаження, ADR і RevPAR та зафіксуйте рішення на тиждень.',
   file:'VDALO_Owner_Weekly_Report_UA.xlsx',
   downloadLabel:'Завантажити звіт (XLSX)',
-  heroAction:'Завантажити тижневий звіт',
+  workflow:['Звіряйте бронювання в календарі VDALO, а нарахування й зафіксовані оплати переглядайте у фінансових звітах PMS. Якщо власнику потрібен підсумок у власному форматі, складіть його за цими даними й додайте рішення команди.','/hotel-finance','Переглянути фінансовий облік VDALO'],
   stepsTitle:'Дані за сім днів',
   steps:[
    'Вкажіть початок тижня. Внесіть доступні та продані номероночі, виручку від номерів і скасування за кожен день.',
@@ -255,7 +260,7 @@ export const worksheetTools=[
   description:'Зведіть надходження й платежі в Excel. Перенесіть виплату OTA за датою зарахування та побачте перший тиждень із від’ємним залишком.',
   file:'VDALO_Hotel_Cash_Flow_13_Weeks_UA.xlsx',
   downloadLabel:'Завантажити платіжний календар (XLSX)',
-  heroAction:'Завантажити платіжний календар',
+  workflow:['У VDALO ведіть нарахування й фіксуйте оплати, а рух коштів звіряйте у фінансовому модулі. Цей бланк дає змогу окремо змоделювати майбутні залишки, наприклад якщо виплата з каналу надійде на тиждень пізніше.','/hotel-finance','Переглянути фінансові звіти VDALO'],
   stepsTitle:'Як спланувати надходження й платежі',
   steps:[
    'Введіть дату першого понеділка та доступний початковий залишок у гривнях. Якщо залишок нульовий, введіть 0.',
@@ -291,19 +296,25 @@ function renderPrintableWorksheet({heading,details,columns,rows,totalLabel,foote
 }
 
 export function renderWorksheetTool(tool){
+ const [workflow,workflowHref,workflowLabel]=tool.workflow;
  const list=tool.steps.map(step=>`<li>${esc(step)}</li>`).join('');
  const faq=tool.faq.map(([question,answer])=>`<details><summary>${esc(question)}</summary><p>${esc(answer)}</p></details>`).join('');
  const links=tool.related.map(([href,label])=>`<li><a href="${esc(href)}">${esc(label)}</a></li>`).join('');
  const printButton=tool.print?'<button class="tool-secondary" type="button" data-worksheet-print hidden>Надрукувати бланк</button>':'';
  const printSheet=tool.print?renderPrintableWorksheet(tool.print):'';
  const priceRule=tool.rule?`<h3>${esc(tool.ruleTitle||'Як працюють винятки')}</h3><p>${esc(tool.rule)}</p>`:'';
- const html=headMeta(shell(),tool);
+ const html=headMeta(shell(),tool).replace('href="/tools.css"',`href="/tools.css?v=${assetVersion('tools.css')}"`);
  return html.replace(/<main id="main">[\s\S]*?<\/main>/,`<main id="main" class="tool-page worksheet-tool-page"><div class="tool-wrap">
   ${breadcrumb(tool.heading)}
-  <header class="tool-hero design-tool-hero">${pageMark(tool.path)}<p class="tool-kicker">ШАБЛОН ДЛЯ ГОТЕЛЮ</p><h1>${esc(tool.heading)}</h1><p>${esc(tool.description)}</p><a class="tool-primary" href="#instrument">${esc(tool.heroAction||'До бланка')} <span aria-hidden="true">↓</span></a></header>
-  <section class="tool-method worksheet-download" id="instrument"><h2>Бланк і заповнений приклад</h2><p>У файлі два аркуші. Почніть із «Прикладу», після цього заповніть «Бланк» для свого об’єкта.</p><div class="tool-actions"><a class="tool-primary" href="/downloads/hotel/${esc(tool.file)}" download>${esc(tool.downloadLabel)}</a>${printButton}</div></section>
+  <header class="tool-hero design-tool-hero">${pageMark(tool.path)}<p class="tool-kicker">ШАБЛОН ДЛЯ ГОТЕЛЮ</p><h1>${esc(tool.heading)}</h1><p>${esc(tool.description)}</p><div class="worksheet-hero-actions"><a class="tool-primary" href="/downloads/hotel/${esc(tool.file)}" download>${esc(tool.downloadLabel)}</a><a class="worksheet-example-link" href="#instrument">Перейти до бланка й інструкції <span aria-hidden="true">↓</span></a></div></header>
+  <section class="tool-method worksheet-download" id="instrument" tabindex="-1">
+   <h2>Бланк і заповнений приклад</h2><p>У файлі два аркуші. Почніть із «Прикладу», після цього заповніть «Бланк» для свого об’єкта.</p>
+   <div class="tool-actions"><a class="tool-primary" href="/downloads/hotel/${esc(tool.file)}" download>${esc(tool.downloadLabel)}</a>${printButton}</div>
+   <h3>Як це працює у VDALO</h3><p>${esc(workflow)}</p><p><a href="${esc(workflowHref)}">${esc(workflowLabel)}</a></p>
+  </section>
   ${printSheet}
   <section class="tool-method"><h2>${esc(tool.stepsTitle||'Як заповнити шаблон')}</h2><ol>${list}</ol>${priceRule}<h3>${esc(tool.exampleTitle||'Робочий приклад')}</h3><p>${esc(tool.example)}</p></section>
+  ${toolContext(tool.path)}
   <section class="tool-faq"><h2>Поширені запитання</h2>${faq}</section>
   <section class="tool-sources"><h2>Матеріали за темою</h2><ul>${links}<li><a href="/resources">Бібліотека шаблонів готелю</a></li></ul></section>
  </div></main>`);
@@ -332,7 +343,7 @@ export function renderPmsCostCalculator(){
  return html.replace(/<main id="main">[\s\S]*?<\/main>/,`<main id="main" class="tool-page pms-budget-page"><div class="tool-wrap">
   ${breadcrumb('Повна вартість PMS')}
   <header class="tool-hero design-tool-hero">${pageMark(pmsCostPath)}<p class="tool-kicker">ПЛАНУВАННЯ БЮДЖЕТУ</p><h1>${pmsCostTitle}</h1><p>${pmsCostDescription}</p><a class="tool-primary" href="#instrument">Порахувати річну вартість <span aria-hidden="true">↓</span></a></header>
-  <form id="instrument" class="advanced-tool pms-budget" data-pms-budget novalidate>
+  <form id="instrument" class="advanced-tool pms-budget" data-pms-budget tabindex="-1" novalidate>
    <p>Укажіть суми зі своєї пропозиції. Якщо витрат немає, у базі введіть 0, решту полів можна залишити порожніми. Окремі поля, які ви пропустили, у підсумок не входять.</p>
    <h2>Регулярні платежі</h2>
    <div class="tool-form-grid">
@@ -370,12 +381,13 @@ export function renderPmsCostCalculator(){
     ${roleFields('roleOne','Перша роль')}
     ${roleFields('roleTwo','Друга роль')}
    </details>
-   <p class="tool-inline-error" data-budget-error role="alert"></p>
+   <p id="pms-budget-error" class="tool-inline-error" data-budget-error role="alert"></p>
    <div class="tool-actions"><button type="submit" class="tool-primary" data-budget-calculate hidden>Порахувати бюджет</button><button type="button" class="tool-secondary" data-budget-example hidden>Заповнити приклад</button></div>
    <noscript><p>Для інтерактивного підрахунку ввімкніть JavaScript. Формулу й приклад наведено нижче.</p></noscript>
    <section class="budget-results" data-budget-results hidden aria-labelledby="budget-result-heading"><h2 id="budget-result-heading" tabindex="-1">Перший і наступний роки</h2><p>Щомісячні платежі <strong data-budget-result="monthly"></strong></p><div class="budget-results-grid"><article><h3>Перший рік</h3><dl>${resultRows(firstYear)}</dl></article><article><h3>Наступний рік</h3><dl>${resultRows(nextYear)}</dl></article></div><p>Розрахунок припускає 12 місяців роботи за введеними умовами. Подальші зміни цін і курсу в бюджет не включені.</p></section>
   </form>
   <section class="tool-method"><h2>Приклад для готелю на 12 номерів</h2><p>Умовна пропозиція включає 1 200 грн за базу, 600 грн за канали та 400 грн за модулі щомісяця. Налаштування, перенесення даних і навчання разом коштують 7 000 грн. Отже, грошові витрати становлять 33 400 грн за перший рік і 26 400 грн за наступний.</p><p>Якщо оцінити час команди в 4 400 грн у першому році та 2 400 грн у наступному, повний бюджет становитиме 37 800 і 28 800 грн відповідно. Числа служать прикладом розрахунку.</p></section>
+  ${toolContext(pmsCostPath)}
   <section class="tool-faq"><h2>Запитання про бюджет PMS</h2>
    <details><summary>Як врахувати роботу своїх працівників?</summary><p>Для кожної ролі помножте години на внутрішню вартість години. Години на запуск враховуються в першому році, а щомісячні години множаться на 12 для кожного року.</p></details>
    <details><summary>Що вводити, якщо ціна встановлена за рік?</summary><p>Внесіть усю суму в поле «Платежі раз на рік» і поставте 0 у щомісячній базі, якщо окремої підписки немає. Якщо після року закінчується знижка, порахуйте окремо за новими умовами.</p></details>
@@ -547,14 +559,15 @@ export function renderOperationCalculator(tool){
  return html.replace(/<main id="main">[\s\S]*?<\/main>/,`<main id="main" class="tool-page"><div class="tool-wrap">
   ${breadcrumb(tool.title)}
   <header class="tool-hero design-tool-hero">${pageMark(tool.path)}<p class="tool-kicker">${esc(tool.kicker||'КАЛЬКУЛЯТОР ДЛЯ ГОТЕЛЮ')}</p><h1>${esc(tool.title)}</h1><p>${esc(tool.description)}</p><a class="tool-primary" href="#instrument">${esc(tool.cta)} <span aria-hidden="true">↓</span></a></header>
-  <form id="instrument" class="advanced-tool pms-budget" data-operation-calculator="${tool.key}" novalidate>
+  <form id="instrument" class="advanced-tool pms-budget" data-operation-calculator="${tool.key}" tabindex="-1" novalidate>
    <p>${esc(tool.note)}</p>${fields}
-   <p class="tool-inline-error" data-ops-error role="alert"></p>
+   <p id="operation-error" class="tool-inline-error" data-ops-error role="alert"></p>
    <div class="tool-actions"><button class="tool-primary" type="submit" data-ops-enhancement hidden>Порахувати</button>${samples}</div>
    <noscript><p>Для інтерактивного підрахунку ввімкніть JavaScript. Приклад розрахунку наведено нижче.</p></noscript>
    <section class="budget-results" data-ops-results hidden aria-labelledby="ops-result-heading"><h2 id="ops-result-heading" tabindex="-1">Результат розрахунку</h2><div class="budget-results-grid">${results}</div>${quote}</section>
   </form>
   ${tool.method.map(([heading,body])=>`<section class="tool-method"><h2>${esc(heading)}</h2><p>${esc(body)}</p></section>`).join('')}
+  ${toolContext(tool.path)}
   <section class="tool-faq"><h2>Поширені запитання</h2><details><summary>${esc(tool.faq[0])}</summary><p>${esc(tool.faq[1])}</p></details></section>
   <section class="tool-sources"><h2>Матеріали за темою</h2><ul>${tool.links.map(([href,label])=>`<li><a href="${esc(href)}">${esc(label)}</a></li>`).join('')}</ul></section>
  </div></main>`);
@@ -569,7 +582,7 @@ export function renderToolsIndex(){
  html=html.replace('<p class="tool-note">','<section class="tool-library-link"><h2>Повідомлення гостям</h2><p>Підготуйте редаговану чернетку українською чи англійською без автоматичного надсилання. <a href="/tools/guest-message-builder/">Відкрити конструктор тексту</a>.</p></section><p class="tool-note">');
  html=html.replace('<p class="tool-note">','<section class="tool-added-catalog"><h2>Інструменти для планування та аналізу</h2><div class="tool-catalog-grid"><article class="tool-card"><h3>Навантаження прибирання</h3><p>Зіставте сумарні хвилини задач із доступним часом зміни.</p><a class="tool-primary" href="/tools/housekeeping-workload-calculator/">Порахувати навантаження ↗</a></article><article class="tool-card"><h3>Вплив скасування</h3><p>Порівняйте плановий внесок з нетто-утриманням і повторним продажем дат.</p><a class="tool-primary" href="/tools/hotel-cancellation-cost-calculator/">Порівняти сценарій ↗</a></article></div></section><p class="tool-note">');
  html=html.replace('<p class="tool-note">','<section class="tool-library-link"><h2>Відповіді на відгуки</h2><p>Скористайтеся нейтральним шаблоном на основі підтверджених фактів. <a href="/tools/hotel-review-response/">Підготувати чернетку відповіді</a>.</p></section><p class="tool-note">');
- html=html.replace('<p class="tool-note">',`<section class="tool-added-catalog"><h2>Шаблони для роботи готелю</h2><div class="tool-catalog-grid">${worksheetTools.map(tool=>`<article class="tool-card"><span class="tool-card-tag">ШАБЛОН XLSX</span><h3>${esc(tool.heading)}</h3><p>${esc(tool.description)}</p><a class="tool-primary" href="${esc(tool.path)}">Відкрити шаблон <span aria-hidden="true">↗</span></a></article>`).join('')}</div></section><p class="tool-note">`);
+ html=html.replace('<p class="tool-note">',`<section class="tool-added-catalog"><h2>Шаблони для роботи готелю</h2><p>Використовуйте ці бланки для навчання, разового планування й окремих звірок. Щоденні заїзди й виїзди ведіть у <a href="/hotel-booking-calendar">календарі VDALO</a>, а готовність номерів і роботу зміни звіряйте на сторінці <a href="/hotel-operations">операцій готелю</a>.</p><div class="tool-catalog-grid">${worksheetTools.map(tool=>`<article class="tool-card"><span class="tool-card-tag">ШАБЛОН XLSX</span><h3>${esc(tool.heading)}</h3><p>${esc(tool.description)}</p><a class="tool-primary" href="${esc(tool.path)}">Відкрити шаблон <span aria-hidden="true">↗</span></a></article>`).join('')}</div></section><p class="tool-note">`);
  html=html.replace('<p class="tool-note">',`<section class="tool-library-link"><h2>Річний бюджет PMS</h2><p>Порахуйте регулярні платежі, запуск і час команди в <a href="${pmsCostPath}">калькуляторі повної вартості PMS</a>.</p></section><p class="tool-note">`);
  html=html.replace('<p class="tool-note">',`<section class="tool-added-catalog"><h2>Калькулятори для рецепції та продажів</h2><div class="tool-catalog-grid">${operationCalculators.map(tool=>`<article class="tool-card"><span class="tool-card-tag">КАЛЬКУЛЯТОР</span><h3>${esc(tool.title)}</h3><p>${esc(tool.description)}</p><a class="tool-primary" href="${esc(tool.path)}">Відкрити калькулятор <span aria-hidden="true">↗</span></a></article>`).join('')}</div></section><p class="tool-note">`);
  return addToolCatalogIcons(html);

@@ -68,10 +68,19 @@ export const site = {
     },
     {
       "label": "Для кого",
+      "navPanel": "property-types",
       "children": [
-        { "label": "Усі можливості VDALO", "href": "/solutions" },
+        { "label": "Усі типи об’єктів", "href": "/solutions#property-types", "navShortcut": true },
+        { "label": "Для готелів", "href": "/solutions#independent-hotel-workflow" },
+        { "label": "Для котеджів", "href": "/solutions/glamping#cottage-complex-workflow" },
         { "label": "Для глемпінгів", "href": "/solutions/glamping" },
-        { "label": "Для апартаментів", "href": "/solutions/apartments" }
+        { "label": "Для кемпінгів", "href": "/solutions#camping" },
+        { "label": "Для апартаментів", "href": "/solutions/apartments" },
+        { "label": "Для баз відпочинку", "href": "/solutions#holiday-parks" },
+        { "label": "Для апарт-готелів", "href": "/solutions/apartments#aparthotel-workflow" },
+        { "label": "Для садиб і гостьових будинків", "href": "/solutions#guesthouses" },
+        { "label": "Для курортів", "href": "/solutions#resorts" },
+        { "label": "Для хостелів", "href": "/solutions#hostels" }
       ]
     },
     {
@@ -183,7 +192,7 @@ export const site = {
       "Віджет прямого бронювання",
       "Базові тарифи й сезонність; автоматизовані правила - у розробці"
       ],
-      "detail": "Channel Manager VDALO працює з OTA-каналами, зокрема Booking.com, Airbnb, Expedia, Agoda, Google Hotels & Vacation Rentals і Trip.com. Загальний перелік для перевірки охоплює 77 платформ. Перед запуском підтверджуємо сумісність конкретного каналу та поля обміну.",
+      "detail": "Channel Manager VDALO працює з OTA-каналами, зокрема Booking.com, Airbnb, Expedia, Agoda, Google Hotels & Vacation Rentals і Trip.com. Повний список є в каталозі каналів. Перед запуском підтверджуємо сумісність конкретного каналу та поля обміну.",
       "visual": "booking"
     },
     {
@@ -407,7 +416,7 @@ export const site = {
     ],
     [
       "Чи синхронізуються канали бронювання?",
-      "Channel Manager VDALO передає ціни, доступність і підтримувані обмеження на сумісні канали, а нові, змінені й скасовані бронювання отримує до календаря PMS. Загальний перелік для перевірки охоплює 77 OTA-платформ, проте готовність і набір даних підтверджуємо для кожного каналу окремо. Модуль оплачується окремо. Прямий запит на бронювання також доступний; карткова оплата гостя під час бронювання недоступна."
+      "Channel Manager VDALO передає ціни, доступність і підтримувані обмеження на сумісні канали, а нові, змінені й скасовані бронювання отримує до календаря PMS. Готовність підключення й набір даних підтверджуємо для кожного каналу окремо. Модуль оплачується окремо. Прямий запит на бронювання також доступний; карткова оплата гостя під час бронювання недоступна."
     ],
     [
       "Чи формує VDALO електронні чеки та рахує туристичний збір?",

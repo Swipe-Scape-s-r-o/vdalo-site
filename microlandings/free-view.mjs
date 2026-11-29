@@ -115,7 +115,7 @@ ${renderPreview(key)}
 <div class="free-section-head"><p class="free-eyebrow">ПОШИРЕНІ ПИТАННЯ</p><h2>Перед тим як залишити заявку</h2></div><div>${faqHtml}</div>
 </div></section>
 <section class="free-section free-form-section" id="free-form"><div class="free-wrap free-form-grid">
-<div class="free-form-intro"><p class="free-eyebrow">НАСТУПНИЙ КРОК</p><h2>${esc(v.final)}</h2><p>Залиште заявку, щоб отримати доступ до VDALO. Команда уточнить деталі об’єкта та розповість про підключення.</p><p class="free-form-reassurance">Для об’єктів до 10 номерів включно базовий план Free коштує 0 грн. Платні можливості обговорюються окремо.</p><p class="free-intent-note" id="free-intent" role="status" hidden>Ви обрали допомогу з налаштуванням. Розповімо про неї під час зв’язку.</p></div>
+<div class="free-form-intro"><p class="free-eyebrow">НАСТУПНИЙ КРОК</p><h2>${esc(v.final)}</h2><p>Залиште заявку й розкажіть, як зараз ведете бронювання. Команда уточнить деталі об’єкта і допоможе почати з базових можливостей VDALO.</p><p class="free-form-reassurance">Для об’єктів до 10 номерів включно базовий план Free коштує 0 грн. Платні можливості обговорюються окремо.</p><p class="free-intent-note" id="free-intent" role="status" hidden>Ви обрали допомогу з налаштуванням. Розповімо про неї під час зв’язку.</p></div>
 <div class="free-form-card">
 ${ready ? '' : '<div class="free-availability" role="status"><strong>Приймання заявок зараз не налаштоване.</strong><p>Щоб зв’язатися з командою, скористайтеся <a href="/contact">сторінкою контактів</a>.</p></div>'}
 <form id="free-lead-form" method="post" action="/api/funnel/leads" data-offer="free" novalidate>

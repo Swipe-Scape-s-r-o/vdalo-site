@@ -28,6 +28,10 @@ const laterRevisions=new Set([
  '/tools/qr-studio/',
  '/tools/',
 ]);
+const articleRevisions20261128=new Set([
+ '/blog/shcho-take-pms-dlya-gotelyu',
+ '/blog/yak-obraty-pms-dlya-gotelyu',
+]);
 // Substantive article and case revisions prepared on 6 November.
 const articleRevisions20261106=new Set([
  '/blog/channel-manager-ical-gotelyu',
@@ -51,7 +55,11 @@ const articleRevisions20261106=new Set([
  '/cases/booking-widget-study-2118',
  '/blog/qr-kody-dlya-restoranu',
 ]);
-export const getRevisionDate=route=>articleRevisions20261106.has(route)?'2026-11-06':laterRevisions.has(route)?'2026-11-05':revisionDate;
+export const getRevisionDate=route=>{
+ if(articleRevisions20261128.has(route))return '2026-11-28';
+ if(articleRevisions20261106.has(route))return '2026-11-06';
+ return laterRevisions.has(route)?'2026-11-05':revisionDate;
+};
 const revisionLabel=date=>new Intl.DateTimeFormat('uk-UA',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(`${date}T00:00:00Z`)).replace(/\s*р\.$/u,'');
 const origin='https://www.vdalo.tech';
 const cssVersion=createHash('sha256').update(readFileSync(new URL('../public/prepared-content.css',import.meta.url))).digest('hex').slice(0,12);
@@ -143,13 +151,22 @@ function reviseCase(html,page){
  return updateRevisionDate(html,page);
 }
 const requestCta=(kind='audit')=>`<section class="prepared-request"><div><p class="prepared-kicker">НАСТУПНИЙ КРОК</p><h2>${kind==='trial'?'Перевірте VDALO на процесі свого об’єкта':'Обговоріть процес із командою VDALO'}</h2><p>${kind==='trial'?'Створіть обліковий запис онлайн. Тест триває 14 днів і не потребує банківської картки.':'Залиште контакт і назву об’єкта. Команда уточнить запит та погодить наступні дії.'}</p></div>${kind==='trial'?`<a class="button" href="${signupHref('prepared_content')}">Створити обліковий запис <span aria-hidden="true">↗</span></a>`:`<button class="button" type="button" data-open="${kind}" data-location="prepared-content">Обговорити процес <span aria-hidden="true">↗</span></button>`}</section>`;
+const serviceShortcuts={
+ '/about':[['Що поєднує PMS','#що-ми-поєднуємо-у-pms'],['Досвід засновника','#досвід-засновника'],['Знайти свій тип об’єкта','/solutions#property-types']],
+ '/contact':[['Зателефонувати','tel:+380939082254'],['Написати в Telegram','https://t.me/tripailo_ads'],['Підготувати звернення','#що-вказати-в-першому-зверненні']],
+ '/sign-up':[['Створити обліковий запис',signupHref('prepared_content')],['Підготуватися до тесту','#що-перевірити-перед-стартом'],['Увійти до кабінету','https://app.vdalo.tech/app/login']],
+ '/hotel-automation':[['Обрати процес','#приклади-задач-для-розбору'],['Перевірити результат','#як-оцінювати-малий-тест'],['Підготуватися до розмови','#що-підготувати']],
+ '/pricing':[['Готелі','#базові-тарифи-для-готелів'],['Апартаменти','#апартаменти-й-сезонна-пауза'],['Модулі','#додаткові-модулі'],['Склад платежу','#що-має-містити-остаточний-розрахунок']],
+};
+const shortcutNav=(label,links)=>`<nav class="prepared-shortcuts" aria-label="${e(label)}">${links.map(([title,href])=>`<a href="${e(href)}">${e(title)}</a>`).join('')}</nav>`;
 function reviseService(html,page){
  const nodes=elements(html),main=nodes.find(node=>node.tag==='main');
  const content=nodes.find(node=>node.parent===main&&hasClass(node,'seo-wrap'));
  if(!content)throw new Error(`Missing service content ${page.route}`);
  const pricing=classNode(html,'seo-pricing');
  const widget=pricing?outer(html,pricing):'';
- const body=copyBlock(page.body,{className:'prepared-service'});
+ const shortcuts=serviceShortcuts[page.route];
+ const body=(shortcuts?shortcutNav('Швидкі посилання',shortcuts):'')+copyBlock(page.body,{className:'prepared-service'});
  const value=page.route==='/pricing'?`${widget}${body}${requestCta('trial')}`:`${body}${requestCta(page.route==='/sign-up'?'trial':'audit')}`;
  return replaceInner(html,content,preserveAnchors(inner(html,content),value));
 }
@@ -179,7 +196,7 @@ function reviseCollection(html,page){
  const main=elements(html).find(node=>node.tag==='main');
  if(page.route==='/cases'){
   const cards=elements(html).filter(node=>hasClass(node,'case-card')).map(node=>outer(html,node)).join('');
-  const extra=selectedBody(page,section=>!preparedPages.some(p=>p.route.startsWith('/cases/')&&p.h1===section.title));
+  const extra=selectedBody(page,section=>section.title!=='Знайдіть історію за задачею'&&!preparedPages.some(p=>p.route.startsWith('/cases/')&&p.h1===section.title));
   const hero=classNode(html,'case-index-hero');
   return replaceInner(html,main,`${outer(html,hero)}<section class="section case-index-list"><div class="wrap case-index-cards">${cards}</div></section>${copyBlock(extra,{className:'prepared-collection'})}`);
  }
@@ -267,7 +284,7 @@ function reviseHome(html,page){
  const main=elements(html).find(node=>node.tag==='main');
  html=appendInside(html,main,copyBlock(additional,{className:'prepared-home'}));
   // Keep the approved Channel Manager scope precise: channel count, paid module, no claim that every integration has identical fields.
-  html=html.replace(/Понад 60 сервісів уже підключені до VDALO, зокрема Booking\.com та Airbnb\./g,'Довідковий перелік охоплює 77 OTA-каналів, зокрема Booking.com та Airbnb; фактичну сумісність інтеграцій VDALO перевіряємо окремо.').replace(/понад 60 (?:сервісів|інтеграцій)/gi,'довідковий перелік охоплює 77 OTA-каналів').replace(/60\+ інтеграцій/g,'77 OTA-каналів у довідковому переліку');
+  html=html.replace(/Понад 60 сервісів уже підключені до VDALO, зокрема Booking\.com та Airbnb\./g,'Довідковий перелік охоплює канали бронювання, зокрема Booking.com та Airbnb; фактичну сумісність інтеграцій VDALO перевіряємо окремо.').replace(/понад 60 (?:сервісів|інтеграцій)/gi,'довідковий перелік охоплює канали бронювання').replace(/60\+ інтеграцій/g,'канали бронювання з довідкового каталогу');
  return html;
 }
 function updateCards(html){
