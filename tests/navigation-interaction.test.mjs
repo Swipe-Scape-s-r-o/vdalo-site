@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {renderPage} from '../versions/v1/render.mjs';
+import {renderRouteForReview} from '../scripts/review-render.mjs';
 
 const css=readFileSync(fileURLToPath(new URL('../versions/v1/public/design-system-2.css',import.meta.url)),'utf8');
 const js=readFileSync(fileURLToPath(new URL('../versions/v1/public/app.js',import.meta.url)),'utf8');
@@ -13,6 +14,42 @@ test('navigation groups use native disclosure and omit the decorative chevrons',
   assert.doesNotMatch(html,/class="nav-chevron"/);
   assert.match(css,/\.nav-disclosure>summary::marker\{content:""\}/);
   assert.match(html,/<button class="menu-toggle"[^>]*aria-expanded="false"[^>]*aria-controls="navigation"/);
+});
+
+test('the property type menu points to all ten public destinations',async()=>{
+  const expected=[
+    ['/solutions#property-types','Усі типи об’єктів',/Для яких об’єктів підходить VDALO/],
+    ['/solutions#independent-hotel-workflow','Для готелів',/Як готель готує номер/],
+    ['/solutions/glamping#cottage-complex-workflow','Для котеджів',/котедж/i],
+    ['/solutions/glamping','Для глемпінгів',/глемпінг/i],
+    ['/solutions#camping','Для кемпінгів',/<h3>Кемпінги<\/h3>/],
+    ['/solutions/apartments','Для апартаментів',/апартамент/i],
+    ['/solutions#holiday-parks','Для баз відпочинку',/<h3>Бази відпочинку<\/h3>/],
+    ['/solutions/apartments#aparthotel-workflow','Для апарт-готелів',/апарт-готел/i],
+    ['/solutions#guesthouses','Для садиб і гостьових будинків',/<h3>Садиби й гостьові будинки<\/h3>/],
+    ['/solutions#resorts','Для курортів',/<h3>Курорти<\/h3>/],
+    ['/solutions#hostels','Для хостелів',/<h3>Хостели<\/h3>/]
+  ];
+  const publicHost={host:'www.vdalo.tech'};
+  const home=await renderRouteForReview('/',undefined,publicHost);
+  const panel=home.html.match(/data-nav-panel="property-types"[^>]*>[\s\S]*?<\/details>/)?.[0]||'';
+  const actual=[...panel.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(([,url,label])=>[url,label]);
+  assert.deepEqual(actual,expected.map(([url,label])=>[url,label]));
+  const pages=new Map();
+  for(const [url,,heading] of expected){
+    const [route,fragment]=url.split('#');
+    if(!pages.has(route))pages.set(route,await renderRouteForReview(route,undefined,publicHost));
+    const {status,html}=pages.get(route);
+    assert.equal(status,200,url);
+    const main=html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1]||'';
+    if(fragment){
+      const target=main.match(new RegExp(`<(section|article|div)\\b[^>]* id="${fragment}"[^>]*>([\\s\\S]*?)</\\1>`));
+      assert.ok(target,url);
+      assert.match(target[2],heading,url);
+    }else{
+      assert.match(main.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1]||'',heading,url);
+    }
+  }
 });
 
 test('desktop pointer hover and keyboard focus reveal nested navigation',()=>{

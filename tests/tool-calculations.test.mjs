@@ -293,6 +293,20 @@ const pmsBudgetBlank={
  setup:0,migration:0,training:0,otherSetup:0,roleOneSetupHours:0,roleOneMonthlyHours:0,roleTwoSetupHours:0,roleTwoMonthlyHours:0
 };
 
+test('both calculator modules load their shared field validation through the public asset route',async()=>{
+ const origin='https://www.vdalo.tech';
+ for(const module of ['/v1/pms-budget.js','/v1/operation-calculators.js']){
+  const source=await renderRouteForReview(module);
+  assert.equal(source.status,200,module);
+  const dependency=source.html.match(/from '(\.\/tool-field-validation\.js)'/)?.[1];
+  assert.ok(dependency,module);
+  const path=new URL(dependency,origin+module).pathname;
+  const validation=await renderRouteForReview(path);
+  assert.equal(validation.status,200,path);
+  assert.match(validation.headers['Content-Type']||validation.headers['content-type'],/javascript/);
+ }
+});
+
 test('PMS budget distinguishes cash, setup work and team time over two years',()=>{
  assert.deepEqual(calculatePmsBudget(pmsBudgetBlank),{
   monthly:0,launch:0,firstYear:0,nextYear:0,firstYearTeam:0,teamAnnual:0,firstYearTotal:0,nextYearTotal:0

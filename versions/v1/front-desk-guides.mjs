@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs';
+import {appendPageContext} from './page-context.mjs';
 
 const definitions=[
  {
@@ -10,7 +11,7 @@ const definitions=[
   imageAlt:'Ноутбук із ілюстрацією календаря на стійці рецепції готелю',
   file:'group-bookings-rooming-list.md',
   action:['#rooming-list','Завантажити список групи'],
-  download:['rooming-list','Бланк для організатора','/downloads/hotel/VDALO_Group_Rooming_List_UA.xlsx','Завантажити список групи (XLSX)','У файлі є порожній бланк і навчальний приклад із частковою зміною дат, заміною учасника та різними платниками.']
+  download:['rooming-list','Бланк для погодження з організатором','/downloads/hotel/VDALO_Group_Rooming_List_UA.xlsx','Завантажити список групи (XLSX)','У файлі є бланк і навчальний приклад. Використовуйте його для погодження складу групи. Підтверджені бронювання та подальші зміни ведіть у календарі VDALO.']
  },
  {
   slug:'/blog/hotel-no-show',
@@ -238,7 +239,7 @@ const definitions=[
 ];
 
 export const frontDeskGuides=definitions.map(({file,...article})=>{
- const body=readFileSync(new URL(`./content/front-desk-guides/${file}`,import.meta.url),'utf8');
+ const body=appendPageContext(readFileSync(new URL(`./content/front-desk-guides/${file}`,import.meta.url),'utf8'),article.slug);
  const minutes=Math.max(1,Math.ceil(body.trim().split(/\s+/u).length/200));
  return {imageWidth:1200,imageHeight:800,authorSlug:'oleh-stepeniev',...article,body,minutes,lead:article.description};
 });

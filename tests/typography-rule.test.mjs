@@ -6,7 +6,8 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sourceRoots = ['versions/v1', 'microlandings'];
-const extensions = new Set(['.mjs', '.js', '.css', '.html']);
+const extensions = new Set(['.mjs', '.js', '.css', '.html', '.md']);
+const longDash=/\u2014|&mdash;|&#0*8212;|&#x0*2014;/i;
 
 function collectSources(relativeDir) {
   const dir = path.join(root, relativeDir);
@@ -17,9 +18,9 @@ function collectSources(relativeDir) {
   });
 }
 
-test('public website code does not use the long em dash character',()=>{
+test('public website code and editorial sources do not use the long em dash',()=>{
   const offenders = sourceRoots.flatMap(collectSources).filter(relativePath =>
-    readFileSync(path.join(root, relativePath), 'utf8').includes('\u2014')
+    longDash.test(readFileSync(path.join(root, relativePath), 'utf8'))
   );
   assert.deepEqual(offenders, [], `Replace the long dash with a hyphen, short dash, colon, or rewritten sentence: ${offenders.join(', ')}`);
 });

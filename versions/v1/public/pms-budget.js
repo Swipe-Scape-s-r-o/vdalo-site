@@ -1,3 +1,5 @@
+import {clearToolError,inputErrorText,showToolError} from './tool-field-validation.js';
+
 const amountKeys = [
  'baseMonthly','perUnitMonthly','channelsMonthly','modulesMonthly','annualFees','setup','migration','training','otherSetup',
  'roleOneSetupHours','roleOneMonthlyHours','roleTwoSetupHours','roleTwoMonthlyHours'
@@ -81,8 +83,7 @@ function mountBudget(form) {
   fx.disabled = !convert;
   for (const label of fx.querySelectorAll('[data-budget-currency]')) label.textContent = fields.currency.value;
   results.hidden = true;
-  error.textContent = '';
-  for (const field of Object.values(fields)) field.removeAttribute('aria-invalid');
+  clearToolError(error,Object.values(fields));
  }
 
  form.addEventListener('input',onEdit);
@@ -105,11 +106,7 @@ function mountBudget(form) {
   onEdit();
   const invalid = Object.values(fields).find(field => !field.matches(':disabled') && !field.validity.valid);
   if (invalid) {
-   invalid.closest('details')?.setAttribute('open','');
-   invalid.setAttribute('aria-invalid','true');
-   error.textContent = 'Перевірте підсвічене поле й допустимі значення.';
-   invalid.reportValidity();
-   invalid.focus();
+   showToolError(error,invalid,inputErrorText(invalid));
    return;
   }
   const values = Object.fromEntries(Object.entries(fields).map(([key,field]) => [
@@ -118,13 +115,7 @@ function mountBudget(form) {
   ]));
   const result = calculatePmsBudget(values);
   if (result.error) {
-   error.textContent = result.error;
-   const field = fields[result.field];
-   if (field) {
-    field.closest('details')?.setAttribute('open','');
-    field.setAttribute('aria-invalid','true');
-    field.focus();
-   }
+   showToolError(error,fields[result.field],result.error);
    return;
   }
   for (const output of outputs) output.textContent = money.format(result[output.dataset.budgetResult]);

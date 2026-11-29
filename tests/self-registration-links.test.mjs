@@ -38,6 +38,7 @@ test('site header keeps login and removes contact and trial actions from desktop
 test('the shared menu marks the current page or its nearest section',async()=>{
   for(const [path,link,marker] of [
     ['/pricing','/pricing','aria-current="page"'],
+    ['/solutions','/solutions','aria-current="page"'],
     ['/integrations/booking-com','/integrations/booking-com','aria-current="page"'],
     ['/blog/hotel-no-show','/blog','data-current-section'],
     ['/tools/pms-cost-calculator/','/tools/','data-current-section']
@@ -46,6 +47,10 @@ test('the shared menu marks the current page or its nearest section',async()=>{
     const menu=html.match(/<nav id="navigation"[^>]*>[\s\S]*?<\/nav>/)?.[0]||'';
     assert.equal(status,200,path);
     assert.ok(menu.includes(`href="${link}" ${marker}>`),path);
+    if(path==='/solutions'){
+      assert.match(menu, /href="\/solutions" aria-current="page">Огляд можливостей/);
+      assert.match(menu, /href="\/solutions#property-types" data-nav-shortcut>Усі типи об’єктів/);
+    }
   }
 });
 

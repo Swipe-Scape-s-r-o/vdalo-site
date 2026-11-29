@@ -46,6 +46,20 @@ if (pricingRoot && core) {
  const showEstimate = (trackingAction='') => {
   const data=estimateData();
   roomInput?.setAttribute('aria-invalid',String(!data));
+  pricingRoot.querySelectorAll('[data-billing-period]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.billingPeriod===period)));
+  pricingRoot.querySelectorAll('[data-plan-card]').forEach(card=>{
+   const active=card.dataset.planCard===data?.plan.id;
+   card.classList.toggle('is-current',active);
+   card.querySelector('.price-card-current')?.remove();
+   if(active){const badge=document.createElement('span');badge.className='price-card-current';badge.textContent='Ваш тариф';card.prepend(badge);}
+   const cardPlan=core.plans[card.dataset.planCard];
+   const usePeriodEstimate=active&&cardPlan.monthly!==null;
+   const shown=usePeriodEstimate?data.periodPlan.monthlyEquivalent:cardPlan.monthly;
+   const priceNode=card.querySelector('[data-plan-price]');
+   if(priceNode)priceNode.textContent=shown===null?'Від 9 900 грн':money(shown);
+   const periodNode=card.querySelector('[data-plan-period]');
+   if(periodNode)periodNode.textContent=usePeriodEstimate&&period!=='month'?`на місяць у перерахунку за ${periodMonths[period]} міс.`:'на місяць';
+  });
   for(const {link,label} of checkoutActions){
    link.href=!data?'#hotel-room-count':data.isFrom?'/contact':'#checkout-form';
    link.textContent=!data?'Вказати кількість':data.isFrom?'Уточнити ціну':label;
@@ -66,19 +80,6 @@ if (pricingRoot && core) {
    return;
   }
   const {plan,rooms,modules,periodPlan,estimateMonthly,isFrom}=data;
-  pricingRoot.querySelectorAll('[data-plan-card]').forEach(card=>{
-   const active=card.dataset.planCard===plan.id;
-   card.classList.toggle('is-current',active);
-   card.querySelector('.price-card-current')?.remove();
-   if(active){const badge=document.createElement('span');badge.className='price-card-current';badge.textContent='Ваш тариф';card.prepend(badge);}
-   const cardPlan=core.plans[card.dataset.planCard];
-   const shown=active&&plan.monthly!==null?periodPlan.monthlyEquivalent:cardPlan.monthly;
-   const priceNode=card.querySelector('[data-plan-price]');
-   if(priceNode)priceNode.textContent=shown===null?'Від 9 900 грн':money(shown);
-   const periodNode=card.querySelector('[data-plan-period]');
-   if(periodNode)periodNode.textContent=period==='month'?'на місяць':`на місяць у перерахунку за ${periodMonths[period]} міс.`;
-  });
-  pricingRoot.querySelectorAll('[data-billing-period]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.billingPeriod===period)));
   moduleInputs.forEach(input=>{const price=pricingRoot.querySelector(`[data-module-price="${input.dataset.module}"]`);if(!price)return;const module=core.modules[input.dataset.module];const detail=core.modulesPrice(plan.id,rooms,[input.dataset.module]);price.textContent=detail.notes[0]||`${module.price.toLocaleString('uk-UA')} грн / міс`;});
   const totalText=plan.monthly===null?'Індивідуальний розрахунок':`${isFrom?'Від ':''}${money(estimateMonthly)} на місяць`;
   pricingRoot.querySelector('[data-estimate-plan]').textContent=`Тариф ${plan.name} · ${rooms} ${roomLabel(rooms)}`;

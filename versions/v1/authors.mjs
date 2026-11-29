@@ -17,6 +17,15 @@ export const authors = [
   },
 ];
 
+const editorialAuthor={
+  slug:'redaktsiia-vdalo',
+  name:'Редакція VDALO',
+  profilePath:'/authors',
+  image:'/v1/assets/vdalo-mark-v-plum.svg',
+  schemaType:'Organization',
+};
+
 export function getAuthor(slug = 'oleh-stepeniev') {
+  if(slug===editorialAuthor.slug)return editorialAuthor;
   return authors.find(author => author.slug === slug) || authors[0];
 }

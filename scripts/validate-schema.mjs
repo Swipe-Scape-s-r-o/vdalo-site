@@ -20,6 +20,8 @@ const [render, cases, blog, editorial, secondPass, pms, pmsChoice, tools, seo, l
   import('../versions/v1/overbooking-articles.mjs'),
 ]);
 const { applySitewideSchema } = await import('../versions/v1/schema.mjs');
+const { editorialColumns } = await import('../versions/v1/editorial-columns.mjs');
+const { getAuthor } = await import('../versions/v1/authors.mjs');
 const [touristTax,touristTaxData] = await Promise.all([
   import('../versions/v1/tourist-tax.mjs'),
   import('../versions/v1/tourist-tax-data.mjs'),
@@ -35,6 +37,7 @@ const renderers = new Map([
   ['/authors/oleh-stepeniev', () => author.renderAuthorPage()],
   ['/authors/kostiantyn-tripailo', () => author.renderKostiantynAuthorPage()],
   ['/authors', () => author.renderAuthorsDirectory()],
+  ...editorialColumns.map(column => [column.profilePath, () => author.renderEditorialColumnPage(column)]),
   ['/privacy', () => legacyServer.privacyPage()],
   ['/offer', () => legal.renderOfferPage()],
   ['/refunds', () => legal.renderRefundPage()],
@@ -139,8 +142,8 @@ for (const [path, renderHtml] of routes) {
       }
       if (article.url !== canonical || !article.headline || !article.image) errors.push(`${path}: article is missing canonical URL, headline, or image`);
       const sourceArticle=[pms.pmsArticle,pmsChoice.pmsChoiceArticle,...editorial.editorialArticles,...secondPass.secondPassArticles,...overbooking.bookingGuides].find(item=>item.slug===path);
-      const expectedAuthorSlug=sourceArticle?.authorSlug||'oleh-stepeniev';
-      if (article.author?.url !== `${origin}/authors/${expectedAuthorSlug}`) errors.push(`${path}: author is not linked to the configured author profile`);
+      const expectedAuthor=getAuthor(sourceArticle?.authorSlug);
+      if (article.author?.url !== origin+expectedAuthor.profilePath || !typesOf(article.author).has(expectedAuthor.schemaType||'Person')) errors.push(`${path}: author differs from the configured author identity`);
       if (article.publisher?.['@id'] !== `${origin}/#organization`) errors.push(`${path}: publisher is not linked to shared Organization`);
     }
   }

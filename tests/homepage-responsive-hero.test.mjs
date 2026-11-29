@@ -49,12 +49,11 @@ test('all responsive candidates and slide destinations are served by the real ro
    assert.equal(result.status,200,url);
    assert.match(String(result.headers['Content-Type']||result.headers['content-type']),/^image\/webp/i,url);
   }
-  if(slide.href){
-   const [path,fragment]=slide.href.split('#');
-   const result=await renderRouteForReview(path);
-   assert.equal(result.status,200,slide.href);
-   if(fragment)assert.ok(result.html.includes(`id="${fragment}"`),slide.href);
-  }
+  assert.ok(slide.href,slide.label);
+  const [path,fragment]=slide.href.split('#');
+  const result=await renderRouteForReview(path);
+  assert.equal(result.status,200,slide.href);
+  if(fragment)assert.ok(result.html.includes(`id="${fragment}"`),slide.href);
  }
 });
 

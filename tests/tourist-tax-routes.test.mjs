@@ -85,7 +85,7 @@ test('hub, city, assets and sitemap resolve through the actual app router',async
   const hub=await request('/tourist-tax/');
   assert.equal(hub.status,200);
   assert.match(hub.body,/<h1>Туристичний збір в Україні у 2026 році: довідник громад і розрахунок<\/h1>/);
-  assert.match(hub.body,/У довіднику 1184 локацій/);
+  assert.match(hub.body,/У довіднику 1184 локації/);
   assert.match(hub.body,/tourist-tax-assets\/tourist-tax\.css\?v=[a-f0-9]+/,'the standalone tax stylesheet must be cache-versioned after updates');
   assert.match(hub.body,new RegExp(`tourist-tax-assets/tourist-tax\\.js\\?v=${assetVersion('tourist-tax.js')}`),'the calculator script URL must change whenever its bytes change');
   assert.ok(hub.body.indexOf('class="tt-infographic"')<hub.body.indexOf('id="tt-calculator"'));

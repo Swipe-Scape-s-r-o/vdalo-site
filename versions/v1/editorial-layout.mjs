@@ -5,11 +5,19 @@ export const readingStyles='<link rel="stylesheet" href="/v1/reading-layout.css?
 
 export function readerByline({authorSlug='oleh-stepeniev',dates='',minutes=''}={}){
  const author=getAuthor(authorSlug);
- return `<div class="reader-byline"><a class="reader-author" href="${author.profilePath}"><img src="${author.image}" width="40" height="40" alt="Портрет автора: ${e(author.name)}" aria-hidden="true"><span><strong>${e(author.name)}</strong><small>Автор матеріалу</small></span></a><div class="reader-meta">${dates}${minutes?`<span class="reader-duration">${e(minutes)}</span>`:''}</div></div>`;
+ const isEditorial=author.schemaType==='Organization';
+ const alt=isEditorial?'':`Портрет автора: ${author.name}`;
+ return `<div class="reader-byline"><a class="reader-author" href="${author.profilePath}"><img src="${author.image}" width="40" height="40" alt="${e(alt)}" aria-hidden="true"><span><strong>${e(author.name)}</strong><small>${isEditorial?'Підготувала матеріал':'Автор матеріалу'}</small></span></a><div class="reader-meta">${dates}${minutes?`<span class="reader-duration">${e(minutes)}</span>`:''}</div></div>`;
 }
-export function readerContents(links,{kind='article'}={}){
+export function readerMobileContents(links,{kind='article'}={}){
  const count=(links.match(/<a\b/g)||[]).length;
- return `<details class="reader-mobile-contents"><summary><span>Зміст ${kind==='case'?'кейсу':'статті'}</span><span class="reader-contents-count">${count} розділів <span aria-hidden="true">⌄</span></span></summary><nav aria-label="Зміст матеріалу">${links}</nav></details><aside class="article-toc reader-contents"><p class="reader-contents-label">У цьому матеріалі</p><nav aria-label="Зміст матеріалу">${links}</nav><a class="reader-back" href="/${kind==='case'?'cases':'blog'}">← ${kind==='case'?'Усі кейси':'Усі статті'}</a></aside>`;
+ const lastTwo=count%100;
+ const last=count%10;
+ const unit=lastTwo>=11&&lastTwo<=14?'розділів':last===1?'розділ':last>=2&&last<=4?'розділи':'розділів';
+ return `<details class="reader-mobile-contents"><summary><span>Зміст ${kind==='case'?'кейсу':'статті'}</span><span class="reader-contents-count">${count} ${unit} <span aria-hidden="true">⌄</span></span></summary><nav aria-label="Зміст матеріалу">${links}</nav></details>`;
+}
+export function readerContents(links,{kind='article',includeMobile=true}={}){
+ return `${includeMobile?readerMobileContents(links,{kind}):''}<aside class="article-toc reader-contents"><p class="reader-contents-label">У цьому матеріалі</p><nav aria-label="Зміст матеріалу">${links}</nav><a class="reader-back" href="/${kind==='case'?'cases':'blog'}">← ${kind==='case'?'Усі кейси':'Усі статті'}</a></aside>`;
 }
 export function readerAuthorCard(authorSlug='oleh-stepeniev'){
  const author=getAuthor(authorSlug);

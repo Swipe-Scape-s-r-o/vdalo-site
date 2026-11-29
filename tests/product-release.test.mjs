@@ -15,6 +15,35 @@ const release = [
   ['/hotel-price-autopilot', '/hotel-pms-modules', '/contact']
 ];
 
+test('VDALO system pages are indexable, distinct and linked from the homepage', async () => {
+  const routes = ['/hotel-pms', '/hotel-erp', '/hotel-hms'];
+  const {html: homepage} = await renderRouteForReview('/');
+  const {html: sitemap} = await renderRouteForReview('/sitemap.xml');
+  const section = homepage.match(/<section[^>]*id="hotel-systems"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.match(section, /PMS, ERP та HMS/);
+  const titles = new Set();
+  for (const route of routes) {
+    const {status, html} = await renderRouteForReview(route);
+    const main = html.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0] ?? '';
+    assert.equal(status, 200, route);
+    assert.ok(section.includes(`href="${route}"`), route);
+    assert.ok(html.includes(`rel="canonical" href="https://www.vdalo.tech${route}"`), route);
+    assert.equal(sitemap.split(`<loc>https://www.vdalo.tech${route}</loc>`).length - 1, 1, route);
+    assert.doesNotMatch(html, /<meta name="robots" content="[^"]*noindex/);
+    assert.equal([...main.matchAll(/<h1\b/g)].length, 1, route);
+    assert.match(main, /id="workflow-example"/);
+    assert.match(main, /Поширені запитання/);
+    assert.match(main, /data-open="audit"/);
+    assert.doesNotMatch(main, /\bAHMS\b|\u2014/u);
+    titles.add(html.match(/<title>([^<]+)<\/title>/)?.[1]);
+    for (const related of routes.filter(other => other !== route)) {
+      assert.ok(main.includes(`href="${related}"`), `${route} -> ${related}`);
+    }
+  }
+  assert.equal(titles.size, routes.length);
+  assert.ok([...titles].every(title => title?.length <= 60));
+});
+
 test('product releases keep pages discoverable through their intended entry points', async () => {
   const {html: sitemap} = await renderRouteForReview('/sitemap.xml');
   const {status: styleStatus, headers} = await renderRouteForReview('/v1/page-design.css');
@@ -60,6 +89,100 @@ test('product copy explains payment and contact-field boundaries', async () => {
   assert.match(currentCalendar, /«Перейти до дати»[^<]*92 дні/);
   const {html: frontDesk} = await renderRouteForReview('/hotel-front-desk');
   assert.match(frontDesk, /href="\/hotel-guest-profile">Картка гостя та історія проживань/);
+});
+
+test('channel, Booking.com and front desk examples lead to the intended workflow', async () => {
+  const {html: channel} = await renderRouteForReview('/hotel-channel-manager');
+  const {html: booking} = await renderRouteForReview('/integrations/booking-com');
+  const {html: frontDesk} = await renderRouteForReview('/hotel-front-desk');
+  const {html: calendar} = await renderRouteForReview('/hotel-booking-calendar');
+  assert.match(channel, /З VDALO на підключені канали[\s\S]*З каналів у календар VDALO/);
+  assert.match(channel, /href="#channel-sync-example"[\s\S]*id="channel-sync-example"/);
+  assert.match(booking, /href="#product-workflow-example"[\s\S]*id="product-workflow-example"/);
+  assert.match(frontDesk, /href="\/hotel-booking-calendar#pms">Відкрити бронювання в демо календаря/);
+  assert.match(calendar, /class="button" href="#pms"[^>]*>Спробувати демо календаря/);
+  assert.match(calendar, /href="\/hotel-front-desk">Робоче місце рецепції/);
+  assert.match(calendar, /href="\/blog\/pms-booking-rizna-dostupnist"/);
+  const demo = calendar.match(/<section class="section pms-section seo-calendar-demo" id="pms">[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.match(demo, /Демонстраційні дані\. Ваші бронювання не змінюються\./);
+  assert.match(demo, /id="calendar-data"/);
+  assert.match(demo, /data-week="next"/);
+  assert.match(demo, /data-filter="direct"/);
+  assert.equal(calendar.split('id="calendar-data"').length, 2);
+});
+
+test('product overview connects the booking and guest workflows to their next steps', async () => {
+  const {html: overview} = await renderRouteForReview('/solutions');
+  const {html: direct} = await renderRouteForReview('/hotel-direct-booking');
+  const {html: guest} = await renderRouteForReview('/guest-communication');
+  assert.match(overview, /href="\/hotel-direct-booking">Переглянути віджет/);
+  assert.match(overview, /href="\/guest-communication">Переглянути сценарії для гостей/);
+  assert.match(direct, /href="#direct-booking-example"[\s\S]*id="direct-booking-example"/);
+  assert.match(direct, /href="\/?hotel-booking-calendar#pms">Переглянути прямий запис/);
+  assert.match(direct, /Онлайн-еквайринг під час бронювання перебуває у розробці/);
+  assert.match(guest, /href="#guest-arrival-message"[\s\S]*id="guest-arrival-message"/);
+  assert.match(guest, /Приклад повідомлення<\/figcaption><blockquote>/);
+  assert.match(guest, /href="\/hotel-guest-app">Переглянути сторінку гостя та QR/);
+  assert.match(guest, /Гостьовий AI-помічник у розробці/);
+});
+
+test('integration and hotel operations pages keep their catalog and handoff paths', async () => {
+  const {html: integrations} = await renderRouteForReview('/integrations');
+  const {html: operations} = await renderRouteForReview('/hotel-operations');
+  const {html: housekeeping} = await renderRouteForReview('/hotel-housekeeping');
+  const availableChannels = integrations.match(/<section class="seo-section" id="integration-platforms">([\s\S]*?)<\/section>/)?.[1] ?? '';
+  for (const route of ['booking-com', 'airbnb', 'vrbo', 'google-hotels']) {
+    assert.ok(availableChannels.includes(`href="/integrations/${route}"`), route);
+  }
+  const catalog = integrations.match(/<details class="channel-catalog">([\s\S]*?)<\/details>/)?.[1] ?? '';
+  assert.equal([...catalog.matchAll(/<li>/g)].length, 78);
+  assert.match(integrations, /href="#integration-catalog"[\s\S]*id="integration-catalog"/);
+  assert.match(operations, /href="#operations-handoff"[\s\S]*id="operations-handoff"/);
+  assert.match(housekeeping, /href="\/?hotel-operations#operations-handoff">Побачити, як команда передає номер/);
+  assert.match(housekeeping, /VDALO оновлює статус номера на «брудно»/);
+  assert.match(housekeeping, /Задачі доступні в окремому платному модулі/);
+});
+
+test('the channel manager explains all channels with local logos and reachable homepage links', async () => {
+  const {html: home} = await renderRouteForReview('/');
+  const {status, html} = await renderRouteForReview('/hotel-channel-manager');
+  assert.equal(status, 200);
+  const directory = html.match(/<section[^>]*id="sales-channel-catalog"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? '';
+  const ids = [...directory.matchAll(/id="(channel-[^"]+)" data-sales-channel/g)].map(([,id]) => id);
+  assert.equal(ids.length, 78);
+  assert.equal(new Set(ids).size, 78);
+  assert.match(directory, /Нові підключення Agoda у VDALO наразі на паузі/);
+  assert.doesNotMatch(directory, /558 інтеграцій|Channex/i);
+  const links = [...home.matchAll(/href="\/hotel-channel-manager#(channel-[^"]+)"/g)].map(([,id]) => id);
+  assert.equal(links.length, 6);
+  for (const id of links) assert.ok(ids.includes(id), id);
+  const logos = [...directory.matchAll(/<img src="([^"]+)"/g)].map(([,src]) => src);
+  assert.equal(logos.length, 75);
+  for (const src of logos) {
+    assert.match(src, /^\/v1\/assets\//);
+    const image = await renderRouteForReview(src);
+    assert.equal(image.status, 200, src);
+    assert.match(image.headers['Content-Type'], /^image\/(?:webp|svg\+xml)/, src);
+  }
+});
+
+test('property pages connect their examples and preserve the existing home carousel anchors', async () => {
+  const cases = [
+    ['/solutions/glamping', 'glamping-weekend', 'cottage-complex-workflow', '/hotel-housekeeping'],
+    ['/solutions/apartments', 'apartments-addresses', 'aparthotel-workflow', '/hotel-booking-calendar']
+  ];
+  const {html: home} = await renderRouteForReview('/');
+  for (const [route, example, detail, detailLink] of cases) {
+    const {html} = await renderRouteForReview(route);
+    assert.ok(home.includes(`${route}#${detail}`), detail);
+    assert.ok(html.includes(`href="#${example}"`), example);
+    const exampleSection = html.match(new RegExp(`<section class="seo-section" id="${example}" tabindex="-1">([\\s\\S]*?)</section>`))?.[1] ?? '';
+    assert.equal(exampleSection.match(/<li><strong>/g)?.length, 3, route);
+    assert.ok(exampleSection.includes('href="/hotel-booking-calendar#pms"'), route);
+    const detailSection = html.match(new RegExp(`id="${detail}">([\\s\\S]*?)</section>`))?.[1] ?? '';
+    assert.ok(detailSection.includes('class="design-property-art"'), detail);
+    assert.ok(detailSection.includes(`href="${detailLink}"`), detail);
+  }
 });
 
 test('channel checks and price modes keep their scope across the new and existing pages', async () => {
@@ -108,12 +231,12 @@ test('content drafts require an explicitly enabled loopback request', async (con
     ['/solutions/mini-hotel', /id="reservation-grid"/],
     ['/solutions/guest-house', /id="reservation-grid"/],
     ['/solutions/resort', /id="resort-handoff"/],
+    ['/solutions/holiday-park', /id="holiday-park-weekend"/],
     ['/solutions/camping', /id="camping-pitch-workflow"/],
     ['/solutions/hostel', /id="hostel-bed-workflow"/],
     ['/solutions/hotel-owner', /id="owner-week-decisions"/],
     ['/solutions/hotel-manager', /id="manager-delay"/],
     ['/hotel-room-inventory', /id="room-stock-scenario"/],
-    ['/hotel-erp', /id="erp-financial-flow"/],
     ['/hotel-analytics', /id="hotel-analytics-week"/],
     ['/hotel-invoicing', /id="hotel-invoice-example"/],
     ['/hotel-upselling', /id="guest-service-order"/],
@@ -182,6 +305,7 @@ test('content drafts require an explicitly enabled loopback request', async (con
     assert.equal((await renderRouteForReview(exportRoute, undefined, opts)).status, 404);
   }
   for (const [route, marker] of previews) {
+    assert.ok(!sitemap.includes(`<loc>https://www.vdalo.tech${route}</loc>`), route);
     for (const opts of [{host: 'www.vdalo.tech'}, {host: 'staging.vdalo.tech'}, {remoteAddress: '192.0.2.10'}]) {
       assert.equal((await renderRouteForReview(route, undefined, opts)).status, 404, route);
     }
