@@ -668,7 +668,7 @@ export function renderSeoPage(pathname,{preview=false}={}){
  const canonical=`${origin}${pathname}`;
  const type=pathname==='/solutions'?'CollectionPage':'WebPage';
  const graph=JSON.stringify({'@context':'https://schema.org','@type':type,'name':config.title,'description':config.description,'url':canonical,'inLanguage':'uk','isPartOf':{'@type':'WebSite','name':'VDALO','url':origin}}).replace(/</g,'\\u003c');
- let html=renderPage({origin,full:true});
+ let html=renderPage({origin,full:true,showMerchantDetails:pathname==='/contact'});
  html=html.replace(/<main id="main">[\s\S]*?<\/main>/,()=>`<main id="main" class="seo-page">${product?productPageContent(config,pathname):pageContent(config,pathname)}</main>`);
  html=html.replace(/<title>[\s\S]*?<\/title>/,`<title>${e(config.title)}</title>`)
   .replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="${e(config.description)}">`)
