@@ -74,17 +74,34 @@ function integrations() {
 }
 
 function directBookingModule() {
- return `<section class="section direct-booking-section" id="direct-booking" aria-labelledby="direct-booking-title"><div class="wrap direct-booking-layout"><div><p class="eyebrow">ПРЯМІ БРОНЮВАННЯ</p><h2 id="direct-booking-title">Приймайте заявки там, де гостям зручно.</h2><p class="large-copy">Модуль бронювання VDALO допомагає приймати прямі бронювання з власного сайту, соцмереж, месенджерів та інших каналів. Спосіб підключення залежить від конкретного джерела.</p><a class="button" href="#pricing">Підібрати модулі <span aria-hidden="true">↗</span></a></div><div class="direct-booking-flow" aria-label="Заявки з каналів надходять до модуля бронювання VDALO"><div class="direct-booking-sources"><span>Власний сайт</span><span>Соцмережі</span><span>Месенджери</span><span>Інші джерела</span></div><span class="direct-booking-arrows" aria-hidden="true">↓</span><div class="direct-booking-engine"><span>МОДУЛЬ ПРЯМОГО БРОНЮВАННЯ</span><strong>Бронювання VDALO</strong><small>Спосіб підключення узгоджуємо окремо</small></div></div></div></section>`;
+ return `<section class="section direct-booking-section" id="direct-booking" aria-labelledby="direct-booking-title">
+  <div class="wrap direct-booking-layout">
+   <div>
+    <p class="eyebrow">ПРЯМІ БРОНЮВАННЯ</p>
+    <h2 id="direct-booking-title">Приймайте бронювання з власного сайту</h2>
+    <p class="large-copy">Гість обирає житло й дати на вашому сайті. Кожне бронювання через модуль автоматично потрапляє в календар VDALO, де команда бачить обране житло, дати й статус.</p>
+    <div class="direct-booking-actions">
+     <a class="button" href="/hotel-direct-booking">Переглянути модуль бронювання <span aria-hidden="true">↗</span></a>
+     <a class="home-text-link" href="/hotel-site-builder">Створити сайт для об’єкта</a>
+    </div>
+   </div>
+   <div class="direct-booking-flow" aria-label="Шлях прямого бронювання від сайту до календаря VDALO">
+    <div class="direct-booking-sources"><span>Власний сайт</span><span>Посилання на бронювання</span></div>
+    <span class="direct-booking-arrows" aria-hidden="true">↓</span>
+    <div class="direct-booking-engine"><strong>Модуль бронювання VDALO</strong><small>Запис автоматично з’являється в календарі</small></div>
+   </div>
+  </div>
+ </section>`;
 }
 
 function guestSelfService() {
-  return `<section class="section guest-self-service" id="guest-self-service" aria-labelledby="guest-self-service-title"><div class="wrap"><div class="guest-self-service-grid"><div class="guest-self-service-lead"><div>${label('ОНЛАЙН-СЦЕНАРІЇ ДЛЯ ГОСТЯ')}<h2 id="guest-self-service-title">Гість надсилає запит онлайн. Команда бачить його в одному місці.</h2><p class="large-copy">Підключіть потрібні модулі, щоб пов’язати запит на бронювання, підготовку до заїзду та комунікацію з гостем.</p></div><article class="guest-module-card guest-module-booking"><div class="guest-module-icon">${icon('website')}</div><p class="guest-module-kicker">01 / БРОНЮВАННЯ НА САЙТІ</p><h3>Запит на бронювання з вашого сайту</h3><p>Гість обирає дати й номер, залишає контакти та надсилає запит. Команда перевіряє його й підтверджує бронювання; карткова оплата на цьому кроці недоступна.</p><div class="guest-booking-flow" aria-label="Вибір номера, запит на бронювання, VDALO"><span>Вибір номера</span><span aria-hidden="true">→</span><span>Запит</span><span aria-hidden="true">→</span><strong>VDALO</strong></div></article><div class="guest-module-action">${cta('audit','Обговорити сценарій','guest-self-service','dark','Бронювання на сайті, онлайн-підготовка до заїзду та повідомлення')}<p>Погодимо сценарій і доступні модулі для вашого готелю.</p></div></div><div class="guest-module-stack"><article class="guest-module-card guest-module-documents"><div class="guest-module-icon">${icon('document')}</div><p class="guest-module-kicker">02 / ОНЛАЙН-ПІДГОТОВКА ДО ЗАЇЗДУ</p><h3>Зберіть дані до заїзду</h3><p>Гість може заповнити форму попередньої реєстрації за посиланням. Завантаження паспорта чи підписання документів на сторінці гостя не підтримується.</p></article><article class="guest-module-card guest-module-messages"><div class="guest-module-icon">${icon('message')}</div><p class="guest-module-kicker">03 / КОМУНІКАЦІЯ</p><h3>Передавайте інструкції вчасно</h3><p>Базові повідомлення допомагають передати інформацію про проживання. AI-помічник для гостей ще розробляється й поки не відповідає їм у робочому продукті.</p></article></div></div></div></section>`;
+  return `<section class="section guest-self-service" id="guest-self-service" aria-labelledby="guest-self-service-title"><div class="wrap"><div class="guest-self-service-grid"><div class="guest-self-service-lead"><div>${label('ОНЛАЙН-СЦЕНАРІЇ ДЛЯ ГОСТЯ')}<h2 id="guest-self-service-title">Гість бронює онлайн. Команда бачить запис в одному календарі.</h2><p class="large-copy">Підключіть потрібні модулі, щоб пов’язати запит на бронювання, підготовку до заїзду та комунікацію з гостем.</p></div><article class="guest-module-card guest-module-booking"><div class="guest-module-icon">${icon('website')}</div><p class="guest-module-kicker">01 / БРОНЮВАННЯ НА САЙТІ</p><h3>Пряме бронювання з вашого сайту</h3><p>Гість обирає дати й номер. За підключеного WayForPay може оплатити карткою або внести часткову передоплату. Після успішної оплати бронювання підтверджується автоматично.</p><div class="guest-booking-flow" aria-label="Вибір номера, оплата карткою, бронювання у VDALO"><span>Вибір номера</span><span aria-hidden="true">→</span><span>Оплата</span><span aria-hidden="true">→</span><strong>VDALO</strong></div></article><div class="guest-module-action">${cta('audit','Обговорити сценарій','guest-self-service','dark','Бронювання на сайті, онлайн-підготовка до заїзду та повідомлення')}<p>Погодимо сценарій і доступні модулі для вашого готелю.</p></div></div><div class="guest-module-stack"><article class="guest-module-card guest-module-documents"><div class="guest-module-icon">${icon('document')}</div><p class="guest-module-kicker">02 / ОНЛАЙН-ПІДГОТОВКА ДО ЗАЇЗДУ</p><h3>Зберіть дані до заїзду</h3><p>Гість може заповнити форму попередньої реєстрації за посиланням. Завантаження паспорта чи підписання документів на сторінці гостя не підтримується.</p></article><article class="guest-module-card guest-module-messages"><div class="guest-module-icon">${icon('message')}</div><p class="guest-module-kicker">03 / КОМУНІКАЦІЯ</p><h3>Передавайте інструкції вчасно</h3><p>Базові повідомлення допомагають передати інформацію про проживання. AI-помічник для гостей ще розробляється й поки не відповідає їм у робочому продукті.</p></article></div></div></div></section>`;
 }
 
 function productVisual(product,featureVisual) {
  const demo='';
  if(product.id==='channels') return `${demo}<div class="sample-heading"><strong>Канали продажу</strong><span>Канали бронювання</span></div><div class="channels-sample"><div class="channel-mini logo-tile">${channelMark('Booking.com')}</div><div class="channel-mini logo-tile">${channelMark('Airbnb')}</div><div>Власний сайт</div><strong>VDALO / бронювання та вільні номери</strong></div>`;
-  if(product.id==='engine') return `${demo}<div class="sample-heading"><strong>Запит на бронювання з вашого сайту</strong><span>Модуль бронювання</span></div><div class="engine-sample"><div><span>Дата заїзду</span><strong>Оберіть дату</strong></div><div><span>Дата виїзду</span><strong>Оберіть дату</strong></div></div><div class="sample-row"><span>Вибір номера</span><strong>Стандарт / комфорт</strong></div><div class="sample-row"><span>Наступний крок</span><strong>Надіслати запит на підтвердження</strong></div>`;
+  if(product.id==='engine') return `${demo}<div class="sample-heading"><strong>Пряме бронювання з вашого сайту</strong><span>Модуль бронювання</span></div><div class="engine-sample"><div><span>Дата заїзду</span><strong>Оберіть дату</strong></div><div><span>Дата виїзду</span><strong>Оберіть дату</strong></div></div><div class="sample-row"><span>Вибір номера</span><strong>Стандарт / комфорт</strong></div><div class="sample-row"><span>Наступний крок</span><strong>Надіслати запит на підтвердження</strong></div>`;
  if(product.id==='rms') return `${demo}<div class="sample-heading"><strong>Ціни на номери</strong><span>ПРАВИЛА ПРОДАЖУ</span></div><div class="rms-sample"><div><span>01 / КОНТЕКСТ</span><strong>Дата та категорія номера</strong></div><div><span>02 / НАЛАШТУВАННЯ</span><strong>Погоджені правила ціни</strong></div><div><span>03 / СЦЕНАРІЙ</span><strong>Ціна для обраної дати</strong></div></div>`;
  return featureVisual(product.visual);
 }
@@ -106,7 +123,35 @@ function guestJourney() {
 
 
 function rolesAndFit() {
- return `<section class="section roles-section" id="roles"><div class="wrap"><div class="roles-layout"><div class="roles-heading">${label('ДЛЯ ВЛАСНИКА, РЕЦЕПЦІЇ ТА КОМАНДИ')}<h2>Кожен знає.<br>Що робити далі.</h2><p class="large-copy">Одна система. Інструменти для різних задач вашої команди.</p></div><div class="roles-content"><div class="role-tabs" role="tablist" aria-label="Роль у готелі">${experience.roles.map((x,i)=>`<button type="button" role="tab" id="role-tab-${i}" data-role="${i}" aria-controls="role-panel-${i}" aria-selected="${i===0}" tabindex="${i===0?'0':'-1'}">${icon(['chart','guest','team'][i])}<span>${e(x.label)}</span></button>`).join('')}</div>${experience.roles.map((x,i)=>`<div class="role-panel" role="tabpanel" id="role-panel-${i}" aria-labelledby="role-tab-${i}" tabindex="0" ${i?'hidden':''}><div><h3>${e(x.title)}</h3><p>${e(x.copy)}</p></div><ol>${x.items.map((y,n)=>`<li><span>0${n+1}</span>${e(y)}</li>`).join('')}</ol></div>`).join('')}</div></div><div class="fit-strip" id="audience"><p class="eyebrow">ПІД ВАШ ФОРМАТ</p><div>${site.audiences.map(([x,y],i)=>`<details><summary>${icon(['building','home','globe','channels'][i])}<span>${e(x)}</span><span class="fit-plus" aria-hidden="true">+</span></summary><p>${e(y)}</p></details>`).join('')}</div></div></div></section>`;
+ const tabs=experience.roles.map((role,i)=>`
+  <button type="button" role="tab" id="role-tab-${role.id}" data-role="${role.id}" aria-controls="role-panel-${role.id}" aria-selected="${i===0}" tabindex="${i===0?'0':'-1'}">
+   ${icon(role.icon)}<span>${e(role.label)}</span>
+  </button>`).join('');
+ const panels=experience.roles.map((role,i)=>{
+  const [href,linkText]=role.link;
+  const [filename,imageAlt,imageTitle]=role.screenshot;
+  const screenshotUrl=assetUrl(filename);
+  const steps=role.items.map(([title,copy])=>`<li><strong>${e(title)}</strong> ${e(copy)}</li>`).join('');
+  return `<div class="role-panel" role="tabpanel" id="role-panel-${role.id}" aria-labelledby="role-tab-${role.id}" tabindex="0" ${i?'hidden':''}>
+   <div><h3>${e(role.title)}</h3><p>${e(role.copy)}</p></div>
+   <figure class="role-screenshot">
+    <img src="${e(screenshotUrl)}" width="1119" height="659" loading="lazy" decoding="async" alt="${e(imageAlt)}">
+    <figcaption><span>${e(imageTitle)} у PMS VDALO. Дані демоготелю.</span><a href="${e(screenshotUrl)}" aria-label="Відкрити повний розмір. ${e(imageTitle)}">Відкрити повний розмір ${icon('arrow','button-arrow')}</a></figcaption>
+   </figure>
+   <ol class="role-panel-steps" role="list">${steps}</ol>
+   <a class="role-panel-link" href="${e(href)}">${e(linkText)} ${icon('arrow','button-arrow')}</a>
+  </div>`;
+ }).join('');
+ const formats=site.audiences.map(([title,copy],i)=>`<details><summary>${icon(['building','home','globe','channels'][i])}<span>${e(title)}</span><span class="fit-plus" aria-hidden="true">+</span></summary><p>${e(copy)}</p></details>`).join('');
+ return `<section class="section roles-section" id="roles" aria-labelledby="roles-title">
+  <div class="wrap">
+   <div class="roles-layout">
+    <div class="roles-heading"><h2 id="roles-title">Як команда працює у VDALO</h2><p class="large-copy">Оберіть свою роль і подивіться, як виконати щоденну задачу в PMS.</p></div>
+    <div class="roles-content"><div class="role-tabs" role="tablist" aria-label="Роль у готелі">${tabs}</div>${panels}</div>
+   </div>
+   <div class="fit-strip" id="audience"><p class="eyebrow">ПІД ВАШ ФОРМАТ</p><div>${formats}</div></div>
+  </div>
+ </section>`;
 }
 
 function onboardingAndConversion() {

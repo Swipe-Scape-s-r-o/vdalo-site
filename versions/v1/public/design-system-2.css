@@ -100,9 +100,20 @@
 .ds2 .role-tabs{margin-top:32px}
 .ds2 .role-tabs button{font-size:13px;font-weight:500;border-radius:0;color:var(--muted);padding:14px 22px}
 .ds2 .role-tabs button[aria-selected=true]{background:transparent;color:var(--plum);box-shadow:inset 0 -2px var(--plum)}
-.ds2 .role-panel{min-height:250px;padding-top:32px;gap:64px}
+.ds2 .role-panel{grid-template-columns:minmax(0,1fr);min-height:250px;padding-top:32px;gap:24px}
 .ds2 .role-panel h3{font-size:27px;font-weight:600}
 .ds2 .role-panel p,.ds2 .role-panel li{font-size:15px;line-height:1.7}
+.ds2 .role-panel ol.role-panel-steps{padding-inline-start:1.25rem;list-style:decimal}
+.ds2 .role-panel .role-panel-steps li{display:list-item;padding-inline-start:.25rem}
+.ds2 .role-panel-steps strong{display:block;margin-bottom:4px}
+.ds2 .role-panel-steps li::marker{color:#963361;font-weight:700}
+.ds2 .role-panel-link{display:inline-flex;align-items:center;justify-self:start;gap:8px;min-height:44px;font-weight:700}
+.ds2 .role-panel-link .button-arrow{flex:none;width:16px;height:16px}
+.ds2 .role-screenshot{min-width:0;margin:0}
+.ds2 .role-screenshot img{display:block;width:100%;height:auto;border:1px solid var(--border);border-radius:14px}
+.ds2 .role-screenshot figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;padding-top:8px;color:var(--muted);font-size:14px}
+.ds2 .role-screenshot a{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--plum);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.ds2 .role-screenshot .button-arrow{flex:none;width:14px;height:14px}
 .ds2 .audience-v2{padding-top:60px;background:var(--soft)}
 .ds2 .audience-v2 .section-heading{gap:40px}
 .ds2 .audience-list article{border-radius:0;padding:24px 0;background:transparent;box-shadow:none}

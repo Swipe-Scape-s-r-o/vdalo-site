@@ -152,7 +152,7 @@ function reviseCase(html,page){
  html=editElements(html,node=>hasClass(node,'reader-duration'),()=>`<span class="reader-duration">${page.minutes} хв читання</span>`);
  return updateRevisionDate(html,page);
 }
-const requestCta=(kind='audit')=>`<section class="prepared-request"><div><p class="prepared-kicker">НАСТУПНИЙ КРОК</p><h2>${kind==='trial'?'Перевірте VDALO на процесі свого об’єкта':'Обговоріть процес із командою VDALO'}</h2><p>${kind==='trial'?'Створіть обліковий запис онлайн. Тест триває 14 днів і не потребує банківської картки.':'Залиште контакт і назву об’єкта. Команда уточнить запит та погодить наступні дії.'}</p></div>${kind==='trial'?`<a class="button" href="${signupHref('prepared_content')}">Створити обліковий запис <span aria-hidden="true">↗</span></a>`:`<button class="button" type="button" data-open="${kind}" data-location="prepared-content">Обговорити процес <span aria-hidden="true">↗</span></button>`}</section>`;
+const requestCta=(kind='audit')=>`<section class="prepared-request"><div><p class="prepared-kicker">НАСТУПНИЙ КРОК</p><h2>${kind==='trial'?'Перевірте VDALO на процесі свого об’єкта':'Обговоріть процес із командою VDALO'}</h2><p>${kind==='trial'?'Створіть обліковий запис і підтвердьте email. Тест почнеться автоматично й триватиме 14 днів без банківської картки.':'Залиште контакт і назву об’єкта. Команда уточнить запит та погодить наступні дії.'}</p></div>${kind==='trial'?`<a class="button" href="${signupHref('prepared_content')}">Створити обліковий запис <span aria-hidden="true">↗</span></a>`:`<button class="button" type="button" data-open="${kind}" data-location="prepared-content">Обговорити процес <span aria-hidden="true">↗</span></button>`}</section>`;
 const serviceShortcuts={
  '/about':[['Що поєднує PMS','#що-ми-поєднуємо-у-pms'],['Досвід засновника','#досвід-засновника'],['Знайти свій тип об’єкта','/solutions#property-types']],
  '/contact':[['Зателефонувати','tel:+380939082254'],['Написати в Telegram','https://t.me/vdalo_support'],['Підготувати звернення','#що-вказати-в-першому-зверненні']],
@@ -195,12 +195,14 @@ const legalShortcuts={
 };
 function reviseLegal(html,page){
  const main=elements(html).find(node=>node.tag==='main');
- const introNodes=elements(inner(html,main)).filter(node=>node.parent===null&&['h1','p','div'].includes(node.tag));
- const intro=introNodes.filter(node=>node.tag==='h1'||['eyebrow','privacy-lead','privacy-date','legal-notice'].some(name=>hasClass(node,name))).map(node=>outer(inner(html,main),node)).join('');
+ const original=inner(html,main);
+ const directChildren=elements(original).filter(node=>node.parent===null);
+ const intro=directChildren.filter(node=>node.tag==='h1'||['eyebrow','privacy-lead','privacy-date','legal-notice'].some(name=>hasClass(node,name))).map(node=>outer(original,node)).join('');
+ const note=directChildren.find(node=>hasClass(node,'legal-partnership-note'));
  const links=legalShortcuts[page.route].map(([label,id])=>[label,`#${id}`]);
  const navigation=shortcutNav('Швидкі переходи в документі',links);
  const body=copyBlock(page.body,{className:'prepared-legal',focusSections:true}).replace('Відкрити налаштування cookie.','<button id="cookie-preferences" type="button" data-open-cookie-settings>Відкрити налаштування cookie</button>.');
- return replaceInner(html,main,intro+navigation+preserveAnchors(inner(html,main),body));
+ return replaceInner(html,main,intro+navigation+preserveAnchors(original,body)+(note?outer(original,note):''));
 }
 function reviseAuthor(html,page){
  if(page.route==='/authors'){

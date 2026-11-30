@@ -115,7 +115,8 @@ test('room cost browser calculator rejects sales above capacity and clears stale
  const document={querySelector:()=>null,querySelectorAll:selector=>selector==='[data-scenario]'?[root]:[]};
  runInNewContext(await readFile(new URL('../versions/v1/public/tools.js',import.meta.url),'utf8'),{document,Intl});
  button.click();
- assert.match(summary.textContent,/237 номероночей/u);
+ assert.match(summary.textContent,/237 номероночей, або 39,5%/u);
+ assert.match(outputs.breakEvenOccupancyPct.textContent,/39,37%/u);
  assert.equal(exportButton.disabled,false);
  const sold=inputs.find(input=>input.dataset.scenarioInput==='soldRoomNights');
  sold.value='700';sold.onInput();
@@ -539,7 +540,7 @@ test('guest message builder has nine scenarios, two languages and does not claim
  assert.match(client,/data-message-copy/);
  assert.doesNotMatch(html,/[—]/);
  const workload=renderHousekeepingWorkloadCalculator(),cancel=renderCancellationCalculator();
- assert.match(workload,/<h1>Порівняйте задачі прибирання з часом команди<\/h1>/);
+ assert.match(workload,/<h1>Калькулятор навантаження прибирання<\/h1>/);
  assert.match(workload,/data-workload-calculate/);
  assert.match(cancel,/<h1>Як скасування змінило внесок від бронювання<\/h1>/);
  assert.match(cancel,/data-cancel-export disabled/);

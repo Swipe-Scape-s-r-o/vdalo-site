@@ -29,7 +29,7 @@ test('new product pages render metadata, omit available-status badges, and keep 
 });
 
 test('unavailable product modules are explicitly marked as in development',()=>{
-  for(const route of ['/hotel-site-builder','/hotel-energy-management','/hotel-prro']){
+  for(const route of ['/hotel-energy-management','/hotel-prro']){
     const html=renderSeoPage(route);
     assert.ok(html.includes('У РОЗРОБЦІ'),`${route} should state that the unavailable module is in development`);
   }
@@ -43,9 +43,10 @@ test('unavailable product modules are explicitly marked as in development',()=>{
 
 test('PMS status catalog uses distinct responsive cards for beta and development modules',()=>{
   const html=renderSeoPage('/hotel-pms-modules');
-  assert.equal([...html.matchAll(/class="module-status-card"/g)].length,12);
-  assert.equal([...html.matchAll(/class="module-status-icon" aria-hidden="true"/g)].length,12);
-  for(const label of ['AI-асистент для працівників','Онлайн-оплата бронювання','Аналітика QR','ПРРО та інтеграція з Дією'])assert.ok(html.includes(label),`${label} should be presented as a scannable status card`);
+  assert.equal([...html.matchAll(/class="module-status-card"/g)].length,10);
+  assert.equal([...html.matchAll(/class="module-status-icon" aria-hidden="true"/g)].length,10);
+  for(const label of ['Автопілот ціни','Аналітика QR','ПРРО та інтеграція з Дією'])assert.ok(html.includes(label),`${label} should be presented as a scannable status card`);
+  for(const label of ['AI-помічник для працівників','Онлайн-оплата бронювання'])assert.match(html,new RegExp(`class="module-feature-card"(?:(?!</article>)[\\s\\S])*?<h3>${label}</h3>`));
   assert.match(html,/class="module-status-grid"[\s\S]*?class="module-status-card"/);
 });
 
@@ -100,4 +101,25 @@ test('beta and development modules cannot be priced or selected from pricing UI'
   const estimate=core.modulesPrice('hotel',20,['prro','assistant','access','energy','messages','laundry']);
   assert.equal(estimate.sum,0);
   assert.equal(estimate.notes.length,6);
+});
+
+test('the website builder is discoverable as a released feature for different property types',()=>{
+ const path='/hotel-site-builder';
+ const html=renderSeoPage(path);
+ assert.match(html,/<h1>Створіть сайт для готелю, апартаментів чи будиночка<\/h1>/);
+ assert.doesNotMatch(html,/class="seo-status-pill"/);
+ const hero=html.match(/<section class="seo-hero">[\s\S]*?<\/section>/)[0];
+ assert.match(hero,/До сайту VDALO можна додати модуль бронювання[\s\S]*?автоматично потрапляють у календар VDALO/);
+ assert.match(html,/Що дає власний сайт об’єкту розміщення/);
+ assert.doesNotMatch(html,/Кроки запуску|Як запустити сайт у VDALO|Матеріали для першої публікації/);
+ for(const id of ['website-property-types','workflow-example','site-widget-example']){
+  assert.ok(html.includes('id="'+id+'"'),id);
+ }
+ assert.match(html,/href="\/sign-up"[^>]*>Почати створення сайту/);
+ const catalog=renderSeoPage('/hotel-pms-modules');
+ assert.match(catalog,/class="module-feature-card"(?:(?!<\/article>)[\s\S])*?<h3>Сайт для об’єкта<\/h3>/u);
+ const updates=renderSeoPage('/updates');
+ assert.ok(updates.indexOf('href="'+path+'"')<updates.indexOf('id="in-development"'));
+ const navigation=renderPage({full:true}).match(/<nav id="navigation"[\s\S]*?<\/nav>/)[0];
+ assert.match(navigation,/Бронювання та продажі[\s\S]*?href="\/hotel-site-builder"[^>]*>Створення сайту/);
 });
