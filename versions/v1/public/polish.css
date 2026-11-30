@@ -48,8 +48,6 @@
  .ds2 #navigation > ul{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
  .ds2 #navigation li{min-width:0}
  .ds2 #navigation details > ul{position:static;width:auto;max-width:none;min-width:0;margin:0;padding:0 0 8px 14px;background:transparent;border:0;box-shadow:none}
- .ds2 #navigation details > .nav-mega-columns{display:none}
- .ds2 #navigation details[open] > .nav-mega-mobile-list{display:block!important}
  .ds2 #navigation :is(a,summary){display:flex;min-height:44px;align-items:center;color:var(--soft)}
  .ds2 #navigation .mobile-nav-action{display:block}
 }

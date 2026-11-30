@@ -70,26 +70,24 @@ test('desktop nested navigation keeps submenu text dark on its light panel',()=>
   assert.ok(css.includes('.ds2 .header nav.open .nav-disclosure>summary{color:var(--soft)}'));
 });
 
-test('site navigation uses hover, focus and touch disclosure without chevron icons',()=>{
+test('site navigation uses pointer hover and native keyboard and touch disclosure without chevrons',()=>{
   const html=renderPage({full:true});
   const js=readFileSync(fileURLToPath(new URL('../versions/v1/public/app.js',import.meta.url)),'utf8');
   const css=readFileSync(fileURLToPath(new URL('../versions/v1/public/design-system-2.css',import.meta.url)),'utf8');
   assert.ok(html.includes('class="nav-disclosure"'));
   assert.ok(!html.includes('nav-chevron'));
   assert.ok(css.includes('.ds2 .nav-disclosure>summary::marker{content:""}'));
-  assert.ok(css.includes('@media(min-width:901px){.ds2 .site-nav>.nav-item>.nav-disclosure[open]>.nav-submenu::before{content:"";position:absolute;left:0;right:0;top:-9px;height:10px;background:transparent}}'));
+  assert.match(css,/\.nav-disclosure\[open\]::after\{[^}]*top:100%[^}]*height:var\(--nav-panel-gap\)/);
   assert.ok(js.includes("'(min-width: 901px) and (hover: hover) and (pointer: fine)'"));
   assert.ok(js.includes("detail.addEventListener('pointerenter'"));
-  assert.ok(js.includes("detail.addEventListener('focusin'"));
   assert.ok(js.includes("summary?.addEventListener('click'"));
   assert.ok(js.includes("if(event.key!=='Escape'"));
-  assert.ok(js.includes("detail.dataset.suppressFocusOpen==='true'"));
-  assert.ok(js.includes("last.dataset.suppressFocusOpen='true';summary.focus()"));
+  assert.ok(js.includes("last.querySelector(':scope > summary')?.focus()"));
 });
 
 test('mobile navigation keeps its plum surface behind light menu text',()=>{
   const css=readFileSync(fileURLToPath(new URL('../versions/v1/public/design-system-2.css',import.meta.url)),'utf8');
-  assert.match(css,/@media\(max-width:900px\)\{\.ds2 \.header nav\{[^}]*background:var\(--plum\)/);
+  assert.match(css,/@media\(max-width:900px\)\{\s*\.ds2 \.header nav\{[^}]*background:var\(--plum\)/);
   assert.match(css,/\.ds2 \.header nav\.open \.nav-submenu a,\s*\.ds2 \.header nav\.open \.nav-submenu \.nav-disclosure>summary\{color:var\(--soft\)!important;background:transparent!important\}/);
 });
 

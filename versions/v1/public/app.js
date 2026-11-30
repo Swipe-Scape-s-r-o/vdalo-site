@@ -27,53 +27,33 @@ if(floatingContacts){
 const siteNavigation=document.querySelector('#navigation');
 const menuToggle=document.querySelector('.menu-toggle');
 const desktopPointerMenu=window.matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)');
-const navDisclosures=[...(siteNavigation?.querySelectorAll('details.nav-disclosure')||[])];
-const closeDisclosureBranch=detail=>{
- detail.open=false;
- detail.querySelectorAll('details.nav-disclosure[open]').forEach(child=>child.open=false);
-};
-const openDisclosure=detail=>{
- const megaColumns=detail.closest('.nav-mega-columns');
- const siblings=megaColumns
-  ? megaColumns.querySelectorAll('.nav-mega-list > .nav-item > details.nav-disclosure[open]')
-  : detail.closest('ul')?.querySelectorAll(':scope > .nav-item > details.nav-disclosure[open]')||[];
- siblings.forEach(sibling=>{if(sibling!==detail)closeDisclosureBranch(sibling);});
- detail.open=true;
-};
-navDisclosures.forEach(detail=>{
+siteNavigation?.querySelectorAll('.nav-disclosure[data-nav-level="1"]').forEach(detail=>{
  let closeTimer;
  const summary=detail.querySelector(':scope > summary');
+ detail.addEventListener('toggle',()=>{
+  if(!detail.open)detail.querySelectorAll('details.nav-disclosure[open]').forEach(child=>child.open=false);
+ });
  detail.addEventListener('pointerenter',event=>{
   if(!desktopPointerMenu.matches||event.pointerType==='touch')return;
   clearTimeout(closeTimer);
-  openDisclosure(detail);
+  detail.open=true;
  });
  detail.addEventListener('pointerleave',event=>{
   if(!desktopPointerMenu.matches||event.pointerType==='touch')return;
-  // Keep expanded mega-menu groups in place while the pointer crosses the
-  // whitespace between categories. The next category closes its sibling
-  // when it is actually reached; leaving the whole panel closes the menu.
-  if(detail.closest('.nav-mega-columns'))return;
   clearTimeout(closeTimer);
   closeTimer=setTimeout(()=>{
-   if(!detail.matches(':hover')&&!detail.contains(document.activeElement))closeDisclosureBranch(detail);
+   if(!detail.matches(':hover')&&!detail.contains(document.activeElement))detail.open=false;
   },350);
  });
- detail.addEventListener('focusin',()=>{
-  clearTimeout(closeTimer);
-  if(!desktopPointerMenu.matches)return;
-  if(detail.dataset.suppressFocusOpen==='true'){delete detail.dataset.suppressFocusOpen;return;}
-  openDisclosure(detail);
- });
  detail.addEventListener('focusout',event=>{
-  if(detail.contains(event.relatedTarget))return;
+  if(!desktopPointerMenu.matches||detail.contains(event.relatedTarget))return;
   clearTimeout(closeTimer);
   closeTimer=setTimeout(()=>{
-   if(!detail.contains(document.activeElement)&&!detail.matches(':hover'))closeDisclosureBranch(detail);
+   if(!detail.contains(document.activeElement)&&!detail.matches(':hover'))detail.open=false;
   },0);
  });
  summary?.addEventListener('click',event=>{
-  if(desktopPointerMenu.matches&&event.detail>0){event.preventDefault();openDisclosure(detail);}
+  if(desktopPointerMenu.matches&&event.detail>0){event.preventDefault();detail.open=true;}
  });
 });
 const closeNavigation=()=>{
@@ -88,6 +68,9 @@ menuToggle?.addEventListener('click', event => {
  control.setAttribute('aria-expanded', String(expanded));
  control.setAttribute('aria-label', expanded ? 'Закрити меню' : 'Відкрити меню');
  siteNavigation?.classList.toggle('open', expanded);
+ if (expanded && event.detail === 0) {
+  siteNavigation?.querySelector('summary, a[href]')?.focus();
+ }
 });
 siteNavigation?.querySelectorAll('a').forEach(link => link.addEventListener('click', closeNavigation));
 document.addEventListener('keydown', event=>{
@@ -97,8 +80,7 @@ document.addEventListener('keydown', event=>{
   event.preventDefault();
   const last=openDetails.at(-1);
   last.open=false;
-  const summary=last.querySelector(':scope > summary');
-  if(summary){last.dataset.suppressFocusOpen='true';summary.focus();delete last.dataset.suppressFocusOpen;}
+  last.querySelector(':scope > summary')?.focus();
  }else if(siteNavigation.classList.contains('open')){
   event.preventDefault();
   closeNavigation();

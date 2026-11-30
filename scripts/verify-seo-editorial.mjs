@@ -109,7 +109,9 @@ export async function auditEditorialSite(request=renderRouteForReview){
   const odesa=await get('/tourist-tax/odesa/');
   if(odesa.status!==200||!/<meta name="robots" content="index,follow"/.test(odesa.html)||!paths.includes('/tourist-tax/odesa/'))errors.push('Odesa: route, indexation or sitemap entry is incorrect');
   const contact=(await get('/contact')).html;
-  if(!/href="tel:\+380939082254"/.test(contact)||!/href="https:\/\/t.me\/tripailo_ads"/.test(contact))errors.push('Contact links are missing');
+  for(const href of ['tel:+380939082254','https://t.me/vdalo_support','mailto:info@vdalo.tech']){
+   if(!contact.includes(`href="${href}"`))errors.push(`Contact link is missing: ${href}`);
+  }
   if(/1238-mr\.zip/.test((await get('/tourist-tax/sumy/')).html))errors.push('Sumy: outdated source link');
   const stylesheet=await get('/v1/editorial-seo.css');
   const type=stylesheet.headers['Content-Type']??stylesheet.headers['content-type']??'';
