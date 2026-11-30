@@ -423,8 +423,12 @@ if(calendarNode) {
    button.style.gridColumn=`${item.start+2} / span ${item.nights}`;button.style.gridRow=String(item.room+2);
    button.dataset.reservation=item.id;button.dataset.channel=item.channel;button.setAttribute('aria-pressed','false');
    const dates=reservationDates(item);
-   button.setAttribute('aria-label',`${item.label}, номер ${calendar.rooms[item.room][0]}, ${dates.arrival} до ${dates.departure}`);
-    const name=document.createElement('span');name.textContent=item.label;const state=document.createElement('small');state.textContent=item.status;button.append(name,state);reservations.append(button);
+   const description=document.createElement('span');description.hidden=true;description.id=`reservation-description-${item.id}`;
+   description.textContent=`Номер ${calendar.rooms[item.room][0]}, ${dates.arrival} до ${dates.departure}`;
+   button.setAttribute('aria-describedby',description.id);
+   const name=document.createElement('span');name.textContent=item.label;
+   const state=document.createElement('small');state.textContent=item.status;
+   button.append(name,' ',state,description);reservations.append(button);
   });
   grid.append(reservations);
   document.querySelectorAll('[data-day]').forEach(day=>{const date=dateAt(week,Number(day.dataset.day));day.textContent=String(date.getDate());const weekday=day.parentElement.querySelector('[data-day-weekday]');weekday.textContent=new Intl.DateTimeFormat('uk-UA',{weekday:'short'}).format(date).replace('.','');});

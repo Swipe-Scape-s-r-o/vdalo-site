@@ -23,7 +23,9 @@
 .editorial-column-profile .author-profile-copy{grid-area:2/1;display:grid;gap:16px;min-width:0}
 .editorial-column-profile .editorial-column-disclosure{padding:12px 16px;background:#f4e9f0;border-inline-start:3px solid #a34e77;border-radius:8px}
 .editorial-column-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px}
+.editorial-column-heading .editorial-column-actions{margin-top:16px}
 .editorial-column-cta{min-height:48px;gap:.35em}
+@media(max-width:360px){.editorial-column-cta{padding-inline:12px;font-size:.9rem}}
 .editorial-column-example{display:inline-flex;align-items:center;gap:.35em;min-height:44px;color:#792953;font-weight:650;text-underline-offset:.2em}
 .editorial-column-actions a:focus-visible{outline:3px solid #8e315f;outline-offset:4px}
 @media(max-width:960px){.editorial-column-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
