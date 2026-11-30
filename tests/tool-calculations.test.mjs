@@ -375,6 +375,7 @@ test('long-stay discount handles zero, an unattainable contribution and a flat z
  const value=calculateLongStay(input);
  assert.equal(value.maxDiscount,27.70);
  assert.equal(value.shortContribution,8750);
+ assert.equal(value.longContributionBeforeDiscount,13218);
  assert.equal(Math.round(value.longContribution*100),1160520);
  const identical={...input,shortSold:14,shortRate:1200,shortCommission:4,shortClean:1,discount:0};
  assert.equal(calculateLongStay(identical).difference,0);

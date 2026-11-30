@@ -38,3 +38,8 @@
  .editorial-column-profile .author-profile-photo{grid-area:1/2;align-self:center;width:100%;padding:4px;border-radius:14px}
  .editorial-column-profile .author-profile-photo img{border-radius:10px}
 }
+.author-reading-links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.author-reading-links a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid #e1ccd9;border-radius:12px;background:#fff;color:#61304d;font-weight:700;line-height:1.35;text-decoration:underline;text-underline-offset:3px}
+.author-reading-links a:focus-visible{outline:3px solid #983c65;outline-offset:3px}
+.authors-directory-intro .author-reading-links{margin:18px 0 0}
+@media(max-width:560px){.author-reading-links a{flex:1 1 12rem}}

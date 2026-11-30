@@ -208,6 +208,10 @@ function updateWifiSecurityCopy() {
   }
 }
 updateWifiSecurityCopy();
+const initialPreset = new URLSearchParams(location.search).get('preset');
+if (initialPreset === 'wifi' || initialPreset === 'menu') {
+  document.querySelector(`[data-preset="${initialPreset}"]`)?.click();
+}
 document.querySelectorAll('#url-value, #wifi-name, #wifi-password, #wifi-security, #text-value').forEach(input => {
   input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'input', () => {
     invalidateGeneratorOutput();

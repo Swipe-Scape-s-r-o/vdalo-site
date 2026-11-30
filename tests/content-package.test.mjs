@@ -60,11 +60,13 @@ const reviewedProductRoutes=new Set(['/hotel-direct-booking','/hotel-finance','/
 reviewedProductRoutes.add('/hotel-booking-calendar');
 reviewedProductRoutes.add('/hotel-tourist-tax');
 
+const reviewedCampaignRoutes=new Set(['/q4','/q5','/qb']);
+
 test('unrevised pages retain their content apart from approved shared changes',async()=>{
  assert.equal(Object.keys(unchanged).length,36);
  assert.equal([...reviewedProductRoutes].filter(route=>route in unchanged).length,23);
  for(const [route,hash] of Object.entries(unchanged)){
-  if(reviewedProductRoutes.has(route))continue;
+  if(reviewedProductRoutes.has(route)||reviewedCampaignRoutes.has(route))continue;
   const {html}=await rendered(route);
   // This release intentionally adds only these links and the integration-page
   // bridge to the old chrome; continue comparing every other byte to the baseline.

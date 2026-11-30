@@ -23,6 +23,21 @@ const coverImages={
  'vartist-overbukingu-gotelyu':['blog-hotel-overbooking-cost.jpg','Працівниця готелю перевіряє документи за допомогою калькулятора.'],
  'yak-unyknuty-overbukingu-bez-channel-manager':['blog-manual-hotel-booking-calendar.jpg','Працівниця готелю позначає бронювання в паперовому календарі.'],
 };
+const bookingNextActions = {
+ 'overbuking-u-goteli': ['/hotel-channel-manager#sales-channel-catalog','Знайти канал бронювання','Почніть із каналу, на якому найчастіше звіряєте доступність. У каталозі знайдіть майданчик і подивіться, що варто перевірити.'],
+ 'yak-pidkliuchyty-booking-com-do-pms': ['/integrations/booking-com','Переглянути сценарій підключення','Звірте один тип номера, тариф і контрольне бронювання перед запуском Booking.com.'],
+ 'channel-manager-perevirky-pered-sezonom': ['/hotel-channel-manager#sales-channel-catalog','Відкрити каталог перед сезоном','Виберіть перший канал і підготуйте одну категорію для звірки цін, обмежень і доступності.'],
+ 'pms-booking-rizna-dostupnist': ['/integrations/booking-com','Звірити сценарій Booking.com','Візьміть одну дату й категорію, де є різниця. Перевірте зіставлення тарифів та останню зміну доступності.'],
+ 'overbuking-booking-com': ['/blog/shcho-robyty-pry-overbukingu','Відкрити порядок дій рецепції','Збережіть послідовність дій, щоб передати ситуацію відповідальному працівнику.'],
+ 'shcho-robyty-pry-overbukingu': ['/tools/front-desk-shift-handover/','Підготувати запис для наступної зміни','Зафіксуйте, хто звіряє бронювання, хто відповідає гостю і коли перевірити результат.'],
+ 'mapping-nomeriv-i-taryfiv': ['/integrations/booking-com','Перевірити зіставлення Booking.com','Почніть із пари «категорія і тариф» та звірте її на контрольному бронюванні.'],
+ 'booking-auto-replenishment-skasuvannya': ['/blog/pms-booking-rizna-dostupnist','Перевірити різницю в доступності','Якщо номер відкрився після скасування, порівняйте стан тієї самої дати в календарі й Booking.com.'],
+ 'stop-sell-remont-nomera': ['/tools/hotel-maintenance-log/','Відкрити журнал ремонтів','Зафіксуйте номер, період і відповідального за повторну перевірку продажу.'],
+ 'bronyuvannya-telefonom-mesendzherakh': ['/hotel-booking-calendar#pms','Спробувати навчальний календар','Перевірте вільні дати, увімкніть фільтр «Прямі» й відкрийте запис, який отримає наступна зміна.'],
+ 'vartist-overbukingu-gotelyu': ['/tools/hotel-cancellation-cost-calculator/','Оцінити вплив скасування','Порівняйте вартість і чистий внесок від бронювання. Витрати на переселення та компенсацію звірте окремо.'],
+ 'yak-unyknuty-overbukingu-bez-channel-manager': ['/hotel-booking-calendar#pms','Перевірити роботу спільного календаря','Почніть із одного тижня та звірте, як команда бачить прямі записи й зайняті дати.']
+};
+
 const definitions=[
  ['00_pillar_overbooking_article.md','overbuking-u-goteli','Овербукінг у готелі: що це і як уникнути | VDALO','Що таке овербукінг у готелі, чому виникають подвійні бронювання та як зменшити ризик. Причини, алгоритм дій для рецепції, чекліст і поради щодо PMS.'],
  ['01_booking_pms_connection_article.md','yak-pidkliuchyty-booking-com-do-pms','Як підключити Booking.com до PMS: інструкція | VDALO','Як підключити Booking.com до PMS: підготовка, зіставлення категорій і тарифів, перевірка бронювань, скасувань та помилок.'],
@@ -66,9 +81,10 @@ export function renderBookingGuide(article){
  const authorCard=column
   ? `<section class="reader-author-card" aria-label="Про рубрику"><img src="${e(column.image)}" width="64" height="64" alt="" loading="lazy"><div><p class="reader-contents-label">Вигаданий персонаж · ${e(column.name)}</p><h2><a href="${e(column.profilePath)}">${e(column.title)}</a></h2><p>${e(column.description)}</p><a class="reader-author-link" href="${e(column.profilePath)}">Переглянути профіль рубрики <span aria-hidden="true">↗</span></a></div></section>`
   : readerAuthorCard(article.authorSlug);
- const conclusion=article.topic
+ const nextAction=bookingNextActions[article.slug.slice('/blog/'.length)];
+ const conclusion=nextAction?.[2] ?? (article.topic
   ?'Опишіть задачу рецепції або готельної команди. Разом визначимо, який робочий сценарій перевірити.'
-  :'Розкажіть про свій об’єкт і канали бронювання. Разом визначимо, які сценарії варто перевірити.';
+  :'Розкажіть про свій об’єкт і канали бронювання. Разом визначимо, які сценарії варто перевірити.');
  const context=pageContexts[article.slug];
  const rendered=renderArticleMarkdown(article.body,{focusSections:Boolean(context)});
  const lastSection=rendered.toc.at(-1);
@@ -96,7 +112,7 @@ export function renderBookingGuide(article){
   .replace(/<link rel="canonical" href="[^"]*">/,`<link rel="canonical" href="${origin}${article.slug}">`)
   .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,`<script type="application/ld+json">${schema}</script>`)
   .replace('</head>',`<meta property="og:image:alt" content="${e(article.imageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${imageUrl}"><link rel="stylesheet" href="/v1/editorial-seo.css">${readingStyles}${mark ? pageDesignStyles : ''}</head>`);
- const content=`<main id="main" class="pms-article-page editorial-reading article-reader${mark ? ' article-guide-designed' : ''}"><div class="article-wrap"><nav class="article-breadcrumbs" aria-label="Навігаційний ланцюжок"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><span aria-current="page">${e(topic)}</span></nav><div class="reader-hero"><header class="article-header"><p class="article-eyebrow">${mark}ПРАКТИЧНИЙ ПОСІБНИК · ${article.topic?e(topic.toLocaleUpperCase('uk')):'БРОНЮВАННЯ'}</p><h1>${e(article.headline)}</h1><p class="article-lead">${e(article.description)}</p>${readerByline({authorSlug:article.authorSlug,minutes:`${article.minutes} хв читання`})}${columnLink}${action}${mobileContents}</header><figure class="article-cover"><img src="${article.image}" width="${article.imageWidth}" height="${article.imageHeight}" alt="${e(article.imageAlt)}" fetchpriority="high"></figure></div><div class="article-layout">${readerContents(contents,{includeMobile:!context})}<article class="article-body">${body}${downloadBlock}<section class="article-conclusion"><h2>Обговоріть процес із командою VDALO</h2><p>${e(conclusion)}</p><a class="button" href="/contact">Зв’язатися з командою</a></section></article></div></div><div class="reader-author-end">${authorCard}</div></main>`;
+ const content=`<main id="main" class="pms-article-page editorial-reading article-reader${mark ? ' article-guide-designed' : ''}"><div class="article-wrap"><nav class="article-breadcrumbs" aria-label="Навігаційний ланцюжок"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><span aria-current="page">${e(topic)}</span></nav><div class="reader-hero"><header class="article-header"><p class="article-eyebrow">${mark}ПРАКТИЧНИЙ ПОСІБНИК · ${article.topic?e(topic.toLocaleUpperCase('uk')):'БРОНЮВАННЯ'}</p><h1>${e(article.headline)}</h1><p class="article-lead">${e(article.description)}</p>${readerByline({authorSlug:article.authorSlug,minutes:`${article.minutes} хв читання`})}${columnLink}${action}${mobileContents}</header><figure class="article-cover"><img src="${article.image}" width="${article.imageWidth}" height="${article.imageHeight}" alt="${e(article.imageAlt)}" fetchpriority="high"></figure></div><div class="article-layout">${readerContents(contents,{includeMobile:!context})}<article class="article-body">${body}${downloadBlock}<section class="article-conclusion"><h2>${nextAction?'Що перевірити далі':'Обговоріть процес із командою VDALO'}</h2><p>${e(conclusion)}</p><a class="button" href="${e(nextAction?.[0]||'/contact')}">${e(nextAction?.[1]||'Зв’язатися з командою')}</a></section></article></div></div><div class="reader-author-end">${authorCard}</div></main>`;
  html=html.replace(/<main id="main">[\s\S]*?<\/main>/,content);
  return html.replace(/<nav id="navigation"[\s\S]*?<\/nav>/,nav=>nav.replace(/href="#([^"]+)"/g,'href="/#$1"'))
   .replace(/<footer[\s\S]*?<\/footer>/,footer=>footer.replace(/href="#([^"]+)"/g,'href="/#$1"'));

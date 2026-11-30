@@ -197,6 +197,9 @@ function closeForm(dialog) { dialog.close(); }
 document.querySelectorAll('a[data-location="product-page"][data-cta-placement]').forEach(link=>link.addEventListener('click',()=>{
  track('primary_cta_click',{path:location.pathname,location:link.dataset.ctaPlacement,label:link.dataset.ctaLabel});
 }));
+document.querySelectorAll('.reader-quick-guide > a').forEach(link=>link.addEventListener('click',()=>{
+ track('primary_cta_click',{path:location.pathname,location:'article-guide',target_path:link.pathname});
+}));
 document.querySelectorAll('[data-open]').forEach(control=>control.addEventListener('click',()=>openForm(control.dataset.open,control.dataset.location,control.dataset.interest,control.dataset.mode,control.dataset.formContext)));
 document.querySelectorAll('[data-contact-dialog-trigger]').forEach(control=>control.addEventListener('click',event=>{if(!document.querySelector('#contact-dialog'))return;event.preventDefault();openContactDialog(control);}));
 document.querySelectorAll('a[href="#pricing-addons"]').forEach(link=>link.addEventListener('click',()=>{const disclosure=document.querySelector('#pricing-addons details');if(disclosure)disclosure.open=true;}));

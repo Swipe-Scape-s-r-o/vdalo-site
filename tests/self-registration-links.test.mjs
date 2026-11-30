@@ -59,7 +59,7 @@ test('homepage hero begins direct self-registration and keeps demo as a separate
   const hero=html.match(/<section class="home-hero"[\s\S]*?<\/section>/)?.[0]||'';
   assert.match(hero,/href="https:\/\/app\.vdalo\.tech\/signup\?[^\"]*utm_content=home_hero/);
   assert.match(hero,/Спробувати безкоштовно/);
-  assert.match(hero,/href="#demo">Показати демо/);
+  assert.match(hero,/href="#demo">Як проходить демо/);
   assert.match(html,/id="demo" tabindex="-1"/);
   assert.match(html,/href="\/hotel-booking-calendar#pms">Спробувати навчальний календар/);
   assert.doesNotMatch(hero,/data-open="audit"/);

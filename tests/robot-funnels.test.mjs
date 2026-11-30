@@ -7,6 +7,15 @@ import {fileURLToPath} from 'node:url';
 import {renderRobotFunnel,robotFunnelAssetRoot,robotFunnelCodes,robotFunnelRoutes,robotFunnelLegacyRoutes} from '../microlandings/robot-funnels.mjs';
 import {handleTop5Lead} from '../microlandings/top5-leads.mjs';
 
+test('guest communication short links use current onboarding and do not embed legacy chatbot offers',async()=>{
+ for(const [code,heading] of [['q4','Відповіді до приїзду'],['q4b','Відповіді до приїзду'],['q5','Усе потрібне для прибуття ввечері']]){
+  const html=await renderRobotFunnel(code,new URLSearchParams('v=1'));
+  assert.ok(html.includes(`<h2>${heading}</h2>`),code);
+  assert.doesNotMatch(html,/<video\b|q4-faq-v1|q5-night-v[13]/,code);
+  assert.match(html,/id="lead-form"/,code);
+ }
+});
+
 const expectedCodes=['q1','q1b','q2','q3','q4','q4b','q5','q6','q7','q7b','q8','q9','q10'];
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
@@ -23,6 +32,15 @@ test('all robot funnels render with lean property and contact fields, no city or
   assert.doesNotMatch(form,/name="location"|Місто|Тип об’єкта|Кількість номерів/,code);
   assert.doesNotMatch(html,/безкоштовне налаштування|налаштування безкоштовно/i,code);
   if(['q6','q9'].includes(code))assert.match(html,/За бажанням оберіть відповіді/);
+ }
+});
+
+test('guest communication funnels describe the available guest page and show AI status',async()=>{
+ for(const [code, action] of [['q4','Обговорити відповіді для гостей'],['q4b','Обговорити гостьову сторінку'],['q5','Обговорити нічні інструкції']]){
+  const html=await renderRobotFunnel(code,new URLSearchParams());
+  assert.ok(html.includes(action),code);
+  assert.match(html,/Гостьовий AI-помічник[^<]+у розробці/,code);
+  assert.doesNotMatch(html,/Налаштуйте (?:чат-бота|нічного бота)|Чат-бот «Вдало» відповідає/,code);
  }
 });
 

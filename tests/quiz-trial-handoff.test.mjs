@@ -10,9 +10,9 @@ const quizScript = await readFile(new URL('../microlandings/public/quiz.js', imp
 const trialScript = await readFile(new URL('../microlandings/public/sms-trial.js', import.meta.url), 'utf8');
 
 test('quiz and trial form invalidate cached scripts when their behavior changes', () => {
-  assert.match(renderQuizPage(), /quiz-assets\/quiz\.js\?v=11/);
+  assert.match(renderQuizPage(), /quiz-assets\/quiz\.js\?v=12/);
   const trialHtml = renderSmsTrial();
-  assert.match(trialHtml, /sms-trial-assets\/sms-trial\.js\?v=4/);
+  assert.match(trialHtml, /sms-trial-assets\/sms-trial\.js\?v=5/);
   assert.match(trialHtml, /Розкажіть про ваш об’єкт/);
   assert.doesNotMatch(trialHtml, /масштаб готелю/);
 });

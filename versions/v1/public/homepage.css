@@ -334,7 +334,9 @@ body.homepage-shell{background:#fcf9f8;color:#39233e}
 }
 @media(max-width:530px){
  .home-hero{padding-top:24px}
- .home-hero-grid{gap:10px}
+ .home-hero-grid{gap:8px}
+ .home-hero-copy{padding-bottom:6px}
+ .home-properties-frame{aspect-ratio:auto;height:clamp(144px,41vw,190px)}
  .homepage-2026 .home-lead{font-size:17px;line-height:1.45;margin-top:16px}
  .home-hero-actions{margin-top:18px}
  .home-properties-details{grid-template-columns:1fr;align-content:start;gap:0}

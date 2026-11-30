@@ -38,7 +38,7 @@ export function calculateLongStay(input) {
  const target=shortContribution+longCost;
  const maxDiscount=target>longProceeds+1e-8?null:
   longProceeds===0?100:roundedPercent(Math.max(0,Math.min(100,100*(1-target/longProceeds))));
- return {shortContribution:shortContribution/100,longContribution:longContribution/100,
+ return {shortContribution:shortContribution/100,longContributionBeforeDiscount:(longProceeds-longCost)/100,longContribution:longContribution/100,
   difference:(longContribution-shortContribution)/100,maxDiscount};
 }
 
@@ -141,7 +141,8 @@ const cases={
   calculate:calculateLongStay,
   examples:{sample:{nights:14,shortSold:10,shortRate:1400,longRate:1200,shortCommission:15,longCommission:4,
    nightCost:190,cleaningCost:250,shortClean:5,longClean:1,discount:10}},
-  values:result=>({shortContribution:money.format(result.shortContribution),longContribution:money.format(result.longContribution),
+  values:result=>({shortContribution:money.format(result.shortContribution),
+   longContributionBeforeDiscount:money.format(result.longContributionBeforeDiscount),longContribution:money.format(result.longContribution),
    difference:money.format(result.difference),
    maxDiscount:result.maxDiscount===null?'Довгий заїзд поступається навіть без знижки':number.format(result.maxDiscount)+'%'}),
   fieldError:values=>values.shortSold>values.nights?['shortSold','Короткі заїзди не можуть займати більше ночей, ніж обраний період.']:null
