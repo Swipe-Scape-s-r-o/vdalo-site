@@ -103,7 +103,7 @@ test('channel, Booking.com and front desk examples lead to the intended workflow
   assert.match(calendar, /class="button" href="#pms"[^>]*>Спробувати демо календаря/);
   assert.match(calendar, /href="\/hotel-front-desk">Робоче місце рецепції/);
   assert.match(calendar, /href="\/blog\/pms-booking-rizna-dostupnist"/);
-  const demo = calendar.match(/<section class="section pms-section seo-calendar-demo" id="pms">[\s\S]*?<\/section>/)?.[0] ?? '';
+  const demo = calendar.match(/<section class="section pms-section seo-calendar-demo" id="pms" tabindex="-1">[\s\S]*?<\/section>/)?.[0] ?? '';
   assert.match(demo, /Демонстраційні дані\. Ваші бронювання не змінюються\./);
   assert.match(demo, /id="calendar-data"/);
   assert.match(demo, /data-week="next"/);
