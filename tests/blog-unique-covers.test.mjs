@@ -6,7 +6,7 @@ import {renderRouteForReview} from '../scripts/review-render.mjs';
 import {overbookingArticles} from '../versions/v1/overbooking-articles.mjs';
 import {editorialColumns,editorialGuides} from '../versions/v1/editorial-columns.mjs';
 
-const expectedBlogCards=49+editorialGuides.length;
+const expectedBlogCards=74;
 
 const decode=value=>value.replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
 const attr=(tag,name)=>decode(tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1]||'');

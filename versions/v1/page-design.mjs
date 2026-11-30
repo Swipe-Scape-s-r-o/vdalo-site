@@ -5,7 +5,7 @@ import {escapeHtml as e} from './content-revisions/html-fragments.mjs';
 const routeIcons = {
   checkin: ['/hotel-self-check-in-kiosk', '/blog/hotel-early-check-in-handoff'],
   shift: ['/hotel-front-desk', '/blog/night-front-desk', '/tools/front-desk-shift-handover/'],
-  glamping: ['/solutions/glamping', '/tools/glamping-season-planner/'],
+  glamping: ['/solutions/glamping', '/solutions/cottage-complex', '/tools/glamping-season-planner/'],
   apartment: ['/solutions/apartments', '/integrations/airbnb'],
   channels: ['/integrations/booking-com', '/integrations/expedia', '/integrations/hotels24', '/blog/hotel-channel-mix', '/blog/hotel-google-booking-links', '/tools/hotel-ota-payout-template/'],
   rates: ['/hotel-price-autopilot', '/hotel-market-rate-monitoring', '/blog/hotel-rate-plans', '/blog/hotel-rate-restrictions', '/blog/hotel-corporate-rates', '/blog/weekend-room-rate-by-date', '/tools/hotel-rate-calendar/', '/tools/long-stay-discount/'],
@@ -50,6 +50,7 @@ const pathVisuals = {
   '/solutions/holiday-park': ['holiday-parks', 'Архітектурна ілюстрація бази відпочинку з будиночками біля води'],
   '/solutions/camping': ['camping', 'Архітектурна ілюстрація кемпінгу з караваном і наметом'],
   '/solutions/hostel': ['hostels', 'Архітектурна ілюстрація хостелу в розрізі зі спільною спальнею'],
+  '/solutions/cottage-complex': ['cottages', 'Архітектурна ілюстрація окремого дерев’яного котеджу'],
   '#cottage-complex-workflow': ['cottages', 'Архітектурна ілюстрація дерев’яного котеджу з високим дахом'],
   '#aparthotel-workflow': ['aparthotels', 'Архітектурна ілюстрація апарт-готелю з балконами']
 };

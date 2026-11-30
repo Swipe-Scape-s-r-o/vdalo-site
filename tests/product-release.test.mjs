@@ -119,7 +119,8 @@ test('product overview connects the booking and guest workflows to their next st
   assert.match(overview, /href="\/guest-communication">Переглянути сценарії для гостей/);
   assert.match(direct, /href="#direct-booking-example"[\s\S]*id="direct-booking-example"/);
   assert.match(direct, /href="\/?hotel-booking-calendar#pms">Переглянути прямий запис/);
-  assert.match(direct, /Онлайн-еквайринг під час бронювання перебуває у розробці/);
+  assert.match(direct, /у віджеті\. Підтримується часткова передоплата/);
+  assert.match(direct, /Після успішної оплати через WayForPay бронювання підтверджується автоматично/);
   assert.match(guest, /href="#guest-arrival-message"[\s\S]*id="guest-arrival-message"/);
   assert.match(guest, /Приклад повідомлення<\/figcaption><blockquote>/);
   assert.match(guest, /href="\/hotel-guest-app">Переглянути сторінку гостя та QR/);
@@ -131,11 +132,11 @@ test('integration and hotel operations pages keep their catalog and handoff path
   const {html: operations} = await renderRouteForReview('/hotel-operations');
   const {html: housekeeping} = await renderRouteForReview('/hotel-housekeeping');
   const availableChannels = integrations.match(/<section class="seo-section" id="integration-platforms">([\s\S]*?)<\/section>/)?.[1] ?? '';
-  for (const route of ['booking-com', 'airbnb', 'vrbo', 'google-hotels']) {
+  for (const route of ['booking-com', 'airbnb', 'vrbo', 'google-hotels', 'hotels24']) {
     assert.ok(availableChannels.includes(`href="/integrations/${route}"`), route);
   }
   const catalog = integrations.match(/<details class="channel-catalog">([\s\S]*?)<\/details>/)?.[1] ?? '';
-  assert.equal([...catalog.matchAll(/<li>/g)].length, 78);
+  assert.equal([...catalog.matchAll(/<li>/g)].length, 79);
   assert.match(integrations, /href="#integration-catalog"[\s\S]*id="integration-catalog"/);
   assert.match(operations, /href="#operations-handoff"[\s\S]*id="operations-handoff"/);
   assert.match(housekeeping, /href="\/?hotel-operations#operations-handoff">Побачити, як команда передає номер/);
@@ -149,15 +150,16 @@ test('the channel manager explains all channels with local logos and reachable h
   assert.equal(status, 200);
   const directory = html.match(/<section[^>]*id="sales-channel-catalog"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? '';
   const ids = [...directory.matchAll(/id="(channel-[^"]+)" data-sales-channel/g)].map(([,id]) => id);
-  assert.equal(ids.length, 78);
-  assert.equal(new Set(ids).size, 78);
+  assert.equal(ids.length, 79);
+  assert.equal(new Set(ids).size, 79);
+  assert.match(directory, /id="channel-hotels24-ua"[^>]*data-search-aliases="[^"]*готелі24/);
   assert.match(directory, /Нові підключення Agoda у VDALO наразі на паузі/);
   assert.doesNotMatch(directory, /558 інтеграцій|Channex/i);
   const links = [...home.matchAll(/href="\/hotel-channel-manager#(channel-[^"]+)"/g)].map(([,id]) => id);
-  assert.equal(links.length, 6);
+  assert.equal(links.length, 7);
   for (const id of links) assert.ok(ids.includes(id), id);
   const logos = [...directory.matchAll(/<img src="([^"]+)"/g)].map(([,src]) => src);
-  assert.equal(logos.length, 75);
+  assert.equal(logos.length, 76);
   for (const src of logos) {
     assert.match(src, /^\/v1\/assets\//);
     const image = await renderRouteForReview(src);
@@ -199,7 +201,7 @@ test('channel checks and price modes keep their scope across the new and existin
   assert.match(autopilot, /<th scope="row">Вручну<\/th><td>Працівник<\/td><td>Не застосовуються<\/td>/);
   assert.match(autopilot, /<th scope="row">Автопілот<\/th><td>Автоматичний режим<\/td><td>Застосовуються<\/td>/);
   for (const html of [revenues, modules]) {
-    assert.match(html, /Автопілот ціни доступний/);
+    assert.match(html, /Автопілот ціни в Україні проходить бета-тестування/);
     assert.match(html, /href="\/hotel-price-autopilot"/);
     assert.match(html, /БЕТА/);
   }
@@ -239,6 +241,26 @@ test('product updates use the public route, dated releases and distinct roadmap 
   assert.equal(staging.headers['X-Robots-Tag'], 'noindex, nofollow');
 });
 
+test('guest payment and Hotels24 have public canonical routes and links from relevant pages', async () => {
+  const host = {host:'www.vdalo.tech',remoteAddress:'192.0.2.12'};
+  const {html:sitemap} = await renderRouteForReview('/sitemap.xml',undefined,host);
+  const routes = [
+    ['/hotel-online-payments', 'website-payment-check', '/hotel-direct-booking', '#website-payment-check', /900 грн/],
+    ['/integrations/hotels24', 'hotels24-connection-check', '/hotel-channel-manager', '', /ціни й доступність/i]
+  ];
+  for (const [path, anchor, source, fragment, scenario] of routes) {
+    const {status,html} = await renderRouteForReview(path,undefined,host);
+    assert.equal(status,200,path);
+    assert.ok(html.includes(`<link rel="canonical" href="https://www.vdalo.tech${path}">`),path);
+    assert.ok(sitemap.includes(`<loc>https://www.vdalo.tech${path}</loc>`),path);
+    assert.ok(html.includes(`id="${anchor}" tabindex="-1"`),path);
+    assert.match(html,scenario,path);
+    assert.doesNotMatch(html,/Внутрішній перегляд|name="robots" content="noindex/);
+    const landing = await renderRouteForReview(source,undefined,host);
+    assert.ok([path, path.slice(1)].some(href => landing.html.includes(`href="${href}${fragment}"`)),source);
+  }
+});
+
 test('content drafts require an explicitly enabled loopback request', async (context) => {
   const previews = [
     ['/multi-property-booking-page', /Потрібна жива перевірка/],
@@ -251,7 +273,9 @@ test('content drafts require an explicitly enabled loopback request', async (con
     ['/solutions/resort', /id="resort-handoff"/],
     ['/solutions/holiday-park', /id="holiday-park-weekend"/],
     ['/solutions/camping', /id="camping-pitch-workflow"/],
+    ['/solutions/cottage-complex', /id="cottage-group-weekend"/],
     ['/solutions/hostel', /id="hostel-bed-workflow"/],
+    ['/solutions/spa-hotel', /id="brief-example"/],
     ['/solutions/hotel-owner', /id="owner-week-decisions"/],
     ['/solutions/hotel-manager', /id="manager-delay"/],
     ['/hotel-room-inventory', /id="room-stock-scenario"/],
@@ -266,18 +290,19 @@ test('content drafts require an explicitly enabled loopback request', async (con
     ['/hotel-guest-register', /id="guest-register-sample"/],
     ['/hotel-foreign-guest-registration', /id="foreign-guest-check"/],
     ['/hotel-passport-scanning', /id="document-reading-check"/],
+    ['/hotel-rate-shopping', /id="brief-example"/],
     ['/blog/hotel-guest-data', /id="guest-data-review"/],
-    ['/hotel-online-payments', /id="website-payment-check"/],
     ['/integrations/diia', /id="diia-handoff-check"/],
     ['/integrations/ttlock', /id="ttlock-acceptance"/],
     ['/integrations/expedia', /id="expedia-connection-check"/],
     ['/developers/api', /id="api-first-request"/],
     ['/security', /id="hotel-access-review"/],
     ['/help/export-hotel-data', /id="hotel-export-sample"/],
-    ['/research/hotel-pms-ukraine', /id="lviv-booking-observations"/],
+    ['/research/hotel-pms-ukraine', /id="results"/],
     ['/research/hotel-pms-support-topics', /id="pms-review-topics"/],
     ['/research/hotelier-pms-selection', /id="hotel-pms-selection-interviews"/],
     ['/cases/ukraine-direct-bookings', /id="direct-booking-case-check"/],
+    ['/cases/ukraine-pms-migration', /id="brief-example"/],
     ['/cases/ukraine-hotel-pilot', /id="hotel-pilot-case-check"/],
     ['/cases/hotel-restaurant-order', /id="hotel-restaurant-case-check"/],
     ['/hotel-resource-booking', /id="spa-hotel-workflow"/],
@@ -299,7 +324,7 @@ test('content drafts require an explicitly enabled loopback request', async (con
   assert.equal((await renderRouteForReview(workbookRoute)).status, 404);
   assert.equal((await renderRouteForReview(exportRoute)).status, 404);
   process.env.VDALO_LOCAL_CONTENT_PREVIEW = '1';
-  const deferredMigrationRoutes = ['/migration/servio-hms', '/cases/ukraine-pms-migration'];
+  const deferredMigrationRoutes = ['/migration/servio-hms'];
   const {html: sitemap} = await renderRouteForReview('/sitemap.xml');
   for (const route of deferredMigrationRoutes) {
     assert.equal((await renderRouteForReview(route)).status, 404, route);
@@ -342,12 +367,17 @@ test('content drafts require an explicitly enabled loopback request', async (con
   assert.equal((await renderRouteForReview('/solutions/independent-hotel')).status, 404);
   const operations = await renderRouteForReview('/hotel-operations');
   assert.match(operations.html, /id="downtime-reception-workflow"/);
-  assert.equal((await renderRouteForReview('/blog/hotel-downtime-plan')).status, 404);
+  const reserveGuide = await renderRouteForReview('/blog/hotel-downtime-plan');
+  assert.equal(reserveGuide.status, 200);
+  assert.match(reserveGuide.html, /id="reserve-log"/);
+  for (const asset of ['/v1/reserve-log.css', '/v1/reserve-log.js']) {
+    assert.equal((await renderRouteForReview(asset)).status, 200, asset);
+  }
+  assert.ok(operations.html.includes('href="/blog/hotel-downtime-plan"'));
+  assert.ok(sitemap.includes('<loc>https://www.vdalo.tech/blog/hotel-downtime-plan</loc>'));
   assert.match((await renderRouteForReview('/integrations')).html, /id="hotels24-compatibility"/);
   assert.match((await renderRouteForReview('/hotel-revenue-management')).html, /id="market-price-comparison"/);
-  for (const candidate of ['/integrations/hotels24', '/hotel-rate-shopping']) {
-    assert.equal((await renderRouteForReview(candidate)).status, 404);
-  }
+  assert.equal((await renderRouteForReview('/hotel-rate-shopping')).headers['X-Robots-Tag'], 'noindex, nofollow');
 
   for (const path of ['/', '/solutions', '/sign-up', '/hotel-direct-booking', '/integrations', '/privacy', '/help', '/hotel-access-control', '/hotel-multi-property', '/hotel-pms-migration', '/hotel-operations', '/hotel-housekeeping', '/hotel-booking-calendar', '/hotel-finance', '/hotel-guest-app', '/hotel-guest-profile', '/hotel-check-in', '/guest-communication', '/hotel-events', '/contact', '/resources', '/blog', '/cases', '/cases/direct-bookings-calendar', '/cases/hotel-data-migration', '/cases/booking-widget-study-2118', '/cases/hotel-booking-reconciliation', '/sitemap.xml']) {
     const publicPage = await renderRouteForReview(path);

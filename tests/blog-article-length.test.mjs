@@ -4,6 +4,8 @@ import {readFile} from 'node:fs/promises';
 import {articleGuides} from '../versions/v1/article-guides.mjs';
 import {renderArticleMarkdown} from '../versions/v1/article-markdown.mjs';
 import {editorialColumns} from '../versions/v1/editorial-columns.mjs';
+import {seoPackageArticles} from '../versions/v1/seo-package-articles.mjs';
+import {reserveLogGuide} from '../versions/v1/reserve-log-guide.mjs';
 import {elements,hasClass,inner,textOf} from '../versions/v1/content-revisions/html-fragments.mjs';
 import {renderRouteForReview} from '../scripts/review-render.mjs';
 
@@ -42,4 +44,18 @@ test('column articles meet the minimum without shared page content',async()=>{
   if(words<1500)failures.push({route:column.articlePath,words,minimum:1500});
  }
  assert.deepEqual(failures,[]);
+});
+
+test('the 15 editorial package sources meet the article and pillar minimums',()=>{
+ assert.equal(seoPackageArticles.length,15);
+ assert.equal(seoPackageArticles.filter(article=>article.pillar).length,4);
+ for(const {slug,body,pillar} of seoPackageArticles){
+  const words=countWords(renderArticleMarkdown(body).html);
+  assert.ok(words>=(pillar?3000:1500),slug+' contains '+words+' words');
+ }
+});
+
+test('the reception downtime guide meets the article minimum without the reserve worksheet',()=>{
+ const words=countWords(renderArticleMarkdown(reserveLogGuide.body).html);
+ assert.ok(words>=1500, String(words));
 });

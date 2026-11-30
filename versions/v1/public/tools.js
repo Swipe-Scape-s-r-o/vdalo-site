@@ -136,10 +136,10 @@ document.querySelectorAll('[data-scenario]').forEach(root=>{
    const revenue=v.adr*v.soldRoomNights,distribution=revenue*v.distributionPct/100,margin=v.adr*(1-v.distributionPct/100)-v.variablePerSoldNight;
    const be=margin>0?v.fixedCosts/margin:null,occupancy=be===null?null:100*be/v.availableRoomNights;
    result={revenue,costPerSoldNightBeforeDistribution:v.soldRoomNights?v.fixedCosts/v.soldRoomNights+v.variablePerSoldNight:null,costPerSoldNightAfterDistribution:v.soldRoomNights?v.fixedCosts/v.soldRoomNights+v.variablePerSoldNight+v.adr*v.distributionPct/100:null,resultAfterIncludedCosts:v.soldRoomNights*margin-v.fixedCosts,breakEvenRoomNights:be,breakEvenOccupancyPct:occupancy};
-   labels={revenue:'Виручка за номероночі',costPerSoldNightBeforeDistribution:'Витрати на ніч до витрат розподілу',costPerSoldNightAfterDistribution:'Витрати на ніч після витрат розподілу',resultAfterIncludedCosts:'Результат після врахованих витрат',breakEvenRoomNights:'Номероночі для беззбитковості',breakEvenOccupancyPct:'Завантаження для беззбитковості'};
+   labels={revenue:'Виручка за номероночі',costPerSoldNightBeforeDistribution:'Витрати на ніч до витрат розподілу',costPerSoldNightAfterDistribution:'Витрати на ніч після витрат розподілу',resultAfterIncludedCosts:'Результат після врахованих витрат',breakEvenRoomNights:'Номероночі для беззбитковості',breakEvenOccupancyPct:'Розрахунковий поріг завантаження'};
    if(margin<=0)summary.textContent='За цих умов внесок кожної додаткової ночі не додатний, тому беззбитковість недосяжна.';
    else if(occupancy>100)summary.textContent=`Потрібно ${pct.format(occupancy)}% завантаження. За цих умов доступного фонду недостатньо.`;
-   else summary.textContent=`Для покриття заданих витрат потрібно щонайменше ${Math.ceil(be)} номероночей, або близько ${pct.format(occupancy)}% доступного фонду.`;
+   else summary.textContent=`Для покриття заданих витрат потрібно щонайменше ${Math.ceil(be)} номероночей, або ${pct.format(100*Math.ceil(be)/v.availableRoomNights)}% доступного фонду.`;
   }
   rows=[...inputs.map(input=>[input.labels[0]?.textContent.trim()||input.dataset.scenarioInput,input.value]),...Object.entries(result).map(([key,value])=>[labels[key],value===null?'не визначено':value])];
   for(const [key,value] of Object.entries(result)){

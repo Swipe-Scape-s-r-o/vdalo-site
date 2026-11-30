@@ -63,13 +63,17 @@ test('homepage hero begins direct self-registration and keeps demo as a separate
   assert.match(html,/id="demo" tabindex="-1"/);
   assert.match(html,/href="\/hotel-booking-calendar#pms">Спробувати навчальний календар/);
   assert.doesNotMatch(hero,/data-open="audit"/);
+  const directBooking=html.match(/<section[^>]*id="direct-booking"[\s\S]*?<\/section>/)?.[0]||'';
+  assert.match(directBooking,/бронювання через модуль автоматично потрапляє в календар VDALO/);
+  assert.match(directBooking,/href="\/hotel-direct-booking"/);
+  assert.match(directBooking,/href="\/hotel-site-builder"/);
 });
 
 test('sign-up page explains direct registration and keeps demo contact separate',()=>{
   const html=renderSeoPage('/sign-up');
-  assert.match(html,/<title>Самореєстрація в системі керування готелем VDALO<\/title>/);
-  assert.match(html,/Створіть обліковий запис онлайн/);
-  assert.match(html,/14 днів тестування без банківської картки/);
+  assert.match(html,/<title>Реєстрація об’єкта розміщення у VDALO<\/title>/);
+  assert.match(html,/href="https:\/\/app\.vdalo\.tech\/signup\?[^"]*"/);
+  assert.match(html,/підтвердження email автоматично починається 14-денний тест без банківської картки/);
   assert.match(html,/href="https:\/\/app\.vdalo\.tech\/app\/login"/);
   assert.match(html,/href="\/contact"/);
   assert.doesNotMatch(html,/не створює обліковий запис автоматично|надішле посилання на реєстрацію PMS/i);
@@ -78,6 +82,7 @@ test('sign-up page explains direct registration and keeps demo contact separate'
 test('pricing trial CTA starts self-registration and does not open a lead form',()=>{
   const html=renderSeoPage('/pricing');
   assert.match(html,/href="https:\/\/app\.vdalo\.tech\/signup\?[^\"]*utm_content=pricing_trial/);
+  assert.ok(html.indexOf('class="checkout-trial"')<html.indexOf('id="checkout-form"'));
   assert.match(html,/Спробувати безкоштовно/);
   assert.doesNotMatch(html,/<button[^>]*data-open="trial"/);
 });
@@ -85,7 +90,7 @@ test('pricing trial CTA starts self-registration and does not open a lead form',
 test('prepared content keeps sign-up as an explainer page and sends its registration CTA to the app',async()=>{
   const {html,status}=await renderRouteForReview('/sign-up');
   assert.equal(status,200);
-  assert.match(html,/<h1>Створіть обліковий запис готелю у VDALO<\/h1>/);
+  assert.match(html,/<h1>Створіть обліковий запис для свого об’єкта у VDALO<\/h1>/);
   assert.match(html,/href="https:\/\/app\.vdalo\.tech\/signup\?[^\"]*utm_content=seo_page"[^>]*>Створити обліковий запис/);
   assert.match(html,/class="prepared-request"[\s\S]*?href="https:\/\/app\.vdalo\.tech\/signup\?[^\"]*utm_content=prepared_content"[^>]*>Створити обліковий запис/);
   assert.match(html,/href="https:\/\/app\.vdalo\.tech\/app\/login"/);

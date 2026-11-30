@@ -81,7 +81,7 @@ test('booking guides distinguish source-specific calendar limits and hypothetica
  assert.match(channels.html,/із п’яти однакових номерів два продані, а один закритий на ремонт/iu);
  assert.match(channels.html,/це загальне пояснення платформи, а не підтвердження роботи певного підключення VDALO/iu);
  assert.ok(channels.html.includes('https://developers.booking.com/connectivity/docs/ari'));
- assert.match(direct.html,/не означає, що така оплата доступна у віджеті VDALO/u);
+ assert.match(direct.html,/Порядок підключення оплати через WayForPay та комісію потрібно перевіряти окремо/u);
 });
 
 test('housekeeping and arrival articles connect timing and access guidance to relevant tools',async()=>{

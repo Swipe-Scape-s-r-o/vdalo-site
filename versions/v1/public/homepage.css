@@ -229,6 +229,7 @@ body.homepage-shell{background:#fcf9f8;color:#39233e}
 .homepage-2026 .integration-benefits h3{font-size:22px;line-height:1.2}
 .homepage-2026 .integration-benefits p{font-size:16px}
 .homepage-2026 .direct-booking-section{background:#fcf9f8}
+.homepage-2026 .direct-booking-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px}
 .homepage-2026 .direct-booking-layout{gap:64px;align-items:center}
 .homepage-2026 .direct-booking-flow{background:#f0e7ec;border:0;border-radius:16px;box-shadow:none;padding:32px}
 .homepage-2026 .direct-booking-engine{border:0;background:#39233e;color:#fff5f7;box-shadow:none;border-radius:12px}
@@ -345,3 +346,4 @@ body.homepage-shell{background:#fcf9f8;color:#39233e}
 }
 
 /* A single optional invitation replaces the persistent mobile action. */
+@media(max-width:420px){.homepage-2026 .role-tabs button{flex-direction:column;justify-content:center;gap:4px;padding:8px}}

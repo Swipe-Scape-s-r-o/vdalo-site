@@ -42,6 +42,7 @@ import {renderAdminTimeCalculator,renderWebsiteChecklist,renderGuestMessageBuild
 import {renderTouristTaxHub,renderTouristTaxCity,renderTouristTaxBatch004Place,renderTouristTaxBatch24_25Preview,touristTaxBatch24_25PreviewSlugs,renderTouristTaxRates,handleTouristTaxCalculation,sanitizePublicTouristTaxHtml} from './versions/v1/tourist-tax.mjs';
 import {normalizeNonproductMetadata} from './versions/v1/nonproduct-seo.mjs';
 import {applyPreparedContent,revisionRoutes,getRevisionDate} from './versions/v1/content-revisions/content.mjs';
+import {applyEditorialPackageLinks} from './versions/v1/editorial-package-links.mjs';
 import {renderTouristTaxFunnel} from './microlandings/tourist-tax-funnel.mjs';
 import {touristTaxCityRoutes,touristTaxPublicationRoutes,touristTaxPlaces,getTouristTaxPlace,getTouristTaxRule} from './versions/v1/tourist-tax-data.mjs';
 
@@ -145,7 +146,7 @@ function withoutUnusedHomeImagePreload(html,route){
 function send(res,status,text,type='text/html; charset=utf-8',method='GET'){
  const isHtml=type.toLowerCase().startsWith('text/html');
  if(isHtml&&status===200)text=appendProductPageLinks(text,res._schemaPath||'');
- let body=isHtml?withSiteTrialOffer(withTagManager(applySitewideSchema(normalizeNonproductMetadata(applyPreparedContent(text,res._schemaPath||''),res._schemaPath||''),res._schemaPath||'',indexableSchemaRoutes)),status===200&&trialOfferRoutes.has(res._schemaPath)):text;
+ let body=isHtml?withSiteTrialOffer(withTagManager(applySitewideSchema(normalizeNonproductMetadata(applyEditorialPackageLinks(applyPreparedContent(text,res._schemaPath||''),res._schemaPath||''),res._schemaPath||''),res._schemaPath||'',indexableSchemaRoutes)),status===200&&trialOfferRoutes.has(res._schemaPath),res._schemaPath):text;
  if(isHtml&&status===200)body=withCanonicalFonts(body,res._schemaPath||'');
  if(isHtml&&status===200)body=withCurrentNavigation(withoutUnusedHomeImagePreload(body,res._schemaPath||''),res._schemaPath||'');
  const restrictIndex=isHtml&&(res._isStagingHost||res._isContentPreview);
@@ -155,7 +156,7 @@ function send(res,status,text,type='text/html; charset=utf-8',method='GET'){
 }
 function sendCompressed(req,res,status,data,type,cache='no-store'){
  const isHtml=type.toLowerCase().startsWith('text/html');
- let source=isHtml?withSiteTrialOffer(withTagManager(applySitewideSchema(normalizeNonproductMetadata(applyPreparedContent(Buffer.isBuffer(data)?data.toString('utf8'):data,res._schemaPath||''),res._schemaPath||''),res._schemaPath||'',indexableSchemaRoutes)),status===200&&trialOfferRoutes.has(res._schemaPath)):data;
+ let source=isHtml?withSiteTrialOffer(withTagManager(applySitewideSchema(normalizeNonproductMetadata(applyPreparedContent(Buffer.isBuffer(data)?data.toString('utf8'):data,res._schemaPath||''),res._schemaPath||''),res._schemaPath||'',indexableSchemaRoutes)),status===200&&trialOfferRoutes.has(res._schemaPath),res._schemaPath):data;
  if(isHtml&&status===200)source=withCanonicalFonts(source,res._schemaPath||'');
  if(isHtml&&status===200)source=withCurrentNavigation(withoutUnusedHomeImagePreload(source,res._schemaPath||''),res._schemaPath||'');
  if(isHtml&&res._isStagingHost)source=withNoindexRobots(source);
@@ -427,7 +428,7 @@ const server=http.createServer(async(req,res)=>{
   if(version!=='v1' && !(version==='v3' && (/^\/assets\/[a-zA-Z0-9_.-]+$/.test(relative)||relative==='/editorial.css')))return send(res,404,'Сторінку не знайдено.','text/plain; charset=utf-8');
   if(version==='v1' && relative==='/')return sendCompressed(req,res,200,prefix(firstPage({origin:'',full:true,homepage:true}),'v1'),'text/html; charset=utf-8');
   if(version==='v1' && relative==='/privacy')return send(res,200,prefix(privacyPage(),'v1'));
-  if(!/^\/(assets\/[a-zA-Z0-9_.-]+|author-page\.css|blog\.css|article-guides\.css|editorial-seo\.css|reading-layout\.css|prepared-content\.css|partners\.(?:css|js)|homepage\.(?:css|js)|trial-offer\.(?:css|js)|tools\.(?:css|js)|pms-budget\.js|operation-calculators\.js|tool-field-validation\.js|seo-pages\.css|channel-catalog\.js|page-design\.css|integration-channels\.css|pricing\.(?:css|js)|pricing-core\.js|site-config\.js|styles\.css|site\.css|home\.css|design-system-2\.css|dark-edition\.css|polish\.css|refinement\.css|cases\.css|editorial\.css|experience\.css|experience\.js|app\.js|clarity-consent\.(?:css|js)|living-hotel(?:-mobile|-dispatch)?\.(?:css|js))$/.test(relative))return send(res,404,'Сторінку не знайдено.','text/plain; charset=utf-8');
+  if(!/^\/(assets\/[a-zA-Z0-9_.-]+|author-page\.css|blog\.css|article-guides\.css|editorial-seo\.css|reading-layout\.css|reserve-log\.(?:css|js)|prepared-content\.css|partners\.(?:css|js)|homepage\.(?:css|js)|trial-offer\.(?:css|js)|tools\.(?:css|js)|pms-budget\.js|operation-calculators\.js|tool-field-validation\.js|seo-pages\.css|channel-catalog\.js|page-design\.css|integration-channels\.css|pricing\.(?:css|js)|pricing-core\.js|site-config\.js|styles\.css|site\.css|home\.css|design-system-2\.css|dark-edition\.css|polish\.css|refinement\.css|cases\.css|editorial\.css|experience\.css|experience\.js|app\.js|clarity-consent\.(?:css|js)|living-hotel(?:-mobile|-dispatch)?\.(?:css|js))$/.test(relative))return send(res,404,'Сторінку не знайдено.','text/plain; charset=utf-8');
   const file=path.join(root,'versions',version,'public',relative.slice(1));
   const bundle=version==='v1'&&relative==='/home.css'?homeCssBundle:version==='v1'&&relative==='/site.css'?siteCssBundle:null;
   const data=bundle?Buffer.from(bundle.css):await readFile(file);

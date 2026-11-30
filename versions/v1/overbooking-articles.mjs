@@ -7,6 +7,8 @@ import {frontDeskGuides} from './front-desk-guides.mjs';
 import {pageDesignStyles, pageMark} from './page-design.mjs';
 import {pageContexts,renderPageContext} from './page-context.mjs';
 import {editorialGuides} from './editorial-columns.mjs';
+import {seoPackageArticles} from './seo-package-articles.mjs';
+import {reserveLogGuide} from './reserve-log-guide.mjs';
 
 const origin='https://www.vdalo.tech';
 const coverImages={
@@ -65,7 +67,7 @@ export const overbookingArticles=definitions.map(([filename,slug,title,descripti
  return Object.freeze({slug:`/blog/${slug}`,title,description,headline:h1[1].trim(),lead:description,image,imageAlt,imageWidth:1672,imageHeight:941,minutes,body,authorSlug,pendingPublicationDate:true});
 });
 
-export const bookingGuides=[...overbookingArticles,...frontDeskGuides,...editorialGuides];
+export const bookingGuides=[...overbookingArticles,...frontDeskGuides,...editorialGuides,...seoPackageArticles,reserveLogGuide];
 
 export function renderOverbookingArticle(slug){
  const article=overbookingArticles.find(item=>item.slug===slug);
@@ -86,7 +88,8 @@ export function renderBookingGuide(article){
   ?'Опишіть задачу рецепції або готельної команди. Разом визначимо, який робочий сценарій перевірити.'
   :'Розкажіть про свій об’єкт і канали бронювання. Разом визначимо, які сценарії варто перевірити.');
  const context=pageContexts[article.slug];
- const rendered=renderArticleMarkdown(article.body,{focusSections:Boolean(context)});
+ const showMobileContents=Boolean(context||article.category);
+ const rendered=renderArticleMarkdown(article.body,{focusSections:showMobileContents});
  const lastSection=rendered.toc.at(-1);
  const contextId=context&&lastSection?.[0]===context[0]?lastSection[1]:null;
  const contextStart=contextId?rendered.html.lastIndexOf(`<section id="${e(contextId)}" tabindex="-1">`):-1;
@@ -94,9 +97,11 @@ export function renderBookingGuide(article){
  const action=article.action?`<div class="reader-guide-action"><a class="button" href="${e(article.action[0])}">${e(article.action[1])}</a></div>`:'';
  const download=article.download;
  const downloadBlock=download?`<section class="article-conclusion" id="${e(download[0])}" tabindex="-1"><h2>${e(download[1])}</h2><p>${e(download[4])}</p><a class="button" href="${e(download[2])}" download>${e(download[3])}</a></section>`:'';
- const sections=download?[...rendered.toc,[download[1],download[0]]]:rendered.toc;
+ const worksheet=article.worksheet;
+ const resource=worksheet?[worksheet.title,worksheet.id]:download?[download[1],download[0]]:null;
+ const sections=resource?[...rendered.toc,resource]:rendered.toc;
  const contents=sections.map(([heading,id])=>`<a href="#${e(id)}">${e(heading)}</a>`).join('');
- const mobileContents=context?readerMobileContents(contents):'';
+ const mobileContents=showMobileContents?readerMobileContents(contents):'';
  const imageUrl=`${origin}/v1${article.image}`;
  const schema=JSON.stringify({'@context':'https://schema.org','@type':'BlogPosting',headline:article.headline,description:article.description,url:`${origin}${article.slug}`,image:[imageUrl],author:{'@type':author.schemaType||'Person',name:author.name,url:`${origin}${author.profilePath}`},publisher:{'@type':'Organization',name:'VDALO'},inLanguage:'uk'}).replace(/</g,'\\u003c');
  let html=renderPage({origin,full:true})
@@ -111,8 +116,8 @@ export function renderBookingGuide(article){
   .replace(/<meta property="og:url" content="[^"]*">/,`<meta property="og:url" content="${origin}${article.slug}">`)
   .replace(/<link rel="canonical" href="[^"]*">/,`<link rel="canonical" href="${origin}${article.slug}">`)
   .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,`<script type="application/ld+json">${schema}</script>`)
-  .replace('</head>',`<meta property="og:image:alt" content="${e(article.imageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${imageUrl}"><link rel="stylesheet" href="/v1/editorial-seo.css">${readingStyles}${mark ? pageDesignStyles : ''}</head>`);
- const content=`<main id="main" class="pms-article-page editorial-reading article-reader${mark ? ' article-guide-designed' : ''}"><div class="article-wrap"><nav class="article-breadcrumbs" aria-label="Навігаційний ланцюжок"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><span aria-current="page">${e(topic)}</span></nav><div class="reader-hero"><header class="article-header"><p class="article-eyebrow">${mark}ПРАКТИЧНИЙ ПОСІБНИК · ${article.topic?e(topic.toLocaleUpperCase('uk')):'БРОНЮВАННЯ'}</p><h1>${e(article.headline)}</h1><p class="article-lead">${e(article.description)}</p>${readerByline({authorSlug:article.authorSlug,minutes:`${article.minutes} хв читання`})}${columnLink}${action}${mobileContents}</header><figure class="article-cover"><img src="${article.image}" width="${article.imageWidth}" height="${article.imageHeight}" alt="${e(article.imageAlt)}" fetchpriority="high"></figure></div><div class="article-layout">${readerContents(contents,{includeMobile:!context})}<article class="article-body">${body}${downloadBlock}<section class="article-conclusion"><h2>${nextAction?'Що перевірити далі':'Обговоріть процес із командою VDALO'}</h2><p>${e(conclusion)}</p><a class="button" href="${e(nextAction?.[0]||'/contact')}">${e(nextAction?.[1]||'Зв’язатися з командою')}</a></section></article></div></div><div class="reader-author-end">${authorCard}</div></main>`;
+  .replace('</head>',`<meta property="og:image:alt" content="${e(article.imageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${imageUrl}"><link rel="stylesheet" href="/v1/editorial-seo.css">${readingStyles}${mark ? pageDesignStyles : ''}${worksheet?.assets||''}</head>`);
+ const content=`<main id="main" class="pms-article-page editorial-reading article-reader${mark ? ' article-guide-designed' : ''}"><div class="article-wrap"><nav class="article-breadcrumbs" aria-label="Навігаційний ланцюжок"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><span aria-current="page">${e(topic)}</span></nav><div class="reader-hero"><header class="article-header"><p class="article-eyebrow">${mark}ПРАКТИЧНИЙ ПОСІБНИК · ${article.topic?e(topic.toLocaleUpperCase('uk')):'БРОНЮВАННЯ'}</p><h1>${e(article.headline)}</h1><p class="article-lead">${e(article.description)}</p>${readerByline({authorSlug:article.authorSlug,minutes:`${article.minutes} хв читання`})}${columnLink}${action}${mobileContents}</header><figure class="article-cover"><img src="${article.image}" width="${article.imageWidth}" height="${article.imageHeight}" alt="${e(article.imageAlt)}" fetchpriority="high"></figure></div><div class="article-layout">${readerContents(contents,{includeMobile:!showMobileContents})}<article class="article-body">${body}${downloadBlock}${worksheet?.render()||''}<section class="article-conclusion"><h2>${nextAction?'Що перевірити далі':'Обговоріть процес із командою VDALO'}</h2><p>${e(conclusion)}</p><a class="button" href="${e(nextAction?.[0]||'/contact')}">${e(nextAction?.[1]||'Зв’язатися з командою')}</a></section></article></div></div><div class="reader-author-end">${authorCard}</div></main>`;
  html=html.replace(/<main id="main">[\s\S]*?<\/main>/,content);
  return html.replace(/<nav id="navigation"[\s\S]*?<\/nav>/,nav=>nav.replace(/href="#([^"]+)"/g,'href="/#$1"'))
   .replace(/<footer[\s\S]*?<\/footer>/,footer=>footer.replace(/href="#([^"]+)"/g,'href="/#$1"'));

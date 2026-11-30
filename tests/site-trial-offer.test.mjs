@@ -63,6 +63,8 @@ test('standalone pages add one inline contact form without changing their own fo
  assert.doesNotMatch(after,/id="audit-dialog"/);
  assert.equal(withSiteTrialOffer(after,true),after,'idempotent decoration');
  assert.equal(withSiteTrialOffer(before,false),before,'disabled renderer unchanged');
+ assert.match(withSiteTrialOffer(before,true,'/tourist-tax/'),/Команда погодить початок тесту/);
+ assert.match(withSiteTrialOffer(before,true,'/pricing'),/Тест починається автоматично після підтвердження email/);
 });
 
 test('static assets and 404 pages do not receive the invitation',async()=>{

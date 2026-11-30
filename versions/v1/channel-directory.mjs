@@ -6,12 +6,13 @@ const existingLogos = {
   'Booking.com': ['booking-logo.svg', 500, 83],
   Airbnb: ['airbnb-logo.svg', 320, 100],
   Expedia: ['expedia-logo.svg', 220, 56],
-  Agoda: ['agoda-logo.svg', 200, 56]
+  Agoda: ['agoda-logo.svg', 200, 56],
+  'Hotels24.ua': ['hotels24-logo.svg', 220, 56]
 };
 const channelsWithoutLogo = new Set(['Hookusbookus', 'HRS Australia', 'Ratedock']);
 const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const priorityNames = ['Booking.com', 'Airbnb', 'Expedia', 'Google Hotels & Vacation Rentals', 'Hostelworld', 'VRBO', 'Trip.com', 'Agoda'];
-const groupIds = ['international','outdoors','europe','other-markets','distribution'];
+const groupIds = ['international','outdoors','europe','other-markets','distribution','ukraine'];
 const searchAliases = {
   'Booking.com': 'букінг|букінг ком',
   Airbnb: 'аірбнб|ейрбнб|аербнб',
@@ -21,7 +22,8 @@ const searchAliases = {
   'Google Hotels & Vacation Rentals': 'гугл готелі|гугл тревел',
   'Trip.com': 'тріп|тріпком',
   Agoda: 'агода',
-  Expedia: 'експедія'
+  Expedia: 'експедія',
+  'Hotels24.ua': 'hotels24|hotels 24|хотелс24|готелі24'
 };
 
 export const salesChannelNames = salesChannelGroups.flatMap(([,channels])=>channels.map(([name])=>name));
@@ -69,7 +71,7 @@ export function renderSalesChannelDirectory(){
     </div>
     <h3 data-channel-other>Інші канали за типом і ринком</h3>
     <div class="sales-channel-groups">${groups}</div>
-    <p>Користуєтесь Hotels24.ua або Doba.ua? Назвіть їх у запиті на консультацію. Обидва сервіси наразі відсутні в цьому каталозі.</p>`;
+    <p>Якщо користуєтеся Doba.ua, назвіть цей сервіс у запиті на консультацію. Він поки відсутній у каталозі.</p>`;
 }
 
 export function renderHomeChannelMarks(){
