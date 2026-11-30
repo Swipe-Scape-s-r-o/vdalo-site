@@ -2,6 +2,8 @@ import {renderPage, escape} from './render.mjs';
 import {caseImageSeo} from './image-seo.mjs';
 import {readingStyles,readerByline,readerContents,readerAuthorCard} from './editorial-layout.mjs';
 
+import {assetVersion} from './assets.mjs';
+
 const e=escape, origin='https://www.vdalo.tech';
 export const caseLastUpdated='2026-10-23';
 const cases=[
@@ -18,8 +20,68 @@ function meta(html,{title,description,canonical,type='Article',image,imageAlt=de
  const schema=JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c');
  return html.replace(/<title>[\s\S]*?<\/title>/,`<title>${e(title)}</title>`).replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="${e(description)}">`).replace(/<meta name="robots" content="[^"]*">/,'<meta name="robots" content="index,follow">').replace(/<meta property="og:title" content="[^"]*">/,`<meta property="og:title" content="${e(title)}">`).replace(/<meta property="og:description" content="[^"]*">/,`<meta property="og:description" content="${e(description)}">`).replace(/<meta property="og:url" content="[^"]*">/,`<meta property="og:url" content="${canonical}">`).replace(/<link rel="canonical" href="[^"]*">/,`<link rel="canonical" href="${canonical}">`).replace('</head>',`${type==='Article'?`<meta property="article:published_time" content="2026-10-09"><meta property="article:modified_time" content="${dateModified}">`:''}<meta property="og:type" content="${type==='Article'?'article':'website'}"><meta property="og:image" content="${origin}/v1${image}"><meta property="og:image:alt" content="${e(imageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(title)}"><meta name="twitter:description" content="${e(description)}"><meta name="twitter:image" content="${origin}/v1${image}"></head>`).replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,`<script type="application/ld+json">${schema}</script>`);
 }
-function shell(content,seo){let html=renderPage({origin,full:true});html=html.replace(/<main id="main">[\s\S]*?<\/main>/,`<main id="main" class="${seo.type==='Article'?'editorial-reading case-reader':'case-index-page'}">${content}</main>`).replace('</head>',`${readingStyles}<link rel="stylesheet" href="/cases.css?v=20261023-5"></head>`);html=html.replace(/<nav id="navigation"[\s\S]*?<\/nav>/,nav=>nav.replace(/href="#([^"]+)"/g,'href="/#$1"')).replace(/<footer[\s\S]*?<\/footer>/,foot=>foot.replace(/href="#([^"]+)"/g,'href="/#$1"'));return meta(html,seo)}
-function card(c){return `<article class="case-card" id="case-${c.slug}"><a class="case-card-image" href="/cases/${c.slug}" tabindex="-1" aria-hidden="true"><img src="${c.image}" width="1200" height="800" alt="${e(caseImageSeo[c.slug]?.alt||c.alt)}" loading="lazy"></a><div class="case-card-copy"><p class="eyebrow">${e(c.short)}</p><h2><a href="/cases/${c.slug}">${e(c.title)}</a></h2><p>${e(c.lead)}</p><p class="case-card-metric"><strong>${e(c.metrics[0][0])}</strong><span>${e(c.metrics[0][1])}</span></p><a class="case-read-link" href="/cases/${c.slug}">Читати кейс <span aria-hidden="true">→</span></a></div></article>`}
+function shell(content,seo){let html=renderPage({origin,full:true});html=html.replace(/<main id="main">[\s\S]*?<\/main>/,`<main id="main" class="${seo.type==='Article'?'editorial-reading case-reader':'case-index-page'}">${content}</main>`).replace('</head>',`${readingStyles}<link rel="stylesheet" href="/cases.css?v=${assetVersion('cases.css')}"></head>`);html=html.replace(/<nav id="navigation"[\s\S]*?<\/nav>/,nav=>nav.replace(/href="#([^"]+)"/g,'href="/#$1"')).replace(/<footer[\s\S]*?<\/footer>/,foot=>foot.replace(/href="#([^"]+)"/g,'href="/#$1"'));return meta(html,seo)}
+const caseSnapshots = {
+ 'guest-services-glamping': {
+  title:"Каталог послуг і підтвердження запиту",
+  steps:[
+   "Гість відкриває каталог за персональним посиланням або QR, якщо об’єкт розмістив код.",
+   "Обирає послугу й день та надсилає запит.",
+   "Команда підтверджує запит, а оплату в описаному кейсі приймають на місці."
+  ],
+  note:"За описом одного об’єкта. Частку замовлень повідомив автор."
+ },
+ 'direct-bookings-calendar': {
+  title:"Заявка із сайту в робочому календарі",
+  steps:[
+   "Гість обирає дати на сайті глемпінгу.",
+   "Запис потрапляє до робочого календаря в описаному сценарії.",
+   "Команда звіряє дати й статус та підтверджує подальші дії."
+  ],
+  note:"Робочий процес описано зі слів автора кейсу."
+ },
+ 'hotel-booking-reconciliation': {
+  title:"Від бронювання до виплати каналу",
+  steps:[
+   "Знайти бронювання за його ідентифікатором.",
+   "Зіставити рахунок, комісію та можливі коригування.",
+   "Звірити рядок виплати з фактичним надходженням."
+  ],
+  note:"Результат стосується контрольної вибірки, про яку повідомив автор."
+ },
+ 'night-self-checkin-germany': {
+  title:"Заїзд після закриття рецепції",
+  steps:[
+   "Рецепція заздалегідь готує бронювання, номер та інструкції.",
+   "Гість діє за інструкцією, коли приїжджає до готелю.",
+   "За потреби гість звертається до відповідального працівника."
+  ],
+  note:"Опис роботи одного готелю в Німеччині зі слів автора."
+ },
+ 'hotel-data-migration': {
+  title:"Контроль перенесеної історії",
+  steps:[
+   "За описом автора, імпортували 18 475 бронювань і 33 059 рахунків.",
+   "Автор повідомляє про збіг сум у контрольній звірці. Зв’язки між записами потрібно перевіряти окремо.",
+   "Перед новим запуском варто перевірити скасування, зміни дат і рахунки з кількома позиціями."
+  ],
+  note:"Числа повідомив автор. Повного протоколу контрольної звірки немає."
+ },
+ 'booking-widget-study-2118': {
+  title:"Перевірка видимого шляху бронювання",
+  steps:[
+   "Автор повідомляє про перегляд 2 118 сайтів об’єктів у чотирьох областях.",
+   "Перевіряли, чи можна знайти модуль бронювання на публічному сайті.",
+   "Для оцінки частки в окремій групі потрібна кількість перевірених сайтів саме в ній."
+  ],
+  note:"Первинної таблиці спостережень немає. Дослідження стосується публічних сайтів."
+ }
+};
+function renderCaseSnapshot(slug){
+ const {title,steps,note}=caseSnapshots[slug];
+ return `<section class="case-snapshot" aria-labelledby="case-snapshot-heading"><h2 id="case-snapshot-heading">${e(title)}</h2><ol>${steps.map(step=>`<li>${e(step)}</li>`).join('')}</ol><div class="case-snapshot-footer"><p>${e(note)}</p><a href="#case-next-step">Перейти до практичного кроку <span aria-hidden="true">↓</span></a></div></section>`;
+}
+function card(c){return `<article class="case-card" tabindex="-1" id="case-${c.slug}"><a class="case-card-image" href="/cases/${c.slug}" tabindex="-1" aria-hidden="true"><img src="${c.image}" width="1200" height="800" alt="${e(caseImageSeo[c.slug]?.alt||c.alt)}" loading="lazy"></a><div class="case-card-copy"><p class="eyebrow">${e(c.short)}</p><h2><a href="/cases/${c.slug}">${e(c.title)}</a></h2><p>${e(c.lead)}</p><p class="case-card-source">${e(caseSnapshots[c.slug].note)}</p><p class="case-card-metric"><strong>${e(c.metrics[0][0])}</strong><span>${e(c.metrics[0][1])}</span></p><a class="case-read-link" href="/cases/${c.slug}">Дивитися, як це працює <span aria-hidden="true">→</span></a></div></article>`}
 export function renderCaseList(){
  const title='Кейси автоматизації готелів: приклади й результати | VDALO',description='Практичні кейси готелів: додаткові продажі, прямі бронювання, фінанси, нічне заселення, міграція даних і дослідження сайтів.';
  const topics=[['Прямі бронювання','direct-bookings-calendar'],['Послуги для гостей','guest-services-glamping'],['Звірка виплат','hotel-booking-reconciliation'],['Пізнє заселення','night-self-checkin-germany'],['Перенесення даних','hotel-data-migration'],['Дослідження сайтів','booking-widget-study-2118']];
@@ -52,8 +114,18 @@ const caseApply={
  'booking-widget-study-2118':'Оберіть власні сторінки й пройдіть шлях гостя: чи можна знайти вільні дати, побачити повну ціну, зрозуміти правила й отримати підтвердження. Це дасть список покращень вашого сайту без непідтверджених ринкових відсотків.'
 };
 const caseEvidence={"guest-services-glamping":"Показники надані автором за матеріалами одного об’єкта. Періоди до/після й кількість спостережень не опубліковані; незалежна перевірка зростання та його причин неможлива. Річний оборот нижче є моделлю.","direct-bookings-calendar":"Діапазон 2–5 бронювань – повідомлення власника одного об’єкта. Період, число днів спостереження та сезонність не наведені; це не середньорічний показник і не прогноз.","hotel-booking-reconciliation":"Наведено обсяг описаної автором звірки: 18 виплат і 57 бронювань. Період та повний журнал розбіжностей не опубліковані; приклад не підтверджує відсутність помилок поза цією звіркою.","night-self-checkin-germany":"Опис операційного сценарію одного готелю за матеріалами автора. Кількість нічних заїздів і період спостереження не наведені; частоту успішного проходження не оцінюємо.","hotel-data-migration":"18 475 бронювань і 33 059 рахунків – обсяг описаного перенесення, а не розмір контрольної вибірки. Її обсяг і протокол приймання не опубліковані; звірка до цента стосується перевірених документів.","booking-widget-study-2118":"Первинної таблиці немає. Відсоткові висновки вилучено; нижче збережено опис авторського методу та межі інтерпретації."};
+const caseActions = {
+ 'guest-services-glamping': ['/hotel-guest-app','Покажіть гостю одну послугу','Почніть з опису однієї послуги, умов замовлення та контакту для підтвердження.','Переглянути гостьову сторінку'],
+ 'direct-bookings-calendar': ['/hotel-booking-calendar#pms','Пройдіть шлях прямого бронювання','У навчальній шахматці ввімкніть фільтр «Прямі» й відкрийте приклад запису, який бачить рецепція.','Спробувати календар'],
+ 'hotel-booking-reconciliation': ['/hotel-finance','Звірте одне бронювання й оплату','Оберіть один запис і перевірте, що команда бачить нарахування, оплату та залишок у фоліо.','Подивитися сценарій обліку'],
+ 'night-self-checkin-germany': ['/hotel-hms#workflow-example','Підготуйте сценарій пізнього заїзду','Звірте, хто готує житло, коли гість отримує інструкцію та як звертається по допомогу.','Відкрити приклад пізнього заїзду'],
+ 'hotel-data-migration': ['/hotel-pms-migration','Заплануйте контрольну міграцію','Почніть із тестового експорту й визначте, які дати, статуси та суми команда звірить після перенесення.','Переглянути план міграції'],
+ 'booking-widget-study-2118': ['/tools/hotel-website-checklist/','Перевірте свій сайт із телефона','Знайдіть на сайті ціну й умови та спробуйте пройти шлях від вибору дат до надсилання заявки.','Відкрити чекліст сайту']
+};
+
 export function renderCase(slug){
  const c=cases.find(item=>item.slug===slug);if(!c)return '';
+ const [actionPath,actionTitle,actionCopy,actionLabel]=caseActions[slug];
  const imageSeo=caseImageSeo[c.slug]||{alt:c.alt,title:c.title,caption:"Редакційна ілюстрація до кейсу VDALO."};
  const canonical=`${origin}/cases/${c.slug}`,title=caseTitles[c.slug]||`${c.title} | Кейс VDALO`,description=caseDescriptions[c.slug]||c.lead;
  const metrics=c.metrics.map(([value,label])=>`<article class="case-metric"><strong>${e(value)}</strong><span>${e(label)}</span></article>`).join('');
@@ -61,7 +133,7 @@ export function renderCase(slug){
  const relatedLabels={'/blog/yak-gotelyu-prodavaty-dodatkovi-poslugy':'Гід із додаткових послуг','/blog/pryami-bronyuvannya-ta-vidzhet-gotelyu':'Гід із прямих бронювань','/blog/channel-manager-ical-gotelyu':'Channel Manager та iCal','/blog/pidhotovka-zaselennya-gostya':'Підготовка до заселення','/blog/perehid-na-pms-bez-vtraty-danyh':'План міграції на PMS','/hotel-booking-calendar':'Календар бронювань','/hotel-operations':'Керування задачами команди','/guest-communication':'Комунікація з гостем','/integrations':'Інтеграції VDALO','/hotel-check-in':'Заселення гостей','/solutions':'Можливості VDALO','/contact':'Обговорити процеси готелю','/cases/direct-bookings-calendar':'Кейс прямих бронювань'};
  const contents=c.sections.map(([heading],i)=>`<a href="#section-${i+1}">${e(heading)}</a>`).join('')+'<a href="#apply">Що перевірити у себе</a><a href="#evidence">Джерело даних</a><a href="#method">Метод і обмеження</a>';
  const minutes=Math.max(3,Math.ceil([c.lead,...c.sections.map(s=>s[1]),caseApply[c.slug],caseEvidence[c.slug],c.method].join(' ').split(/\s+/).length/180));
- const content=`<article class="hotel-case"><div class="reader-shell"><nav class="article-breadcrumbs" aria-label="Навігаційний шлях"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/cases">Кейси</a><span aria-hidden="true">/</span><span>${c.slug==='booking-widget-study-2118'?'Дослідження':'Історія об’єкта'}</span></nav><div class="reader-hero"><header class="article-header"><p class="eyebrow">КЕЙС / ${e(c.short)}</p><h1>${e(c.title)}</h1><p class="article-lead">${e(c.lead)}</p>${readerByline({dates:'<time datetime="2026-10-23">Оновлено 23 жовтня 2026</time>',minutes:`${minutes} хв читання`})}</header><figure class="article-cover"><img src="${c.image}" width="1200" height="800" alt="${e(imageSeo.alt)}" title="${e(imageSeo.title)}" fetchpriority="high"><figcaption>${e(imageSeo.caption.replace(/^Ілюстрація:\s*/,''))}</figcaption></figure></div><section class="case-metrics-section" aria-label="Коротко про кейс"><p class="reader-contents-label">Кейс у трьох фактах</p><div class="case-metrics">${metrics}</div><p class="case-data-note">Показники стосуються описаного об’єкта. <a href="#evidence">Джерело та обмеження даних ↓</a></p></section><div class="case-article-body">${readerContents(contents,{kind:'case'})}<div class="case-reading-column">${sections}<section class="case-section case-apply" id="apply"><p class="eyebrow">ПРАКТИЧНИЙ КРОК</p><h2>Що перевірити у своєму готелі</h2><div class="case-prose"><p>${e(caseApply[c.slug])}</p></div></section><section class="case-section case-evidence" id="evidence"><p class="eyebrow">ДЖЕРЕЛО ТА ПОВНОТА ДАНИХ</p><h2>На чому ґрунтується кейс</h2><div class="case-prose"><p>${e(caseEvidence[c.slug])}</p></div></section><section class="case-section case-method" id="method"><p class="eyebrow">ПРИМІТКА ДО ДАНИХ</p><h2>Метод і межі висновку</h2><div class="case-prose"><p>${e(c.method)}</p></div></section><nav class="case-related" aria-label="Пов’язані матеріали"><h2>Далі за темою</h2><div class="case-related-grid">${c.links.map(href=>`<a href="${e(href)}">${e(relatedLabels[href]||'Детальніше')} <span aria-hidden="true">↗</span></a>`).join('')}</div></nav>${readerAuthorCard()}<section class="case-cta"><p class="eyebrow">ВДАЛО / НАСТУПНИЙ КРОК</p><h2>Що можна спростити у вашому готелі?</h2><p>Обговоримо конкретний процес і перевіримо, які модулі підходять вашому об’єкту.</p><a class="button dark" href="/contact">Обговорити процеси <span aria-hidden="true">→</span></a></section></div></div></div></article>`;
+ const content=`<article class="hotel-case"><div class="reader-shell"><nav class="article-breadcrumbs" aria-label="Навігаційний шлях"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/cases">Кейси</a><span aria-hidden="true">/</span><span>${c.slug==='booking-widget-study-2118'?'Дослідження':'Історія об’єкта'}</span></nav><div class="reader-hero"><header class="article-header"><p class="eyebrow">КЕЙС / ${e(c.short)}</p><h1>${e(c.title)}</h1><p class="article-lead">${e(c.lead)}</p>${readerByline({dates:'<time datetime="2026-10-23">Оновлено 23 жовтня 2026</time>',minutes:`${minutes} хв читання`})}</header><figure class="article-cover"><img src="${c.image}" width="1200" height="800" alt="${e(imageSeo.alt)}" title="${e(imageSeo.title)}" fetchpriority="high"><figcaption>${e(imageSeo.caption.replace(/^Ілюстрація:\s*/,''))}</figcaption></figure></div>${renderCaseSnapshot(c.slug)}<section class="case-metrics-section" aria-label="Коротко про кейс"><p class="reader-contents-label">Кейс у трьох фактах</p><div class="case-metrics">${metrics}</div><p class="case-data-note">Показники стосуються описаного об’єкта. <a href="#evidence">Джерело та обмеження даних ↓</a></p></section><div class="case-article-body">${readerContents(contents,{kind:'case'})}<div class="case-reading-column">${sections}<section class="case-section case-apply" id="apply"><p class="eyebrow">ПРАКТИЧНИЙ КРОК</p><h2>Що перевірити у своєму готелі</h2><div class="case-prose"><p>${e(caseApply[c.slug])}</p></div></section><section class="case-section case-evidence" id="evidence"><p class="eyebrow">ДЖЕРЕЛО ТА ПОВНОТА ДАНИХ</p><h2>На чому ґрунтується кейс</h2><div class="case-prose"><p>${e(caseEvidence[c.slug])}</p></div></section><section class="case-section case-method" id="method"><p class="eyebrow">ПРИМІТКА ДО ДАНИХ</p><h2>Метод і межі висновку</h2><div class="case-prose"><p>${e(c.method)}</p></div></section><nav class="case-related" aria-label="Пов’язані матеріали"><h2>Далі за темою</h2><div class="case-related-grid">${c.links.map(href=>`<a href="${e(href)}">${e(relatedLabels[href]||'Детальніше')} <span aria-hidden="true">↗</span></a>`).join('')}</div></nav>${readerAuthorCard()}<section class="case-cta" id="case-next-step" tabindex="-1"><p class="eyebrow">ВДАЛО / НАСТУПНИЙ КРОК</p><h2>${e(actionTitle)}</h2><p>${e(actionCopy)} Також можна <a href="/contact">обговорити свій сценарій із командою</a>.</p><a class="button dark" href="${e(actionPath)}">${e(actionLabel)} <span aria-hidden="true">→</span></a></section></div></div></div></article>`;
  return shell(content,{title,description,canonical,type:'Article',image:c.image,imageAlt:imageSeo.alt,dateModified:caseLastUpdated});
 }
 export const caseSlugs=cases.map(c=>`/cases/${c.slug}`);

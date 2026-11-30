@@ -65,6 +65,8 @@ export function renderFreePage(v, key, indexable, offerId, ready) {
     ...v.faq
   ];
   const faqHtml = faqs.map(([question, answer], i) => `<details class="free-faq-item" data-faq="${i + 1}"><summary>${esc(question)}<span aria-hidden="true">+</span></summary><p>${esc(answer)}</p></details>`).join('');
+  const points = `<ul class="free-points">${v.points.map(item => `<li><span>${icon('check')}</span>${esc(item)}</li>`).join('')}</ul>`;
+  const actions = `<div class="free-actions">${cta('Залишити заявку на Free','hero')}<a class="free-secondary" href="#free-form" data-free-callback>Потрібна допомога з налаштуванням</a></div>`;
   const config = JSON.stringify({variant:key, offerId, endpoint:'/api/funnel/leads'}).replaceAll('<', '\\u003c');
 
   return `<!doctype html>
@@ -84,9 +86,9 @@ export function renderFreePage(v, key, indexable, offerId, ready) {
 <p class="free-eyebrow">${esc(v.eyebrow)}</p>
 <p class="free-badge"><span aria-hidden="true">✦</span> 0 грн · до 10 номерів включно</p>
 <h1>${esc(v.h1)}</h1><p class="free-lead">${esc(v.lead)}</p>
-<ul class="free-points">${v.points.map(item => `<li><span>${icon('check')}</span>${esc(item)}</li>`).join('')}</ul>
-<div class="free-actions">${cta('Залишити заявку на Free','hero')}<a class="free-secondary" href="#free-form" data-free-callback>Потрібна допомога з налаштуванням</a></div>
-<p class="free-note">Додаткові модулі підключаються окремо.</p>
+${key === 'c' ? `${points}\n${actions}` : actions}
+<p class="free-note">${key === 'c' ? 'Додаткові модулі підключаються окремо.' : 'Після заявки команда зв’яжеться з вами й допоможе підключити базовий план.'}</p>
+${key === 'c' ? '' : points}
 </div>
 ${renderPreview(key)}
 </div></section>

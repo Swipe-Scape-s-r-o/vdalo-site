@@ -1,0 +1,6 @@
+.reader-quick-guide{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;margin:0 auto 28px;width:100%;border:1px solid #e7d3e1;border-inline-start:4px solid #a52b63;border-radius:18px;background:#fff;padding:clamp(16px,3vw,26px);color:#39233e;overflow-wrap:anywhere}
+.reader-quick-guide h2{margin:0 0 6px;font-size:clamp(20px,3vw,28px);line-height:1.16}
+.reader-quick-guide p{margin:0;line-height:1.55}
+.reader-quick-guide a{display:inline-flex;align-items:center;gap:8px;min-height:44px;flex:0 0 auto;max-width:34%;color:#842455;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.reader-quick-guide a:focus-visible{outline:3px solid #a52b63;outline-offset:4px}
+@media(max-width:720px){.reader-quick-guide{display:grid;gap:6px}.reader-quick-guide a{max-width:none}}

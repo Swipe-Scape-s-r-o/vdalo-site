@@ -87,3 +87,20 @@
 .resource-disclosure-mark{display:grid;place-items:center;width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:#f6e8f1;color:#85325e;font-size:16px;line-height:1}
 .resource-disclosure-mark::before{content:'+'}
 .resource-card details[open] .resource-disclosure-mark::before{content:'−'}
+.tool-group-nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 24px}
+.tool-hero .tool-group-nav{margin:18px 0 0}
+.tool-group-nav a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid #dec8d8;border-radius:12px;background:#fff;color:#39233e;font-weight:650;line-height:1.35;text-decoration:underline;text-underline-offset:3px}
+.tool-group-nav a:focus-visible,.tool-quick-guide a:focus-visible{outline:3px solid #a42c60;outline-offset:2px}
+.tool-group{margin:0 0 34px;scroll-margin-top:80px}
+.tool-group h2{margin:0 0 14px}
+.tool-quick-guide{margin:0 0 18px;padding:16px 20px;border:1px solid #e4d1df;border-inline-start:4px solid #bd3b78;border-radius:14px;background:#fff;color:#39233e}
+.tool-quick-guide h2,.tool-quick-guide h3{margin:0 0 6px;font-size:clamp(17px,2vw,22px);line-height:1.25}
+.tool-quick-guide p{margin:0;font-size:15px;line-height:1.55}
+.tool-quick-guide a{display:inline-flex;align-items:center;min-height:44px;color:#782653;font-size:14px;font-weight:700}
+.tool-quick-guide.worksheet-example{margin-block:16px}
+.tool-page .tool-hero-hint{margin-top:12px;font-size:14px}
+.profitability-plan-note{margin-block:12px;color:#453048;font-size:14px}
+.resource-group{scroll-margin-top:80px}
+@media(max-width:560px){.tool-group-nav a{flex:1 1 11rem}.tool-quick-guide{padding:14px 16px}}
+@media print{.tool-quick-guide,.tool-group-nav{display:none!important}}
+@media(max-width:700px){.ds2 .tool-hub-page .tool-hero{min-height:0;padding:25px 22px}.tool-hub-page .tool-group-nav a{font-size:14px}}

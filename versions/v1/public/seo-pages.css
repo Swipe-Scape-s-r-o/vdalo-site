@@ -103,3 +103,15 @@
 
 #recent-updates .seo-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px}
 @media(max-width:700px){#recent-updates .seo-card-grid{grid-template-columns:minmax(0,1fr)}}
+
+.seo-task-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.seo-task-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid #d9bfd0;border-radius:12px;background:#fcf9f8;color:#39233e;font-size:14px;font-weight:650;line-height:1.35;text-decoration:underline;text-underline-offset:3px}
+.seo-task-links a:hover{background:#f1e3ed}
+.seo-task-links a:focus-visible{outline:3px solid #ff92bd;outline-offset:2px}
+.product-release-action:has(.product-release-preparation){display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.product-release-preparation{flex:1 1 18rem;margin:0;line-height:1.55;color:#4b354e}
+@media(max-width:560px){
+ .seo-task-links a{flex:1 1 8.5rem}
+ .product-release-action:has(.product-release-preparation){align-items:stretch}
+ .product-release-action:has(.product-release-preparation) .button{width:100%}
+}

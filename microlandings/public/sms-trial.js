@@ -72,8 +72,7 @@
   document.getElementById('progress-fill').style.width=number===1?'0%':'100%';
   status.textContent='';
   updateEmailSummary();
-  if(focus)(steps[number-1].querySelector('input:not([type=radio]):not([type=checkbox])')||steps[number-1].querySelector('input[type=radio]'))?.focus({preventScroll:true});
-  window.scrollTo({top:0,behavior:'smooth'});
+  if(focus)steps[number-1].querySelector('input:not([type=radio]):not([type=checkbox])')?.focus();
  }
  function errorFor(name){return form.querySelector(`[data-error="${name}"]`);}
  function invalid(field,message){
@@ -93,22 +92,23 @@
  }
  async function sendLead(data){
   const response=await fetch('/api/funnels/top5',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-  const result=await response.json();
+  const result=await response.json().catch(()=>({}));
   if(!response.ok||result.ok!==true){const error=new Error(result.message||'Не вдалося підтвердити отримання заявки. Спробуйте ще раз.');error.fields=result.errors;throw error;}
   return result;
  }
  function validateEmail(){
   const email=emailField.value.trim();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){invalid(emailField,'Вкажіть коректний email для доступу.');return false;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){invalid(emailField,'Вкажіть коректний email для доступу.');emailField.focus();return false;}
   clearError(emailField);
-  if(!consentField.checked){invalid(consentField,'Потрібна згода, щоб зберегти email і відповісти щодо тестового доступу.');return false;}
+  if(!consentField.checked){invalid(consentField,'Потрібна згода, щоб зберегти email і відповісти щодо тестового доступу.');consentField.focus();return false;}
   clearError(consentField);
   return true;
  }
  async function captureEmail(){
-  if(!validateEmail()){track('form_error',{step:1,reason:'validation'});return;}
   const button=form.querySelector('[data-next]');
-  setBusy(button,true,'Продовжити');
+  if(button.disabled)return;
+  if(!validateEmail()){track('form_error',{step:1,reason:'validation'});return;}
+  setBusy(button,true,'Зберегти email і продовжити');
   const data={...context(),submission_id:leadId||crypto.randomUUID(),submission_stage:'email_capture',email:emailField.value.trim(),consent:true,website:''};
   leadId=data.submission_id;
   try{
@@ -124,7 +124,7 @@
   }catch(error){
    status.textContent=error.message==='Failed to fetch'?'Немає зв’язку із сервером. Перевірте інтернет і спробуйте ще раз.':error.message;
    track('form_error',{step:1,reason:'delivery'});
-  }finally{setBusy(button,false,'Продовжити');}
+  }finally{setBusy(button,false,'Зберегти email і продовжити');}
  }
  function validateDetails(){
   const required=['name','phone','property','city','property_type'];
@@ -164,6 +164,7 @@
   if(current!==2||!validateDetails())return;
   if(!leadId){status.textContent='Поверніться до першого кроку, щоб зберегти email для доступу.';return;}
   const button=form.querySelector('button[type="submit"]');
+  if(button.disabled)return;
   setBusy(button,true,'Надіслати дані об’єкта');
   const data=Object.fromEntries(new FormData(form));
   data.submission_id=leadId;

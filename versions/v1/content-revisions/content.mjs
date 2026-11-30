@@ -2,6 +2,8 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import registry from './registry.json' with {type:'json'};
 import {renderArticleMarkdown} from '../article-markdown.mjs';
+import {articleGuides} from '../article-guides.mjs';
+import {assetVersion} from '../assets.mjs';
 import {getTouristTaxPlace} from '../tourist-tax-data.mjs';
 import {signupHref} from '../signup-links.mjs';
 import {elements,hasClass,inner,outer,textOf,escapeHtml as e,replaceInner,replaceOuter,editElements} from './html-fragments.mjs';
@@ -80,7 +82,7 @@ export const preparedPages=registry.map(meta=>{
 export const getPreparedPage=route=>byRoute.get(route);
 export const revisionRoutes=preparedPages.map(page=>page.route);
 const localLinks=html=>html.replace(/href="https:\/\/(?:www\.)?vdalo\.tech([^"#]*)(#[^"]*)?"/g,(_match,path,hash)=>`href="${path||'/'}${hash||''}"`);
-const md=value=>localLinks(renderArticleMarkdown(value).html);
+const md=(value,focusSections=false)=>localLinks(renderArticleMarkdown(value,{focusSections}).html);
 const classNode=(html,name)=>elements(html).find(node=>hasClass(node,name));
 const replaceClass=(html,name,value,contents=false)=>{
  const node=classNode(html,name);
@@ -88,8 +90,8 @@ const replaceClass=(html,name,value,contents=false)=>{
  return contents?replaceInner(html,node,value):replaceOuter(html,node,value);
 };
 const appendInside=(html,node,value)=>html.slice(0,node.closeStart)+value+html.slice(node.closeStart);
-function copyBlock(markdown,{className='',label='Практичні пояснення'}={}){
- return `<div class="prepared-copy ${className}" aria-label="${e(label)}">${md(markdown)}</div>`;
+function copyBlock(markdown,{className='',label='Практичні пояснення',focusSections=false}={}){
+ return `<div class="prepared-copy ${className}" aria-label="${e(label)}">${md(markdown,focusSections)}</div>`;
 }
 function selectedBody(page,predicate=()=>true){return page.sections.filter(predicate).map(section=>section.markdown).join('\n');}
 function updateHero(html,page){
@@ -166,16 +168,39 @@ function reviseService(html,page){
  const pricing=classNode(html,'seo-pricing');
  const widget=pricing?outer(html,pricing):'';
  const shortcuts=serviceShortcuts[page.route];
- const body=(shortcuts?shortcutNav('Швидкі посилання',shortcuts):'')+copyBlock(page.body,{className:'prepared-service'});
+ const body=(shortcuts?shortcutNav('Швидкі посилання',shortcuts):'')+copyBlock(page.body,{className:'prepared-service',focusSections:page.route==='/contact'||page.route==='/sign-up'});
  const value=page.route==='/pricing'?`${widget}${body}${requestCta('trial')}`:`${body}${requestCta(page.route==='/sign-up'?'trial':'audit')}`;
  return replaceInner(html,content,preserveAnchors(inner(html,content),value));
 }
+const legalShortcuts={
+ '/privacy':[
+  ['Контакти володільця даних','1-володілець-даних-і-контакти'],
+  ['Дані й cookie','5-дані-в-інструментах-сайту'],
+  ['Налаштування приватності','cookie-preferences'],
+  ['Ваші права','9-ваші-права'],
+ ],
+ '/offer':[
+  ['Реквізити продавця','1-продавець'],
+  ['Замовлення й оплата','3-замовлення-й-оплата'],
+  ['Отримання доступу','4-надання-послуги-й-доступу'],
+  ['Продовження й скасування','5-період-дії-продовження-та-скасування'],
+ ],
+ '/refunds':[
+  ['Підстави повернення','1-коли-можна-просити-повернення'],
+  ['Подати запит','2-як-подати-запит'],
+  ['Строк і спосіб повернення','3-строк-і-спосіб-повернення'],
+  ['Скасування','4-скасування-замовлення'],
+  ['Контакти продавця','5-продавець-і-контакти'],
+ ],
+};
 function reviseLegal(html,page){
  const main=elements(html).find(node=>node.tag==='main');
  const introNodes=elements(inner(html,main)).filter(node=>node.parent===null&&['h1','p','div'].includes(node.tag));
  const intro=introNodes.filter(node=>node.tag==='h1'||['eyebrow','privacy-lead','privacy-date','legal-notice'].some(name=>hasClass(node,name))).map(node=>outer(inner(html,main),node)).join('');
- const body=copyBlock(page.body,{className:'prepared-legal'}).replace('Відкрити налаштування cookie.','<button id="cookie-preferences" type="button" data-open-cookie-settings>Відкрити налаштування cookie</button>.');
- return replaceInner(html,main,intro+preserveAnchors(inner(html,main),body));
+ const links=legalShortcuts[page.route].map(([label,id])=>[label,`#${id}`]);
+ const navigation=shortcutNav('Швидкі переходи в документі',links);
+ const body=copyBlock(page.body,{className:'prepared-legal',focusSections:true}).replace('Відкрити налаштування cookie.','<button id="cookie-preferences" type="button" data-open-cookie-settings>Відкрити налаштування cookie</button>.');
+ return replaceInner(html,main,intro+navigation+preserveAnchors(inner(html,main),body));
 }
 function reviseAuthor(html,page){
  if(page.route==='/authors'){
@@ -336,12 +361,25 @@ function reviseStructuredData(html,page){
   }catch{return _match;}
  });
 }
+function addArticleGuide(html,route){
+ const guide=articleGuides.get(route);
+ if(!guide||html.includes('class="reader-quick-guide"'))return html;
+ const hero=classNode(html,'reader-hero');
+ const body=classNode(html,'article-body');
+ const target=hero||body;
+ if(!target)return html;
+ const [heading,copy,href,label]=guide;
+ const block=`<section class="reader-quick-guide" aria-labelledby="reader-quick-guide-title"><div><h2 id="reader-quick-guide-title">${e(heading)}</h2><p>${e(copy)}</p></div><a href="${e(href)}">${e(label)} <span aria-hidden="true">↗</span></a></section>`;
+ const offset=hero?hero.end:body.start;
+ const result=html.slice(0,offset)+block+html.slice(offset);
+ return result.replace('</head>',`<link rel="stylesheet" href="/v1/article-guides.css?v=${assetVersion('article-guides.css')}"></head>`);
+}
 export function applyPreparedContent(html,route){
  if(!/<h1\b/i.test(html))return html;
  const aliases={'/v1/privacy':'/privacy','/blog/qr-wifi-dlya-gotelyu/':'/blog/qr-wifi-dlya-gotelyu','/blog/qr-kody-dlya-goteliv/':'/blog/qr-kody-dlya-goteliv','/blog/qr-kartka-v-nomer-gotelyu/':'/blog/qr-kartka-v-nomer-gotelyu'};
  const canonicalRoute=aliases[route]??route;
  const page=byRoute.get(canonicalRoute);
- if(!page)return html;
+ if(!page)return addArticleGuide(html,canonicalRoute);
  // The compact home owns its narrative. Keep metadata without reinserting retired sections.
  const compactHome=page.route==='/' && html.includes('data-homepage="compact-v1"');
  if(!compactHome)html=updateHero(html,page);
@@ -358,5 +396,5 @@ export function applyPreparedContent(html,route){
  html=updateCards(html);
  html=withMetadata(html,page);
  html=reviseStructuredData(html,page);
- return html.replace('</head>',`<link rel="stylesheet" href="/v1/prepared-content.css?v=${cssVersion}"></head>`);
+ return addArticleGuide(html,canonicalRoute).replace('</head>',`<link rel="stylesheet" href="/v1/prepared-content.css?v=${cssVersion}"></head>`);
 }

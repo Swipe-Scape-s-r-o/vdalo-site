@@ -24,6 +24,40 @@ test('mobile campaign grid constrains its column and children to the viewport',a
  assert.match(html,/\.go-campaign:not\(\.is-ended\) \.go-side\{display:grid;grid-template-columns:minmax\(0,1fr\);justify-items:start;gap:9px;width:100%;min-width:0;max-width:100%;text-align:left\}/);
 });
 
+test('standard video landings render the headline and CTA ahead of playback',async()=>{
+ const result=await renderVideoLanding(new URLSearchParams(),'/1');
+ assert.match(result,/<main class="go go-video-intro" id="go">/);
+ assert.match(result,/<h1 id="go-h1">Бронювання й контроль номерів у готелі<\/h1>/);
+ assert.match(result,/\.go-video-intro \.go-cta\{opacity:1;visibility:visible;pointer-events:auto\}/);
+ assertSingleCampaignRobots(result,'/1');
+ for(const route of ['/3','/9','/34','/35']){
+  const excluded=await renderVideoLanding(new URLSearchParams(),route);
+  assert.doesNotMatch(excluded,/go-video-intro/,route);
+ }
+});
+
+test('video layout offers the action before the player and labels pricing by topic',async()=>{
+ const pricing=await renderVideoLanding(new URLSearchParams(),'/10');
+ const main=pricing.slice(pricing.indexOf('<main '),pricing.indexOf('</main>'));
+ assert.match(main,/<h1 id="go-h1">З чого складається вартість VDALO<\/h1>/);
+ assert.match(main,/<video id="go-mp4" class="go-mp4" controls muted playsinline/);
+ assert.ok(main.indexOf('id="go-cta"')<main.indexOf('id="go-mp4"'));
+ assert.match(main,/id="go-media-note" role="status"/);
+ assert.match(pricing,/fetch\('\/api\/funnels\/top5'/);
+ assert.doesNotMatch(pricing,/emit\('lead', data\);/);
+ const campaign=await renderVideoLanding(new URLSearchParams(),'/53');
+ assert.ok(campaign.indexOf('id="go-cta"')<campaign.indexOf('id="go-vdv"'));
+});
+
+test('each calculator has an immediate request action and a close control for touch',async()=>{
+ for(let id=1;id<=5;id++){
+  const html=await renderCalculator(new URLSearchParams(),`/k${id}`);
+  assert.match(html,/<div class="k-hero-action">\s*<button[^>]*data-open/);
+  assert.ok(html.indexOf('class="k-hero-action"')<html.indexOf('id="k-form"'));
+  assert.match(html,/id="go-close" type="button" aria-label="Закрити форму"/);
+ }
+});
+
 test('campaign CTA does not depend on the non-campaign MP4 variable',async()=>{
  const html=await renderVideoLanding(new URLSearchParams(),'/55');
  assert.match(html,/document\.getElementById\('go-video-name'\)\.value = '' \|\| vdv\.dataset\.scenario;/);
