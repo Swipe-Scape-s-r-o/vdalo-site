@@ -31,7 +31,7 @@ export function renderTrialOffer({ selfRegistration = false } = {}) {
 // Enable only on registered ordinary site routes, independently of index policy.
 // Campaign renderers never opt in, including /tourist-tax/start.
 export function withSiteTrialOffer(html,enabled=false,pathname='') {
- if(!enabled||!/<\/body>/i.test(html)||/\bdata-site-trial-offer\b/.test(html))return html;
+ if(!enabled||pathname==='/sign-up'||!/<\/body>/i.test(html)||/\bdata-site-trial-offer\b/.test(html))return html;
  const hasApp=/<script\b[^>]*\bsrc=["']\/(?:v1\/)?app\.js(?:[?"'])/i.test(html);
  // Reuse the established form controller and delivery endpoint. Do not mount a
  // second app.js on pages that already contain it or replace their own forms.

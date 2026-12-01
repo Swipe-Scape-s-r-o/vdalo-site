@@ -70,6 +70,7 @@ const basic = (route, meta, hero, sections, related) => {
 
 export const productFeaturePages = [
   basic('/hotel-direct-booking', {
+    formContext:'direct-booking',
     title:'Віджет бронювання для сайту готелю | VDALO',
     description:'Додайте віджет на свій сайт. Прямі бронювання потрапляють у календар VDALO, а за підключеного WayForPay гість може оплатити карткою.',
     heroCta:'Обговорити віджет для мого сайту',
@@ -93,8 +94,9 @@ export const productFeaturePages = [
        <li><strong>Виберіть номер і заповніть контакти.</strong> Гість звіряє умови. Якщо підключено WayForPay, він може внести передоплату або сплатити повну суму за умовами об’єкта.</li>
        <li><strong>Перегляньте запис у календарі.</strong> Рецепція бачить дати, категорію, джерело й статус. У разі оплати через WayForPay бронювання підтверджується після успішного платежу.</li>
       </ol>
-      <p><a href="/hotel-booking-calendar#pms">Переглянути прямий запис у демо календаря</a> · <a href="/hotel-online-payments#website-payment-check">Звірити передоплату через WayForPay</a></p></div>
+      <p><a href="/hotel-booking-calendar#pms">Відкрити навчальний календар VDALO</a> · <a href="/hotel-online-payments#website-payment-check">Звірити передоплату через WayForPay</a></p></div>
     </div>`,'direct-booking-example'),
+    section('', 'Як рецепція бачить бронювання', `<div class="product-evidence-split">${productFigure(...pmsScreens.bookingPayments)}<p>У списку бронювань команда звіряє джерело, статус і стан оплати. Для власного сайту перевірте один контрольний запис за тими самими датами й категорією, які гість вибрав у віджеті.</p></div>`,'direct-booking-in-pms'),
     section('ПЕРЕД ЗАПУСКОМ','Що перевірити на своєму сайті', `${p('Пройдіть бронювання з телефона й комп’ютера. Звірте ціну та умови скасування на сайті, статус запису в календарі й порядок дій, якщо гість змінює дати.')}${p('Для повної перевірки скористайтеся <a href="/tools/hotel-website-checklist/">чеклістом сайту готелю</a>. Якщо власного сайту ще немає, <a href="/hotel-site-builder">створіть сайт об’єкта у VDALO</a>. У <a href="/blog/pryami-bronyuvannya-ta-vidzhet-gotelyu">посібнику про прямі бронювання</a> є приклад, як порівняти витрати на залучення за різними каналами.')}`),
     section('','Поширені запитання про віджет', `<div class="product-release-faq"><details><summary>Чи можна оплатити проживання у віджеті?</summary><p>Так. Якщо готель підключив WayForPay, гість може оплатити бронювання карткою у віджеті. Підтримується часткова передоплата.</p></details><details><summary>Чи підтверджується бронювання одразу?</summary><p>Після успішної оплати через WayForPay бронювання підтверджується автоматично. Для бронювань без онлайн-оплати звірте порядок підтвердження в налаштуваннях об’єкта.</p></details><details><summary>Де побачити приклад роботи власного сайту з PMS?</summary><p>Перегляньте <a href="/cases/direct-bookings-calendar">кейс глемпінгу, де прямі бронювання з сайту пов’язали з календарем</a>.</p></details></div>`)
   ], ''),
@@ -161,7 +163,7 @@ export const productFeaturePages = [
        <li><strong>Оновіть ціну та звірте доступність.</strong> У кабінеті каналу перевірте нову ціну й кількість номерів, які можна забронювати.</li>
        <li><strong>Відкрийте бронювання в календарі.</strong> Звірте джерело, дати й категорію. Перевірте, як змінився залишок, і повторіть звірку після зміни чи скасування тестового бронювання, якщо канал підтримує цей обмін.</li>
       </ol>
-      <p><a href="/hotel-booking-calendar#pms">Відкрити демо календаря бронювань</a> · <a href="#channel-booking-com">Переглянути Booking.com у каталозі</a></p>
+      <p><a href="/hotel-booking-calendar#pms">Відкрити демо календаря бронювань</a> · <a href="#channel-booking-com">Переглянути Booking.com у каталозі</a> · <a href="#channel-hotels24-ua">Знайти Hotels24.ua</a></p>
       <p>Якщо після підключення гість не бачить пропозицію, <a href="/hotel-channel-sales-alerts#product-workflow-example">пройдіть перевірку сигналу «Канал не продає»</a>.</p>
     `,'channel-sync-example'),
     ['КАНАЛИ ПРОДАЖУ','Каталог каналів Channel Manager',renderSalesChannelDirectory(),'sales-channel-catalog'],
@@ -332,9 +334,9 @@ export const productFeaturePages = [
   basic('/hotel-site-builder', {
     title:'Створення сайту для готелю й апартаментів | VDALO',
     description:'Власний сайт для готелю, апартаментів або будиночка. Підключіть модуль бронювання й отримуйте всі бронювання з сайту прямо в календар VDALO.',
-    heroCta:'Почати створення сайту', heroPrimaryHref:'/sign-up',
-    heroSecondary:'Як працюють прямі бронювання', heroSecondaryHref:'#workflow-example',
-    sectionLinks:[['#website-property-types','Для яких об’єктів'],['#site-widget-example','Подивитися модуль бронювання']],
+    heroCta:'Перейти до реєстрації', heroPrimaryHref:'/sign-up', formContext:'site-builder',
+    heroSecondary:'Подивитися модуль бронювання', heroSecondaryHref:'#site-widget-example',
+    sectionLinks:[['#website-property-types','Для яких об’єктів'],['#workflow-example','Що бачить команда в PMS']],
     heroPreview:{
       caption:'Від перегляду житла до бронювання', icon:'direct',
       rows:[
@@ -350,12 +352,12 @@ export const productFeaturePages = [
     ]
   }, [
     'Створіть сайт для готелю, апартаментів чи будиночка',
-    'Дайте гостям місце, де можна переглянути житло, звірити умови й одразу забронювати. До сайту VDALO можна додати модуль бронювання. Усі бронювання, зроблені через нього, автоматично потрапляють у календар VDALO.',
+    'Дайте гостям місце, де можна переглянути житло, звірити умови й одразу забронювати. До сайту VDALO можна додати модуль бронювання. Бронювання з модуля автоматично потрапляють у календар VDALO.',
     'hotel-management-solutions.webp'
   ], [
     section('', 'Що дає власний сайт об’єкту розміщення', `<div class="seo-card-grid">
       <article class="seo-card"><h3>Гостю простіше обрати житло</h3><p>Фото, місткість, зручності, ціна й умови проживання зібрані в одному місці. Гість може спочатку порівняти варіанти, а потім забронювати той, що йому підходить.</p></article>
-      <article class="seo-card"><h3>У вас є власний канал продажу</h3><p>Ведіть гостей на сайт із Google Карт, соцмереж та повідомлень. Власний домен дає об’єкту впізнавану адресу, яку легко знайти й передати знайомим.</p></article>
+      <article class="seo-card"><h3>Гість може забронювати за вашим посиланням</h3><p>Додайте адресу сайту в Google Карти, соцмережі та відповіді гостям. Після підключення модуля гість може обрати житло й дати одразу за цим посиланням. За бажанням підключіть власний домен.</p></article>
       <article class="seo-card"><h3>У команди менше ручного перенесення</h3><p>Бронювання з модуля одразу з’являються в системі. Рецепція працює з датами й статусом бронювання у звичному календарі.</p></article>
     </div>`),
     section('', 'Сайт під ваш формат розміщення', `<div class="seo-card-grid site-builder-property-grid">

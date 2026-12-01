@@ -118,7 +118,7 @@ test('product overview connects the booking and guest workflows to their next st
   assert.match(overview, /href="\/hotel-direct-booking">Переглянути віджет/);
   assert.match(overview, /href="\/guest-communication">Переглянути сценарії для гостей/);
   assert.match(direct, /href="#direct-booking-example"[\s\S]*id="direct-booking-example"/);
-  assert.match(direct, /href="\/?hotel-booking-calendar#pms">Переглянути прямий запис/);
+  assert.match(direct, /href="\/?hotel-booking-calendar#pms">Відкрити навчальний календар VDALO/);
   assert.match(direct, /у віджеті\. Підтримується часткова передоплата/);
   assert.match(direct, /Після успішної оплати через WayForPay бронювання підтверджується автоматично/);
   assert.match(guest, /href="#guest-arrival-message"[\s\S]*id="guest-arrival-message"/);
@@ -185,6 +185,16 @@ test('property pages connect their examples and preserve the existing home carou
     assert.ok(detailSection.includes('class="design-property-art"'), detail);
     assert.ok(detailSection.includes(`href="${detailLink}"`), detail);
   }
+});
+
+test('the apartment explanation and practice table use the same stay', async () => {
+  const {html} = await renderRouteForReview('/solutions/apartments');
+  const scenario = html.match(/id="aparthotel-workflow">([\s\S]*?)<\/section>/)?.[1] ?? '';
+  const practice = html.match(/id="aparthotel-booking-check"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
+  for (const section of [scenario, practice]) {
+    for (const value of ['А12', '11 грудня', '12 грудня', '14 грудня']) assert.ok(section.includes(value), value);
+  }
+  assert.match(practice, /12–14 грудня/);
 });
 
 test('channel checks and price modes keep their scope across the new and existing pages', async () => {
@@ -255,6 +265,9 @@ test('guest payment and Hotels24 have public canonical routes and links from rel
     assert.ok(sitemap.includes(`<loc>https://www.vdalo.tech${path}</loc>`),path);
     assert.ok(html.includes(`id="${anchor}" tabindex="-1"`),path);
     assert.match(html,scenario,path);
+    if(path==='/hotel-online-payments'){
+      assert.equal((html.match(/data-form-context="payments"/g)||[]).length,2);
+    }
     assert.doesNotMatch(html,/Внутрішній перегляд|name="robots" content="noindex/);
     const landing = await renderRouteForReview(source,undefined,host);
     assert.ok([path, path.slice(1)].some(href => landing.html.includes(`href="${href}${fragment}"`)),source);
