@@ -28,6 +28,32 @@ test('legal navigation links reach keyboard-focusable sections',async()=>{
  }
 });
 
+test('contact choices and service shortcuts link to the right actions',async()=>{
+ const routes=['/contact','/about','/sign-up','/hotel-automation','/pricing'];
+ for(const route of routes){
+  const {status,html}=await renderRouteForReview(route);
+  assert.equal(status,200,route);
+  const nodes=elements(html);
+  const body=nodes.find(node=>hasClass(node,'service-layout'));
+  assert.ok(body,route);
+  const navigation=nodes.find(node=>hasClass(node,'prepared-shortcuts')&&node.parent===body.parent);
+  assert.ok(navigation,route);
+  for(const link of nodes.filter(node=>node.tag==='a'&&node.parent===navigation&&node.attrs.href.startsWith('#'))){
+   const id=decodeURIComponent(link.attrs.href.slice(1));
+   const targets=nodes.filter(node=>node.attrs.id===id);
+   assert.equal(targets.length,1,route+'#'+id);
+   assert.equal(targets[0].attrs.tabindex,'-1',route+'#'+id);
+  }
+  if(route!=='/contact')continue;
+  const mainContent=elements(inner(html,body));
+  const channelSection=mainContent.find(node=>hasClass(node,'contact-channels'));
+  const channelLinks=elements(inner(inner(html,body),channelSection)).filter(node=>node.tag==='a');
+  assert.deepEqual(channelLinks.map(node=>node.attrs.href),['https://t.me/vdalo_support','tel:+380939082254','mailto:info@vdalo.tech']);
+  const request=mainContent.find(node=>node.attrs.id==='contact-request');
+  assert.ok(mainContent.some(node=>node.tag==='button'&&node.parent===request&&node.attrs['data-open']==='audit'));
+ }
+});
+
 test('404 recovery offers help and the article guide stylesheet is publicly served',async()=>{
  const missing=await renderRouteForReview('/vdalo-qa-not-a-page');
  assert.equal(missing.status,404);

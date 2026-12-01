@@ -30,7 +30,7 @@ test('related guides render unique editorial copy and keep contextual links reac
     assert.equal(status,200,route);
     assert.ok(!titles.has(title),route);
     titles.add(title);
-    const blocks=[...html.matchAll(/<section class="related-guide" aria-labelledby="related-guide-title">([\s\S]*?)<\/section>/g)];
+    const blocks=[...html.matchAll(/<section class="related-guide" aria-labelledby="related-guide-title"[^>]*>([\s\S]*?)<\/section>/g)];
     assert.equal(blocks.length,1,route);
     const block=blocks[0][1];
     assert.match(block,/<h2 id="related-guide-title">[^<]+<\/h2><p>[^<]+/);
@@ -52,8 +52,17 @@ test('related guides render unique editorial copy and keep contextual links reac
     }
     guides.set(route,hrefs);
   }
+  const channelCatalogs=new Map();
+  for(const [route,id] of [['/hotel-channel-manager','sales-channel-catalog'],['/integrations','integration-platforms']]){
+    const {html}=await get(route);
+    const catalog=html.match(new RegExp(`<section[^>]*id="${id}"[^>]*>[\\s\\S]*?<\\/section>`))?.[0]||'';
+    channelCatalogs.set(route,catalog);
+  }
   for(const [target,{sources}] of Object.entries(productReleasePages)){
-    for(const source of sources)assert.ok(guides.get(source)?.has(target),`${source} should link to ${target}`);
+    for(const source of sources){
+      const inChannelCatalog=target.startsWith('/integrations/')&&channelCatalogs.get(source)?.includes(`href="${target}"`);
+      assert.ok(guides.get(source)?.has(target)||inChannelCatalog,`${source} should link to ${target}`);
+    }
   }
 });
 
@@ -79,7 +88,7 @@ test('VDALO system pages are indexable, distinct and linked from the homepage', 
     assert.doesNotMatch(main, /\bAHMS\b|\u2014/u);
     titles.add(html.match(/<title>([^<]+)<\/title>/)?.[1]);
     for (const related of routes.filter(other => other !== route)) {
-      assert.ok(main.includes(`href="${related}"`), `${route} -> ${related}`);
+      assert.ok(main.includes(`href="${related}"`)||main.includes(`href="${related}#`), `${route} -> ${related}`);
     }
   }
   assert.equal(titles.size, routes.length);

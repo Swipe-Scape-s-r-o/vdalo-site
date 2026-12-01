@@ -7,6 +7,8 @@ export const glyphs={
  'room-ready':'<path d="M4 21V3h13v7M3 21h8M8 12h.01"/><path d="m12 17 3 3 6-7"/>',
  handoff:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M2 15v-2a4 4 0 0 1 8 0v2m4-10h7m-3-3 3 3-3 3M3 19h7m-4-3-3 3 3 3"/>',
  message:'<path d="M21 11a8 8 0 0 1-8 8H8l-5 3 1-6a8 8 0 0 1-1-4V9a6 6 0 0 1 6-6h6a6 6 0 0 1 6 6zM7 8h10m-10 4h7"/>',
+ phone:'<path d="M7.5 3h-2A2.5 2.5 0 0 0 3 5.8a17 17 0 0 0 15.2 15.2 2.5 2.5 0 0 0 2.8-2.5v-2l-5-2-1.6 2a13 13 0 0 1-6.9-6.9l2-1.6z"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
  housekeeping:'<path d="m4 20 7-7m0-10v7l8 8M6 18l3 3 4-4m-1-7 5-5m-1-1 5 5m-6 5 5 5"/>',
  receipt:'<path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM8 7h8m-8 4h8m-8 4h4"/>',
  energy:'<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>',

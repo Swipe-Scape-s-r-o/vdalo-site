@@ -35,11 +35,6 @@ export const bookingIntegrationPages = {
         </ul>
         <p><a href="https://wiki.wayforpay.com/uk/view/852117">Довідка WayForPay про статуси платежів</a></p>
       `,'payment-reconciliation'],
-      ['ПЕРЕД ЗАПУСКОМ','Контрольна оплата на сайті готелю',`
-        <p>У тестовому середовищі пройдіть шлях гостя з телефона й комп’ютера. Запишіть загальну суму, передоплату, результат платежу й статус бронювання. Окремо перевірте відмову, повторну спробу та процедуру повернення у вашій конфігурації.</p>
-        <p><a href="/tools/hotel-website-checklist/">Чекліст сайту готелю перед запуском</a></p>
-        <p><button class="button" type="button" data-open="audit" data-location="payment-workflow" data-interest="Онлайн-оплата бронювання через WayForPay" data-form-context="payments">Обговорити підключення WayForPay</button></p>
-      `],
       ['','Поширені запитання про оплату бронювання',`
         <div class="product-release-faq">
           <details><summary>Чи можна прийняти лише частину вартості проживання?</summary><p>Так. У віджеті VDALO з підключеним WayForPay гість може внести часткову передоплату. Решту готель приймає за погодженими з гостем умовами.</p></details>
@@ -47,7 +42,11 @@ export const bookingIntegrationPages = {
           <details><summary>Де переглянути вартість підписки VDALO?</summary><p>Актуальні умови підписки зібрано на <a href="/pricing">сторінці тарифів VDALO</a>. Тут описано оплату гостем за проживання.</p></details>
         </div>
       `]
-    ]
+    ],
+    extra:`<section class="seo-cta">
+      <div><h2>Підключення WayForPay для вашого сайту</h2><p>Розкажіть, яку передоплату хочете приймати та коли рецепція звіряє залишок.</p></div>
+      <button class="button" type="button" data-open="audit" data-location="payment-workflow" data-interest="Онлайн-оплата бронювання через WayForPay" data-form-context="payments">Обговорити підключення WayForPay</button>
+    </section>`
   },
   '/integrations/hotels24': {
     eyebrow:'VDALO / УКРАЇНСЬКІ КАНАЛИ',

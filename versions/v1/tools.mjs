@@ -277,7 +277,8 @@ export const worksheetTools=[
    ['Що робити, якщо запис поза межами 13 тижнів?','Перевірте дату. Якщо вона правильна, залиште рядок зі статусом «Поза періодом» і врахуйте його у відповідному майбутньому плані.'],
    ['Чи показує календар прибуток?','Календар показує залишок коштів і заплановані надходження та платежі за їхніми датами. Для аналізу прибутку використовуйте окремий розрахунок.']
   ],
-  related:[['/hotel-finance','Фінансовий облік готелю'],['/tools/hotel-profitability-calculator/','Розрахувати прибутковість готелю'],['https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/making-projection-coming-year','Джерело методики 13-тижневого плану']]
+  related:[['/hotel-finance','Фінансовий облік готелю'],['/tools/hotel-profitability-calculator/','Розрахувати прибутковість готелю']],
+  reference:['https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/making-projection-coming-year','Методика прогнозування руху коштів BDC']
  }
 ];
 
@@ -303,6 +304,7 @@ export function renderWorksheetTool(tool){
  const printButton=tool.print?'<button class="tool-secondary" type="button" data-worksheet-print hidden>Надрукувати бланк</button>':'';
  const printSheet=tool.print?renderPrintableWorksheet(tool.print):'';
  const priceRule=tool.rule?`<h3>${esc(tool.ruleTitle||'Як працюють винятки')}</h3><p>${esc(tool.rule)}</p>`:'';
+ const reference=tool.reference?`<p><a href="${esc(tool.reference[0])}">${esc(tool.reference[1])}</a></p>`:'';
  const html=headMeta(shell(),tool).replace('href="/tools.css"',`href="/tools.css?v=${assetVersion('tools.css')}"`);
  return html.replace(/<main id="main">[\s\S]*?<\/main>/,`<main id="main" class="tool-page worksheet-tool-page"><div class="tool-wrap">
   ${breadcrumb(tool.heading)}
@@ -314,7 +316,7 @@ export function renderWorksheetTool(tool){
    <h3>Як це працює у VDALO</h3><p>${esc(workflow)}</p><p><a href="${esc(workflowHref)}">${esc(workflowLabel)}</a></p>
   </section>
   ${printSheet}
-  <section class="tool-method"><h2>${esc(tool.stepsTitle||'Як заповнити шаблон')}</h2><ol>${list}</ol>${priceRule}</section>
+  <section class="tool-method"><h2>${esc(tool.stepsTitle||'Як заповнити шаблон')}</h2><ol>${list}</ol>${priceRule}${reference}</section>
   ${toolContext(tool.path)}
   <section class="tool-faq"><h2>Поширені запитання</h2>${faq}</section>
   <section class="tool-sources"><h2>Матеріали за темою</h2><ul>${links}<li><a href="/resources">Бібліотека шаблонів готелю</a></li></ul></section>

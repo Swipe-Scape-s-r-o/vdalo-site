@@ -58,9 +58,10 @@ test('homepage hero begins direct self-registration and keeps demo as a separate
   const html=renderHomepage({featureVisual:()=>'',night:''});
   const hero=html.match(/<section class="home-hero"[\s\S]*?<\/section>/)?.[0]||'';
   assert.match(hero,/href="https:\/\/app\.vdalo\.tech\/signup\?[^\"]*utm_content=home_hero/);
-  assert.match(hero,/Спробувати на 14 днів/);
+  assert.match(hero,/Спробувати на 14 днів безкоштовно/);
   assert.match(hero,/href="\/solutions#property-types">Знайти свій тип об’єкта/);
-  assert.match(hero,/href="#pms">Спробувати календар/);
+  assert.doesNotMatch(hero,/Тест починається після підтвердження email|Гостьовий AI у розробці|Спробувати календар/);
+  assert.match(html,/<nav class="home-quicklinks[^"]*"[^>]*><a href="#pms">/);
   assert.match(html,/id="demo" tabindex="-1"/);
   assert.match(html,/href="\/hotel-booking-calendar#pms">Спробувати навчальний календар/);
   assert.doesNotMatch(hero,/data-open="audit"/);
