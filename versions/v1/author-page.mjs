@@ -105,7 +105,7 @@ export function renderEditorialColumnPage(column){
  const canonical=origin+column.profilePath;
  const guide=editorialGuides.find(article=>article.slug===column.articlePath);
  const related=articleGuides.get(column.articlePath);
- const title=`${column.title} – ${column.name} | VDALO`;
+ const title=column.seoTitle;
  const schema=JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:title,description:column.description,url:canonical,inLanguage:'uk'});
  const base=renderPage({origin,full:false}).replace(/<meta property="og:image(?::(?:width|height))?"[^>]*>/g,'');
  const html=updateAuthorMetadata(base,{title,description:column.description,canonical,image:origin+column.image,ogType:'website',schema})
@@ -113,7 +113,7 @@ export function renderEditorialColumnPage(column){
  const profile=`<main id="main" class="author-page"><div class="author-page-wrap">
   <nav class="author-breadcrumbs" aria-label="Навігаційний ланцюжок"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><a href="/authors#editorial-columns">Редакційні рубрики</a><span aria-hidden="true">/</span><span aria-current="page">${e(column.title)}</span></nav>
   <section class="author-profile editorial-column-profile">
-   <header class="editorial-column-heading"><p class="author-eyebrow">РЕДАКЦІЙНА РУБРИКА</p><h1>${e(column.title)}</h1><p class="author-profile-lead">${e(column.name)} · ${e(column.role.toLocaleLowerCase('uk'))}</p><div class="editorial-column-actions"><a class="button editorial-column-cta" href="${e(column.articlePath)}">Читати статтю рубрики <span aria-hidden="true">↗</span></a></div></header>
+   <header class="editorial-column-heading"><p class="author-eyebrow">РЕДАКЦІЙНА РУБРИКА</p><h1>${e(column.title)}</h1><p class="author-profile-lead">${e(column.name)} · ${e(column.role.toLocaleLowerCase('uk'))}</p><div class="editorial-column-actions"><a class="button editorial-column-cta" href="${e(column.articlePath)}">${e(column.action)} <span aria-hidden="true">↗</span></a></div></header>
    <figure class="author-profile-photo"><img src="${e(column.image)}" width="320" height="320" alt="Ілюстрація персонажа рубрики «${e(column.title)}»" fetchpriority="high"></figure>
    <div class="author-profile-copy"><p class="editorial-column-disclosure">Вигаданий редакційний персонаж. Навчальні приклади й матеріали рубрики готує <a href="/authors">редакція VDALO</a>.</p><p>${e(column.bio)}</p><div class="editorial-column-actions"><a class="editorial-column-example" href="#reading-next">До робочого прикладу <span aria-hidden="true">↓</span></a></div></div>
   </section>

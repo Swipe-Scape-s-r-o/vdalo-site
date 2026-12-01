@@ -1,3 +1,5 @@
+import {propertyDirectoryPath,propertyTypes} from '../property-types.mjs';
+
 export const site = {
   "brand": "VDALO",
   "domain": "vdalo.tech",
@@ -70,17 +72,8 @@ export const site = {
       "label": "Для кого",
       "navPanel": "property-types",
       "children": [
-        { "label": "Усі типи об’єктів", "href": "/solutions#property-types", "navShortcut": true },
-        { "label": "Для готелів", "href": "/solutions#independent-hotel-workflow" },
-        { "label": "Для котеджів", "href": "/solutions/glamping#cottage-complex-workflow" },
-        { "label": "Для глемпінгів", "href": "/solutions/glamping" },
-        { "label": "Для кемпінгів", "href": "/solutions#camping" },
-        { "label": "Для апартаментів", "href": "/solutions/apartments" },
-        { "label": "Для баз відпочинку", "href": "/solutions#holiday-parks" },
-        { "label": "Для апарт-готелів", "href": "/solutions/apartments#aparthotel-workflow" },
-        { "label": "Для садиб і гостьових будинків", "href": "/solutions#guesthouses" },
-        { "label": "Для курортів", "href": "/solutions#resorts" },
-        { "label": "Для хостелів", "href": "/solutions#hostels" }
+        { label: 'Усі типи об’єктів', href: propertyDirectoryPath, navShortcut: true },
+        ...propertyTypes.map(({menuLabel,href})=>({label:menuLabel,href}))
       ]
     },
     {

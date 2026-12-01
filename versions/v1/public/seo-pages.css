@@ -44,7 +44,7 @@
 @media(max-width:600px){.module-status-grid{grid-template-columns:1fr;gap:10px;margin:18px 0 4px}.module-status-card{gap:12px;padding:16px;border-radius:14px}.module-status-icon{flex-basis:38px;width:38px;height:38px;border-radius:11px}.module-status-icon svg{width:20px;height:20px}.module-status-card h3{font-size:16px}.module-status-card p:last-child{font-size:13px!important}}
 @media(max-width:1050px){.seo-logos{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .seo-section[id],.seo-content [id]{scroll-margin-top:90px}
-#property-types .seo-card:target{border-color:#a24e77;outline:2px solid #a24e77;outline-offset:2px}
+.seo-section[id]:has(.property-workflow-next),#booking-journey-demo,#property-types{scroll-margin-top:0}
 .seo-calendar-demo{background:#f4edf1;padding-block:clamp(38px,6vw,76px);scroll-margin-top:90px}
 .seo-calendar-demo>.wrap{width:min(1240px,calc(100% - 40px))}
 .seo-calendar-demo .pms-intro{align-items:start;gap:24px}
@@ -62,8 +62,6 @@
 .product-release-faq dt{margin-top:1.1rem;font-weight:700}
 .product-release-faq dd{margin:.35rem 0 0;line-height:1.65}
 .product-release-action{max-width:970px;margin:32px auto 0}
-.product-release-related .seo-section{padding-block:42px}
-.product-release-related .seo-section li>a{display:inline-block;max-width:100%}
 .migration-sample-csv{display:block;box-sizing:border-box;width:100%;margin-top:.5rem;padding:.75rem;border:1px solid #d1bcca;border-radius:10px;background:#fff;color:#39233e;resize:vertical;font:inherit;font-size:.9rem}
 .migration-sample-csv:focus-visible{outline:3px solid #a43f73;outline-offset:3px}
 .product-release-table{width:100%;border-collapse:collapse;text-align:left;overflow-wrap:anywhere}
@@ -249,6 +247,34 @@
  .seo-brief-scroll-note{display:block;font-size:.875rem}
  .seo-brief-table--wide .product-release-table{min-width:30rem;overflow-wrap:normal}
 }
+
+.booking-journey-demo{margin-block:20px}
+.booking-journey-demo summary{min-height:44px}
+.booking-journey-record{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin-block:12px;border:1px solid #eadde4;border-radius:12px;background:#eadde4;overflow:hidden}
+.booking-journey-record div{padding:10px 14px;background:#fff7f9}
+.booking-journey-record dt{font-weight:700}
+.booking-journey-record dd{margin:2px 0 0}
+@media(max-width:600px){.booking-journey-record{grid-template-columns:1fr}}
+
+.seo-content .property-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;list-style:none;padding:0;margin:0}
+.property-directory li{display:flex;min-width:0}
+.seo-content .property-directory a{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:84px;padding:12px 14px;border:1px solid #e6d7e3;border-radius:16px;background:#fff;color:#39233e;text-decoration:none}
+.seo-content .property-directory a:hover{border-color:#a24e77;background:#fff7fa}
+.seo-content .property-directory a:is(:hover,:focus-visible) strong{text-decoration:underline;text-underline-offset:3px}
+.seo-content .property-directory a:focus-visible{outline:2px solid #80335a;outline-offset:2px}
+.property-directory .design-mark{display:grid;place-items:center;width:32px;height:32px;padding:0;margin:0;border:0;background:transparent}
+.property-directory .design-mark img{width:24px;height:24px}
+.property-directory-copy{display:grid;gap:4px;line-height:1.35}
+.property-directory-copy span{font-size:.875rem;font-weight:450;color:#544b55}
+.property-directory-arrow{color:#80335a}
+.property-workflow-back{display:inline-flex;align-items:center;min-height:44px;margin-inline-start:16px;text-underline-offset:3px}
+.seo-content>.property-workflow-back{margin-inline-start:0}
+@media(max-width:540px){.seo-content .property-directory{grid-template-columns:1fr}.seo-content .property-directory a{min-height:68px}.property-workflow-back{margin-inline-start:0}}
+
+.property-workflow-next{margin-top:24px;padding:18px 22px;background:#fff;border:1px solid #eadde4;border-radius:16px}
+.property-workflow-next p{margin:0 0 12px}
+.property-workflow-next .button{color:#39233e;background:#ff92bd;text-decoration:none;min-height:44px}
+@media(max-width:600px){.property-workflow-next .button{width:100%;text-align:center}}
 
 .site-builder-property-grid .seo-card{min-height:0}
 @media(min-width:601px){.site-builder-property-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

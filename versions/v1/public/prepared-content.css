@@ -25,6 +25,24 @@
 .prepared-anchor{display:block;position:relative;scroll-margin-top:7rem;height:0}
 .prepared-service{max-width:960px;margin:0 auto 3rem;padding:1rem 1.25rem 0}
 .prepared-service>section{max-width:76ch}
+.prepared-service>#місія-візія-та-цінності{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(20px,4vw,36px);max-width:none;padding:clamp(20px,4vw,36px);border:1px solid #e9dee3;border-top:3px solid #ff92bd;border-radius:20px;background:#fff9fc;scroll-margin-top:12px}
+#місія-візія-та-цінності h2{grid-column:1/-1;margin-bottom:1.15rem}
+#місія-візія-та-цінності h3{margin:0 0 .35rem;font-size:1.08rem}
+#місія-візія-та-цінності p{margin:0;color:#544b55}
+#місія-візія-та-цінності #місія{grid-area:2/1}
+#місія-візія-та-цінності #візія{grid-area:2/2}
+#місія-візія-та-цінності #місія+p{grid-area:3/1}
+#місія-візія-та-цінності #візія+p{grid-area:3/2}
+#місія-візія-та-цінності #цінності{grid-column:1/-1;margin-top:1.25rem;padding-top:1rem;border-top:1px solid #e9dee3}
+#місія-візія-та-цінності ul{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem clamp(20px,4vw,36px);max-width:none;margin:.2rem 0 0;padding-inline-start:1.2em}
+#місія-візія-та-цінності li{margin:0;padding:0;color:#544b55}
+#місія-візія-та-цінності li::marker{color:#8d2861}
+#місія-візія-та-цінності li strong{color:#39233e}
+@media(max-width:640px){
+ .prepared-service>#місія-візія-та-цінності,#місія-візія-та-цінності ul{grid-template-columns:1fr}
+ #місія-візія-та-цінності :is(#місія,#візія),#місія-візія-та-цінності :is(#місія,#візія)+p{grid-area:auto}
+ #місія-візія-та-цінності #візія{margin-top:1rem}
+}
 .prepared-shortcuts{display:flex;flex-wrap:wrap;gap:.65rem;max-width:960px;margin:1.5rem auto;padding:0 1.25rem}
 .prepared-shortcuts a{display:flex;align-items:center;min-height:44px;padding:.55rem .9rem;border:1px solid #e5cadc;border-radius:12px;background:#fff9fc;color:#70264e;font-weight:650;line-height:1.35;text-decoration:underline;text-underline-offset:.16em}
 .prepared-shortcuts a:hover{background:#f7e8f1}

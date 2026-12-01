@@ -151,12 +151,22 @@ const auditContexts=new Map([
    'Команда VDALO зв’яжеться з вами, щоб обговорити сайт і модуль бронювання для вашого об’єкта.'
   ],
   placeholder:'Наприклад, чотири будиночки та пряме бронювання з сайту'
+ }],
+ ['property-workflow',{
+  copy:[
+   'VDALO / Рішення для об’єктів',
+   'Обговорити роботу вашого об’єкта',
+   'Ми вже знаємо, який сценарій вас зацікавив. Можете додати деталі, які допоможуть підготувати розмову.',
+   'Що ще варто знати про ваш об’єкт',
+   'Команда VDALO зв’яжеться з вами, щоб обговорити ваш сценарій і показати, як він працює у вашій конфігурації.'
+  ],
+  placeholder:'Наприклад, кількість місць, кімнат або каналів продажу'
  }]
 ]);
 
 function openForm(kind,source,interest='',mode='start',context='') {
  const dialog=document.querySelector(`#${kind}-dialog`);
- if(!dialog) return;
+ if(typeof dialog?.showModal!=='function') return false;
  opener=document.activeElement;
  const form=dialog.querySelector('form');
  form.hidden=false;form.reset();form.removeAttribute('aria-busy');form.dataset.autoInterest='';dialog.querySelector('.form-success').hidden=true;dialog.querySelector('.selected-interest').hidden=true;dialog.querySelector('.form-status').textContent='';
@@ -190,14 +200,18 @@ function openForm(kind,source,interest='',mode='start',context='') {
   if(auditContext)form.elements.pain.maxLength=auditNoteLimit-value.length-1;
   else form.elements.pain.value=value;
   form.dataset.autoInterest=value;
-  const context=dialog.querySelector('.selected-interest');
-  if(context&&!auditContext) {context.hidden=false;context.textContent=`Обраний сценарій: ${interest}`;}
+  const selectedInterest=dialog.querySelector('.selected-interest');
+  if(selectedInterest&&(!auditContext||context==='property-workflow')) {
+   selectedInterest.hidden=false;
+   selectedInterest.textContent=`Обраний сценарій: ${interest}`;
+  }
  }
  dialog.showModal();
  document.body.classList.add('dialog-open');
  track(`${kind}_form_open`,{location:source});
  if(source==='hero'||source==='final') track(`${source}_${kind}_click`);
  requestAnimationFrame(()=>{if(dialog.open)form.elements.name?.focus();});
+ return true;
 }
 function openContactDialog(control) {
  const dialog=document.querySelector('#contact-dialog');
@@ -222,7 +236,15 @@ document.querySelectorAll('a[data-location="product-page"][data-cta-placement]')
 document.querySelectorAll('.reader-quick-guide > a').forEach(link=>link.addEventListener('click',()=>{
  track('primary_cta_click',{path:location.pathname,location:'article-guide',target_path:link.pathname});
 }));
-document.querySelectorAll('[data-open]').forEach(control=>control.addEventListener('click',()=>openForm(control.dataset.open,control.dataset.location,control.dataset.interest,control.dataset.mode,control.dataset.formContext)));
+document.querySelectorAll('[data-open]').forEach(control=>control.addEventListener('click',event=>{
+ const followsLink=control.matches('a[href]');
+ if(followsLink&&(event.defaultPrevented||event.button!==0||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey))return;
+ const {open,location,interest,mode,formContext}=control.dataset;
+ if(openForm(open,location,interest,mode,formContext)&&followsLink) {
+  event.preventDefault();
+  opener=control;
+ }
+}));
 document.querySelectorAll('[data-contact-dialog-trigger]').forEach(control=>control.addEventListener('click',event=>{if(!document.querySelector('#contact-dialog'))return;event.preventDefault();openContactDialog(control);}));
 document.querySelectorAll('a[href="#pricing-addons"]').forEach(link=>link.addEventListener('click',()=>{const disclosure=document.querySelector('#pricing-addons details');if(disclosure)disclosure.open=true;}));
 document.querySelectorAll('.addons-calc-link').forEach(link=>link.addEventListener('click',()=>{const modulePicker=document.querySelector('.calculator-modules');if(modulePicker)modulePicker.open=true;}));

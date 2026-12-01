@@ -1,21 +1,11 @@
 import {assetUrl} from './assets.mjs';
 import {icon} from './ui.mjs';
 import {escapeHtml as e} from './content-revisions/html-fragments.mjs';
+import {propertyDirectoryPath,propertyTypes} from './property-types.mjs';
 
 const sizes = '(max-width: 700px) calc(100vw - 40px), (max-width: 1320px) 51vw, 635px';
 const widths = [480, 768, 1200];
-const slides = [
-  ['aparthotels', 'Апарт-готелі', 'Багатоповерховий апарт-готель із балконами', '/solutions/apartments#aparthotel-workflow'],
-  ['hotels', 'Готелі', 'Цегляний готель зі скляним фасадом і відкритим холом', '/solutions#independent-hotel-workflow'],
-  ['holiday-parks', 'Бази відпочинку', 'Будиночки бази відпочинку біля води та дерев’яна альтанка', '/solutions#holiday-parks'],
-  ['cottages', 'Котеджі й будиночки', 'Дерев’яний котедж із високим трикутним дахом', '/solutions/glamping#cottage-complex-workflow'],
-  ['guesthouses', 'Гостьові будинки', 'Гостьовий будинок із верандою й садом', '/solutions#guesthouses'],
-  ['apartments', 'Апартаменти', 'Апартаменти зі скляним фасадом та окремими житловими зонами', '/solutions/apartments'],
-  ['glamping', 'Глемпінги', 'Два купольні намети глемпінгу на дерев’яних терасах', '/solutions/glamping'],
-  ['camping', 'Кемпінги', 'Караван і намет поруч із невеликою спорудою кемпінгу', '/solutions#camping'],
-  ['resorts', 'Курортні комплекси', 'Курортний комплекс із басейном і терасами', '/solutions#resorts'],
-  ['hostels', 'Хостели', 'Хостел у розрізі зі спільною спальнею та зоною відпочинку', '/solutions#hostels']
-].map(([key, label, alt, href]) => {
+const slides = propertyTypes.map(({key, label, alt, href}) => {
   const image = width => `/v1${assetUrl(`home-property-${key}-${width}.webp`)}`;
   return {label, alt, href, src: image(768), srcset: widths.map(width => `${image(width)} ${width}w`).join(', ')};
 });
@@ -31,7 +21,7 @@ export function renderHomePropertyTypes() {
       <div class="home-properties-caption">
         <a data-property-link href="${e(hero.href)}"><span>${e(hero.label)}</span> ${icon('arrow')}</a>
         <span data-property-label hidden>${e(hero.label)}</span>
-        <a class="home-properties-all" href="/solutions#property-types">Усі типи об’єктів</a>
+        <a class="home-properties-all" href="${propertyDirectoryPath}">Усі типи об’єктів</a>
       </div>
       <div class="home-properties-controls" data-property-controls hidden>
         <span class="home-properties-position" aria-hidden="true" data-property-position>1 / ${slides.length}</span>
