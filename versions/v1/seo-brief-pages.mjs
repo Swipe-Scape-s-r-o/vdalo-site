@@ -19,9 +19,10 @@ const methodIds = {
   '28': 'hotel-restaurant-case-check',
 };
 
-function practiceSection(id, brief, target = 'brief-example') {
+function practiceSection(id, brief, target = 'brief-example', publicPage = false) {
   const [columns, rows] = brief.table;
-  const note = Number(id) >= 22
+  const isMethod = Number(id) >= 22;
+  const note = isMethod
     ? 'Бланк збору. Заповнюється за погодженими первинними матеріалами.'
     : ['15', '17', '18'].includes(id) ? 'Бланк приймання підключення.' : 'Навчальний приклад. Дані наведено для перевірки сценарію.';
   const caption = brief.practice.replace(/^(?:Демонстрація |Таблиця |Календар |Візуал |Часова шкала )/, '');
@@ -29,7 +30,10 @@ function practiceSection(id, brief, target = 'brief-example') {
   const headers = columns.map(column => `<th scope="col">${e(column)}</th>`).join('');
   const records = rows.map(([first, ...cells]) => `<tr><th scope="row">${e(first)}</th>${cells.map(cell => `<td>${e(cell)}</td>`).join('')}</tr>`).join('');
   const link = href !== brief.action[1] ? `<p><a href="${e(href)}">${e(label)}</a></p>` : '';
-  const content = `<p class="seo-note">${e(note)}</p><div class="seo-brief-table" role="region" aria-label="${e(caption)}" tabindex="0"><table class="product-release-table"><caption>${e(caption)}</caption><thead><tr>${headers}</tr></thead><tbody>${records}</tbody></table></div>${link}`;
+  const scrollOnMobile = isMethod || publicPage;
+  const scrollHint = scrollOnMobile ? '<p class="seo-brief-scroll-note">Гортайте таблицю вбік, щоб побачити всі колонки.</p>' : '';
+  const tableClass = scrollOnMobile ? 'seo-brief-table seo-brief-table--wide' : 'seo-brief-table';
+  const content = `<p class="seo-note">${e(note)}</p>${scrollHint}<div class="${tableClass}" role="region" aria-label="${e(caption)}" tabindex="0"><table class="product-release-table"><caption>${e(caption)}</caption><thead><tr>${headers}</tr></thead><tbody>${records}</tbody></table></div>${link}`;
   return ['', caption, content, target];
 }
 
@@ -51,7 +55,7 @@ export function preparePageBrief(base, pathname, {preview, product}) {
 
   if (!preview) {
     const target = id === '03' ? 'aparthotel-booking-check' : id === '07' ? 'guest-request-handoff' : 'hotels24-manual-check';
-    const practice = practiceSection(id, brief, target);
+    const practice = practiceSection(id, brief, target, true);
     const [label, href] = brief.action;
     practice[2] += faqHtml(brief.faq) + `<p><a class="button" data-location="seo-brief-example" href="${e(href)}">${e(label)}</a></p>`;
     return {...base, briefSection: practice};
@@ -67,7 +71,7 @@ export function preparePageBrief(base, pathname, {preview, product}) {
     const [columns, rows] = brief.table;
     return {
       ...base, title, description, h1, lead, cta, ctaHref, faq,
-      table: {title: example[1], columns, rows, note: 'Навчальний приклад. Результат звіряється на двох тестових об’єктах.'},
+      table: {title: example[1], columns, rows, note: 'Навчальний приклад. Перед запуском відтворіть обидві спроби на тестових об’єктах.'},
     };
   }
 

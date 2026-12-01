@@ -244,6 +244,11 @@
 .seo-brief-table{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
 .seo-brief-table:focus-visible{outline:2px solid #9d2e70;outline-offset:3px}
 .seo-brief-table caption{text-align:left;font-weight:650;padding:.75rem .9rem;color:#39233e}
+.seo-brief-scroll-note{display:none}
+@media(max-width:520px){
+ .seo-brief-scroll-note{display:block;font-size:.875rem}
+ .seo-brief-table--wide .product-release-table{min-width:30rem;overflow-wrap:normal}
+}
 
 .site-builder-property-grid .seo-card{min-height:0}
 @media(min-width:601px){.site-builder-property-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

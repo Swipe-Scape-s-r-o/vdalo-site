@@ -115,7 +115,7 @@ test('the website builder is discoverable as a released feature for different pr
  for(const id of ['website-property-types','workflow-example','site-widget-example']){
   assert.ok(html.includes('id="'+id+'"'),id);
  }
- assert.match(html,/href="\/sign-up"[^>]*>Почати створення сайту/);
+ assert.match(html,/href="\/sign-up"[^>]*>Перейти до реєстрації/);
  const catalog=renderSeoPage('/hotel-pms-modules');
  assert.match(catalog,/class="module-feature-card"(?:(?!<\/article>)[\s\S])*?<h3>Сайт для об’єкта<\/h3>/u);
  const updates=renderSeoPage('/updates');

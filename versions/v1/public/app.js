@@ -106,15 +106,53 @@ const auditCopyFields=auditDialog ? [
  auditDialog.querySelector('.dialog-body > .eyebrow'),
  auditDialog.querySelector('#audit-title'),
  auditDialog.querySelector('[data-dialog-intro]'),
- auditDialog.querySelector('label[for="audit-pain"]')
+ auditDialog.querySelector('label[for="audit-pain"]'),
+ auditDialog.querySelector('.form-success > p:not(.eyebrow)')
 ] : [];
 const defaultAuditCopy=auditCopyFields.map(field=>field.textContent);
-const channelAuditCopy=[
- 'VDALO / Канали бронювання',
- 'Обговорити підключення каналів',
- 'Вкажіть канал, який хочете підключити, і формат вашого житла. Команда перевірить сумісність та пояснить, які дані можна передавати.',
- 'Назва каналу й тип об’єкта'
-];
+const auditNoteLimit=auditDialog?.querySelector('#audit-pain').maxLength;
+const auditContexts=new Map([
+ ['channels',{
+  copy:[
+   'VDALO / Канали бронювання',
+   'Обговорити підключення каналів',
+   'Вкажіть канал і формат об’єкта. Команда уточнить сумісність і дані, якими може обмінюватися ваш канал.',
+   'Назва каналу й тип об’єкта',
+   'Команда VDALO зв’яжеться з вами, щоб уточнити канал і погодити наступний крок підключення.'
+  ],
+  placeholder:'Наприклад, Hotels24.ua, мініготель на 12 номерів'
+ }],
+ ['direct-booking',{
+  copy:[
+   'VDALO / Прямі бронювання',
+   'Обговорити віджет бронювання',
+   'Якщо у вас уже є сайт, додайте його адресу. Команда допоможе звірити шлях від вибору житла до запису в календарі.',
+   'Адреса сайту й формат об’єкта',
+   'Команда VDALO зв’яжеться з вами, щоб обговорити підключення віджета для вашого сайту.'
+  ],
+  placeholder:'Наприклад, апарт-готель, адреса сайту'
+ }],
+ ['payments',{
+  copy:[
+   'VDALO / Онлайн-оплата',
+   'Обговорити підключення WayForPay',
+   'Вкажіть формат об’єкта та яку оплату хочете приймати у віджеті. Платіжні реквізити й дані карток у формі не потрібні.',
+   'Формат об’єкта й умови оплати',
+   'Команда VDALO зв’яжеться з вами, щоб обговорити підключення WayForPay до віджета.'
+  ],
+  placeholder:'Наприклад, апартаменти, часткова передоплата'
+ }],
+ ['site-builder',{
+  copy:[
+   'VDALO / Сайт для об’єкта',
+   'Обговорити сайт для об’єкта',
+   'Розкажіть, яке житло ви здаєте й чи потрібні на сайті прямі бронювання. Команда підкаже, як почати роботу у VDALO.',
+   'Формат об’єкта й задача для сайту',
+   'Команда VDALO зв’яжеться з вами, щоб обговорити сайт і модуль бронювання для вашого об’єкта.'
+  ],
+  placeholder:'Наприклад, чотири будиночки та пряме бронювання з сайту'
+ }]
+]);
 
 function openForm(kind,source,interest='',mode='start',context='') {
  const dialog=document.querySelector(`#${kind}-dialog`);
@@ -126,13 +164,14 @@ function openForm(kind,source,interest='',mode='start',context='') {
  for(const field of form.querySelectorAll('[aria-invalid]'))field.removeAttribute('aria-invalid');
  const formMode=kind==='trial'&&mode==='implementation'?'implementation':'start';
  dialog.dataset.mode=formMode;form.dataset.mode=formMode;form.elements.mode.value=formMode;
- const channelInquiry=kind==='audit'&&context==='channels';
+ const auditContext=kind==='audit'?auditContexts.get(context):undefined;
  if(kind==='audit') {
-  form.dataset.formContext=channelInquiry?'channels':'';
-  const copy=channelInquiry?channelAuditCopy:defaultAuditCopy;
+  form.dataset.formContext=auditContext?context:'';
+  const copy=auditContext?.copy??defaultAuditCopy;
   auditCopyFields.forEach((field,index)=>{field.textContent=copy[index];});
-  form.querySelector('.form-optional').open=channelInquiry;
-  form.elements.pain.placeholder=channelInquiry?'Наприклад, Booking.com, мініготель на 12 номерів':'';
+  form.querySelector('.form-optional').open=Boolean(auditContext);
+  form.elements.pain.placeholder=auditContext?.placeholder??'';
+  form.elements.pain.maxLength=auditNoteLimit;
  }
  if(kind==='trial') {
   const implementation=formMode==='implementation';
@@ -148,10 +187,11 @@ function openForm(kind,source,interest='',mode='start',context='') {
  }
  if(interest && (!form.elements.pain.value || form.elements.pain.value===form.dataset.autoInterest)) {
   const value=`Хочу перевірити сценарій: ${interest}`;
-  if(!channelInquiry)form.elements.pain.value=value;
+  if(auditContext)form.elements.pain.maxLength=auditNoteLimit-value.length-1;
+  else form.elements.pain.value=value;
   form.dataset.autoInterest=value;
   const context=dialog.querySelector('.selected-interest');
-  if(context&&!channelInquiry) {context.hidden=false;context.textContent=`Обраний сценарій: ${interest}`;}
+  if(context&&!auditContext) {context.hidden=false;context.textContent=`Обраний сценарій: ${interest}`;}
  }
  dialog.showModal();
  document.body.classList.add('dialog-open');
@@ -254,7 +294,10 @@ document.querySelectorAll('form[data-kind]').forEach(form=>{
   const submit=form.querySelector('[type=submit]');
   if(submit.disabled) return;
   const raw=Object.fromEntries(new FormData(form));
-  if(form.dataset.formContext==='channels'&&!raw.pain?.trim())raw.pain=form.dataset.autoInterest||'';
+  if(form.dataset.formContext){
+   const context=form.dataset.autoInterest;
+   if(context)raw.pain=[context,raw.pain?.trim()].filter(Boolean).join('\n');
+  }
   submissionId= submissionId||crypto.randomUUID();
   const data={...raw,submission_id:submissionId,name:(raw.name||'').trim(),property:(raw.property||'').trim(),contact:(raw.contact||'').trim(),email:(raw.email||'').trim(),phone:(raw.phone||'').trim(),city:(raw.city||'').trim(),property_type:(raw.property_type||'').trim(),units:raw.units||'',mode:kind==='trial'?(raw.mode==='implementation'?'implementation':'start'):'',estimate:raw.estimate||'',consent:raw.consent==='on',utm:{}};
   if(kind==='trial')try{const quiz=JSON.parse(sessionStorage.getItem('vdalo-quiz-context')||'null');if(quiz&&typeof quiz==='object')data.quiz_answers=quiz;}catch{}

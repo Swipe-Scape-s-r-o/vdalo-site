@@ -14,7 +14,7 @@ test('every published ordinary route receives exactly one offer, form and contro
  const sitemap=await renderRouteForReview('/sitemap.xml');
  const routes=[...sitemap.html.matchAll(/<loc>https:\/\/www\.vdalo\.tech([^<]*)<\/loc>/g)].map(m=>m[1]);
  assert.ok(routes.length>80);
- for(const route of [...routes.filter(route=>route!=='/tourist-tax/start'),'/v1/','/v1/privacy','/tools/qr-studio/index.html']){
+ for(const route of [...routes.filter(route=>route!=='/tourist-tax/start'&&route!=='/sign-up'),'/v1/','/v1/privacy','/tools/qr-studio/index.html']){
   const response=await renderRouteForReview(route);
   assert.equal(response.status,200,route);
   assert.equal((response.html.match(/\bdata-site-trial-offer\b/g)||[]).length,1,route);
@@ -65,6 +65,13 @@ test('standalone pages add one inline contact form without changing their own fo
  assert.equal(withSiteTrialOffer(before,false),before,'disabled renderer unchanged');
  assert.match(withSiteTrialOffer(before,true,'/tourist-tax/'),/Команда погодить початок тесту/);
  assert.match(withSiteTrialOffer(before,true,'/pricing'),/Тест починається автоматично після підтвердження email/);
+});
+
+test('self-registration does not interrupt the signup path with another trial invitation',async()=>{
+ const page=await renderRouteForReview('/sign-up');
+ assert.equal(page.status,200);
+ assert.match(page.html,/href="https:\/\/app\.vdalo\.tech\/signup\?/);
+ assert.doesNotMatch(page.html,/data-site-trial-offer|home-trial-offer|\/trial-offer\.(?:js|css)/);
 });
 
 test('static assets and 404 pages do not receive the invitation',async()=>{
