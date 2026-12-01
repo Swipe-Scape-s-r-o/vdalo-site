@@ -112,10 +112,17 @@ test('the website builder is discoverable as a released feature for different pr
  assert.match(hero,/До сайту VDALO можна додати модуль бронювання[\s\S]*?автоматично потрапляють у календар VDALO/);
  assert.match(html,/Що дає власний сайт об’єкту розміщення/);
  assert.doesNotMatch(html,/Кроки запуску|Як запустити сайт у VDALO|Матеріали для першої публікації/);
- for(const id of ['website-property-types','workflow-example','site-widget-example']){
+ for(const id of ['website-property-types','workflow-example','site-widget-example','booking-journey-demo']){
   assert.ok(html.includes('id="'+id+'"'),id);
  }
  assert.match(html,/href="\/sign-up"[^>]*>Перейти до реєстрації/);
+ const demo=html.match(/<section[^>]*id="booking-journey-demo"[^>]*>([\s\S]*?)<\/section>/)?.[1]||'';
+ assert.equal(demo.match(/<details name="booking-journey"/g)?.length,4);
+ assert.match(demo,/900 грн внесено · 2 700 грн залишок/);
+ assert.doesNotMatch(demo,/<form\b/);
+ for (const route of ['/hotel-direct-booking','/hotel-online-payments','/hotel-booking-calendar']) {
+  assert.match(renderSeoPage(route),/href="\/hotel-site-builder#booking-journey-demo"/,route);
+ }
  const catalog=renderSeoPage('/hotel-pms-modules');
  assert.match(catalog,/class="module-feature-card"(?:(?!<\/article>)[\s\S])*?<h3>Сайт для об’єкта<\/h3>/u);
  const updates=renderSeoPage('/updates');

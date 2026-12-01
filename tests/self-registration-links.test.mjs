@@ -58,8 +58,9 @@ test('homepage hero begins direct self-registration and keeps demo as a separate
   const html=renderHomepage({featureVisual:()=>'',night:''});
   const hero=html.match(/<section class="home-hero"[\s\S]*?<\/section>/)?.[0]||'';
   assert.match(hero,/href="https:\/\/app\.vdalo\.tech\/signup\?[^\"]*utm_content=home_hero/);
-  assert.match(hero,/Спробувати безкоштовно/);
-  assert.match(hero,/href="#demo">Як проходить демо/);
+  assert.match(hero,/Спробувати на 14 днів/);
+  assert.match(hero,/href="\/solutions#property-types">Знайти свій тип об’єкта/);
+  assert.match(hero,/href="#pms">Спробувати календар/);
   assert.match(html,/id="demo" tabindex="-1"/);
   assert.match(html,/href="\/hotel-booking-calendar#pms">Спробувати навчальний календар/);
   assert.doesNotMatch(hero,/data-open="audit"/);
@@ -67,6 +68,23 @@ test('homepage hero begins direct self-registration and keeps demo as a separate
   assert.match(directBooking,/бронювання через модуль автоматично потрапляє в календар VDALO/);
   assert.match(directBooking,/href="\/hotel-direct-booking"/);
   assert.match(directBooking,/href="\/hotel-site-builder"/);
+});
+
+test('demo next steps open the app signup with the referring scenario identified',async()=>{
+  for(const [route,anchor,source,nextAction] of [
+    ['/','pms','home_calendar_demo',/Створіть своє тестове бронювання/],
+    ['/hotel-booking-calendar','pms','booking_calendar_demo',/Створіть своє тестове бронювання/],
+    ['/hotel-site-builder','booking-journey-demo','site_builder_booking_demo',/модуль бронювання.*WayForPay/]
+  ]){
+    const {html,status}=await renderRouteForReview(route);
+    assert.equal(status,200,route);
+    const demo=html.match(new RegExp(`<section[^>]*id="${anchor}"[^>]*>([\\s\\S]*?)</section>`))?.[1]||'';
+    const action=demo.match(/class="demo-next-step-action"><a class="button" href="([^"]+)">Спробувати VDALO на 14 днів<\/a>/);
+    assert.ok(action,route);
+    assert.equal(action[1].replaceAll('&amp;','&'),signupHref(source),route);
+    assert.match(demo,nextAction,route);
+    assert.match(demo,/підтвердження email. Картка не потрібна/,route);
+  }
 });
 
 test('sign-up page explains direct registration and keeps demo contact separate',()=>{

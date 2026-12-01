@@ -26,7 +26,8 @@ import {renderPmsArticle,pmsArticle} from './versions/v1/article-pms.mjs';
 import {renderPmsChoiceArticle,pmsChoiceArticle} from './versions/v1/article-pms-choice.mjs';
 import {renderToolsIndex,renderPmsChecklist,renderHotelProfitabilityCalculator,renderDirectBookingCostCalculator,renderHotelRoomCostCalculator,renderHousekeepingChecklist,renderWorksheetTool,worksheetTools,renderPmsCostCalculator,pmsCostPath,renderOperationCalculator,operationCalculators} from './versions/v1/tools.mjs';
 import {handlePmsReport} from './versions/v1/pms-report.mjs';
-import {appendProductPageLinks,renderSeoPage,seoRoutes} from './versions/v1/seo-pages.mjs';
+import {renderSeoPage,seoRoutes} from './versions/v1/seo-pages.mjs';
+import {appendRelatedGuide} from './versions/v1/related-guide.mjs';
 import {otaPayoutWorkbook,otaPayoutWorkbookRoute} from './versions/v1/ota-payout-preview.mjs';
 import {hotelExportPreviewRoute,hotelExportSample,hotelExportSampleFile} from './versions/v1/data-management-previews.mjs';
 import {homeCssBundle,siteCssBundle,assetVersion,canonicalFontFaces} from './versions/v1/assets.mjs';
@@ -145,7 +146,7 @@ function withoutUnusedHomeImagePreload(html,route){
 }
 function send(res,status,text,type='text/html; charset=utf-8',method='GET'){
  const isHtml=type.toLowerCase().startsWith('text/html');
- if(isHtml&&status===200)text=appendProductPageLinks(text,res._schemaPath||'');
+ if(isHtml&&status===200)text=appendRelatedGuide(text,res._schemaPath||'');
  let body=isHtml?withSiteTrialOffer(withTagManager(applySitewideSchema(normalizeNonproductMetadata(applyEditorialPackageLinks(applyPreparedContent(text,res._schemaPath||''),res._schemaPath||''),res._schemaPath||''),res._schemaPath||'',indexableSchemaRoutes)),status===200&&trialOfferRoutes.has(res._schemaPath),res._schemaPath):text;
  if(isHtml&&status===200)body=withCanonicalFonts(body,res._schemaPath||'');
  if(isHtml&&status===200)body=withCurrentNavigation(withoutUnusedHomeImagePreload(body,res._schemaPath||''),res._schemaPath||'');

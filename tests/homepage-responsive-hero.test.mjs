@@ -29,7 +29,7 @@ test('homepage preloads only the displayed responsive property illustration',()=
 
  const slides=slidesFrom(html);
  assert.deepEqual(slides.map(slide=>slide.label),[
-  'Апарт-готелі','Готелі','Бази відпочинку','Котеджі й будиночки','Гостьові будинки',
+  'Апарт-готелі','Готелі','Бази відпочинку','Котеджі й будиночки','Садиби й гостьові будинки',
   'Апартаменти','Глемпінги','Кемпінги','Курортні комплекси','Хостели'
  ]);
  assert.equal(new Set(slides.map(slide=>slide.label)).size,10);

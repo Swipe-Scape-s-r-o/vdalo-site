@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {renderRouteForReview} from '../scripts/review-render.mjs';
+import {relatedGuides} from '../versions/v1/content/related-guides-ua.mjs';
+import {productReleasePages} from '../versions/v1/product-release.mjs';
 
 const release = [
   ['/hotel-self-check-in-kiosk', '/hotel-check-in', '/contact'],
@@ -14,6 +16,46 @@ const release = [
   ['/hotel-channel-sales-alerts', '/hotel-channel-manager', '/contact'],
   ['/hotel-price-autopilot', '/hotel-pms-modules', '/contact']
 ];
+
+test('related guides render unique editorial copy and keep contextual links reachable',async()=>{
+  const results=new Map();
+  const guides=new Map();
+  const titles=new Set();
+  const get=route=>{
+    if(!results.has(route))results.set(route,renderRouteForReview(route));
+    return results.get(route);
+  };
+  for(const [route,[title,,{action,groups}={}]] of Object.entries(relatedGuides)){
+    const {status,html}=await get(route);
+    assert.equal(status,200,route);
+    assert.ok(!titles.has(title),route);
+    titles.add(title);
+    const blocks=[...html.matchAll(/<section class="related-guide" aria-labelledby="related-guide-title">([\s\S]*?)<\/section>/g)];
+    assert.equal(blocks.length,1,route);
+    const block=blocks[0][1];
+    assert.match(block,/<h2 id="related-guide-title">[^<]+<\/h2><p>[^<]+/);
+    assert.doesNotMatch(block,/<(?:ul|ol)>|\u2014/,route);
+    assert.equal(block.includes('class="related-guide-groups"'),Boolean(groups),route);
+    assert.equal(block.includes('class="related-guide-action"'),Boolean(action),route);
+    if(action)assert.ok(block.includes(`class="related-guide-action" href="${action[0]}">${action[1]}`),route);
+    const links=[...block.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)/g)];
+    const hrefs=new Set(links.map(([,href])=>href));
+    assert.ok(hrefs.size>0,route);
+    assert.equal(hrefs.size,links.length,route);
+    for(const href of hrefs){
+      const url=new URL(href,'https://www.vdalo.tech'+route);
+      assert.equal(url.origin,'https://www.vdalo.tech',href);
+      assert.ok(url.pathname!==route||url.hash,href);
+      const destination=await get(url.pathname);
+      assert.equal(destination.status,200,href);
+      if(url.hash)assert.ok(destination.html.includes(`id="${decodeURIComponent(url.hash.slice(1))}"`),href);
+    }
+    guides.set(route,hrefs);
+  }
+  for(const [target,{sources}] of Object.entries(productReleasePages)){
+    for(const source of sources)assert.ok(guides.get(source)?.has(target),`${source} should link to ${target}`);
+  }
+});
 
 test('VDALO system pages are indexable, distinct and linked from the homepage', async () => {
   const routes = ['/hotel-pms', '/hotel-erp', '/hotel-hms'];
@@ -67,6 +109,16 @@ test('product releases keep pages discoverable through their intended entry poin
     assert.equal(image.headers['Content-Type'], 'image/webp', visual);
     assert.ok(html.includes(`class="button" href="${cta}" data-location="product-page" data-cta-placement="hero"`), route);
     assert.ok(html.includes(`class="button" href="${cta}" data-location="product-page" data-cta-placement="final"`), route);
+    const contextualActions=[...html.matchAll(/<a\b[^>]+data-form-context="property-workflow"[^>]*>/g)];
+    const contactInterest={
+      '/solutions/glamping':'Глемпінг · бронювання й підготовка будиночків',
+      '/solutions/apartments':'Апартаменти · бронювання та підготовка житла за різними адресами'
+    }[route];
+    assert.equal(contextualActions.length,contactInterest ? 2 : 0,route);
+    for(const [action] of contextualActions){
+      assert.ok(action.includes('href="/contact"'),route);
+      assert.ok(action.includes(`data-open="audit" data-interest="${contactInterest}"`),route);
+    }
     assert.doesNotMatch(html, /channex|\u2014/iu);
 
     const sourcePage = await renderRouteForReview(source);
@@ -170,8 +222,8 @@ test('the channel manager explains all channels with local logos and reachable h
 
 test('property pages connect their examples and preserve the existing home carousel anchors', async () => {
   const cases = [
-    ['/solutions/glamping', 'glamping-weekend', 'cottage-complex-workflow', '/hotel-housekeeping'],
-    ['/solutions/apartments', 'apartments-addresses', 'aparthotel-workflow', '/hotel-booking-calendar']
+    ['/solutions/glamping', 'glamping-weekend', 'cottage-complex-workflow', '/hotel-booking-calendar#pms'],
+    ['/solutions/apartments', 'apartments-addresses', 'aparthotel-workflow', '/hotel-booking-calendar#pms']
   ];
   const {html: home} = await renderRouteForReview('/');
   for (const [route, example, detail, detailLink] of cases) {

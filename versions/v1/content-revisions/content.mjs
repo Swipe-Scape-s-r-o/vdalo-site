@@ -154,7 +154,7 @@ function reviseCase(html,page){
 }
 const requestCta=(kind='audit')=>`<section class="prepared-request"><div><p class="prepared-kicker">НАСТУПНИЙ КРОК</p><h2>${kind==='trial'?'Перевірте VDALO на процесі свого об’єкта':'Обговоріть процес із командою VDALO'}</h2><p>${kind==='trial'?'Створіть обліковий запис і підтвердьте email. Тест почнеться автоматично й триватиме 14 днів без банківської картки.':'Залиште контакт і назву об’єкта. Команда уточнить запит та погодить наступні дії.'}</p></div>${kind==='trial'?`<a class="button" href="${signupHref('prepared_content')}">Створити обліковий запис <span aria-hidden="true">↗</span></a>`:`<button class="button" type="button" data-open="${kind}" data-location="prepared-content">Обговорити процес <span aria-hidden="true">↗</span></button>`}</section>`;
 const serviceShortcuts={
- '/about':[['Що поєднує PMS','#що-ми-поєднуємо-у-pms'],['Досвід засновника','#досвід-засновника'],['Знайти свій тип об’єкта','/solutions#property-types']],
+ '/about':[['Місія, візія та цінності','#місія-візія-та-цінності'],['Що поєднує PMS','#що-ми-поєднуємо-у-pms'],['Досвід засновника','#досвід-засновника'],['Знайти свій тип об’єкта','/solutions#property-types']],
  '/contact':[['Зателефонувати','tel:+380939082254'],['Написати в Telegram','https://t.me/vdalo_support'],['Підготувати звернення','#що-вказати-в-першому-зверненні']],
  '/sign-up':[['Створити обліковий запис',signupHref('prepared_content')],['Підготуватися до тесту','#що-перевірити-перед-стартом'],['Увійти до кабінету','https://app.vdalo.tech/app/login']],
  '/hotel-automation':[['Обрати процес','#приклади-задач-для-розбору'],['Перевірити результат','#як-оцінювати-малий-тест'],['Підготуватися до розмови','#що-підготувати']],
@@ -168,7 +168,7 @@ function reviseService(html,page){
  const pricing=classNode(html,'seo-pricing');
  const widget=pricing?outer(html,pricing):'';
  const shortcuts=serviceShortcuts[page.route];
- const body=(shortcuts?shortcutNav('Швидкі посилання',shortcuts):'')+copyBlock(page.body,{className:'prepared-service',focusSections:page.route==='/contact'||page.route==='/sign-up'});
+ const body=(shortcuts?shortcutNav('Швидкі посилання',shortcuts):'')+copyBlock(page.body,{className:'prepared-service',focusSections:page.route==='/about'||page.route==='/contact'||page.route==='/sign-up'});
  const value=page.route==='/pricing'?`${widget}${body}${requestCta('trial')}`:`${body}${requestCta(page.route==='/sign-up'?'trial':'audit')}`;
  return replaceInner(html,content,preserveAnchors(inner(html,content),value));
 }

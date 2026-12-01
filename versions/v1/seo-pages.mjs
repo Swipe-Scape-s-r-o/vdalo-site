@@ -7,10 +7,10 @@ import {productFeaturePages} from './product-pages.mjs';
 import {pmsScreens,productFigure} from './product-figure.mjs';
 import {pmsPageVisuals} from './pms-page-visuals.mjs';
 import {pmsDraftPreviews,renderDraftPmsExample} from './pms-draft-previews.mjs';
-import {getProductPageLinks,productPreviewPages,productReleasePages} from './product-release.mjs';
+import {productPreviewPages,productReleasePages} from './product-release.mjs';
 import {preparePageBrief} from './seo-brief-pages.mjs';
 import {renderPartnersPage,partnerIntegrationBridge} from './partners.mjs';
-import {independentHotelWorkflow,propertyPreviewPages} from './property-previews.mjs';
+import {independentHotelWorkflow,publicPropertyWorkflows,propertyPreviewPages} from './property-previews.mjs';
 import {hotelWorkflowPreviews} from './hotel-workflow-previews.mjs';
 import {financeWorkflowPreviews} from './finance-workflow-previews.mjs';
 import {guestWorkflowPreviews} from './guest-workflow-previews.mjs';
@@ -25,6 +25,7 @@ import {otaPayoutPreview} from './ota-payout-preview.mjs';
 import {signupHref,loginHref} from './signup-links.mjs';
 import {renderPageContext} from './page-context.mjs';
 import {hotelSystems} from './hotel-systems.mjs';
+import {propertyTypes} from './property-types.mjs';
 import {productUpdatesPage} from './product-updates.mjs';
 import {salesChannelCount,salesChannelNames} from './channel-directory.mjs';
 
@@ -39,6 +40,10 @@ const cards=items=>`<div class="seo-card-grid">${items.map(([title,copy,url,labe
  return `<article class="seo-card"${id?` id="${e(id)}" tabindex="-1"`:''}>${mark}<h3>${e(title)}</h3><p>${e(copy)}</p>${link}</article>`;
 }).join('')}</div>`;
 const section=(eyebrow,title,body,id,focusTarget=false)=>`<section class="seo-section"${id?` id="${e(id)}"`:''}${focusTarget?' tabindex="-1"':''}><div class="seo-content">${eyebrow?`<p class="eyebrow">${e(eyebrow)}</p>`:''}<h2>${title}</h2>${body}</div></section>`;
+const propertyDirectory=`<ul class="property-directory" role="list">${propertyTypes.map(({label,href,icon,scenario})=>{
+ const destination=href.startsWith('/solutions#') ? href.slice('/solutions'.length) : href;
+ return `<li><a href="${e(destination)}"><span class="design-mark" aria-hidden="true">${designIcon(icon,{lazy:true})}</span><span class="property-directory-copy"><strong>${e(label)}</strong><span>${e(scenario)}</span></span><span class="property-directory-arrow" aria-hidden="true">↗</span></a></li>`;
+}).join('')}</ul>`;
 const otaLogos=[
  ['Booking.com','booking-logo.svg',500,83],
  ['Airbnb','airbnb-logo.svg',320,100],
@@ -53,7 +58,7 @@ const pages={
   title:'PMS чи Excel для обліку бронювань готелю | VDALO',
   description:'Перевірте нову бронь, перенесення й скасування в Excel та в календарі VDALO. Дізнайтеся, що синхронізується з каналами та як працює команда.',
   h1:'PMS чи Excel для обліку бронювань невеликого готелю',
-  lead:'У VDALO прямі записи та бронювання з підключених каналів видно в одному календарі. Після зміни дат рецепція працює з оновленим записом, а команда бачить стан номера. На прикладі одного тижня для 10 номерів можна перевірити, скільки дій потребує кожен спосіб обліку.',
+  lead:'Перевірте, скільки дій потребують нове бронювання, перенесення та скасування. Для таблиці й PMS використайте однаковий тиждень із 10 номерами. У VDALO прямі записи та бронювання з підключених каналів видно в одному календарі.',
   heroCta:'Переглянути контрольний тиждень',heroPrimaryHref:'#compare-week',
   heroSecondary:'Спробувати демо VDALO',heroSecondaryHref:'/hotel-booking-calendar#pms',
   heroImage:'article-pms-migration.jpg',heroAlt:'Таблиця на екрані ноутбука поруч із робочими записами готелю',
@@ -68,7 +73,7 @@ const pages={
   title:'Довідковий центр VDALO | Календар і підтримка',
   description:'Довідка VDALO для рецепції та керівників. Відкрийте бронювання у вебдемо, перевірте дії під час заїзду або зверніться по підтримку.',
   h1:'Довідковий центр VDALO',
-  lead:'Знайдіть інструкцію для поточної задачі: відкрити бронювання, перевірити заїзд або підготувати звернення. Дії в календарі можна спершу спробувати на навчальних записах.',
+  lead:'Потрібно відкрити бронювання, перевірити заїзд чи звернутися в підтримку? Почніть із короткої інструкції. Дії в календарі можна повторити на навчальних записах.',
   heroCta:'Знайти інструкцію',heroPrimaryHref:'#help-topics',
   heroSecondary:'Відкрити демо календаря',heroSecondaryHref:'/hotel-booking-calendar#pms',
   heroImage:'hotel-booking-calendar.webp',heroAlt:'Ілюстрація календаря бронювань на ноутбуці в готелі',
@@ -89,7 +94,7 @@ const pages={
   title:'Можливості VDALO для сфери гостинності',
   description:'Перегляньте можливості PMS, ERP та HMS у VDALO для готелів та інших об’єктів. Побачте, як команда готує номер до заїзду й передає справи між змінами.',
   h1:'Можливості VDALO для сфери гостинності',
-  lead:'Почніть із процесу, який хочете впорядкувати. PMS пов’язує календар із роботою рецепції, ERP допомагає координувати команду й облік, а HMS охоплює підготовку заїзду та обслуговування гостей. Обирайте модулі під свій об’єкт.',
+  lead:'Оберіть свій тип об’єкта й подивіться приклад щоденної роботи. У VDALO календар і рецепція працюють у PMS, команда й облік пов’язані через ERP, а HMS допомагає готувати заїзд та обслуговувати гостей.',
   heroCta:'Знайти свій тип об’єкта',heroPrimaryHref:'#property-types',
   heroSecondary:'Переглянути статуси функцій',heroSecondaryHref:'/hotel-pms-modules',
   sectionLinks:[['#independent-hotel-workflow','Сценарій для незалежного готелю']],
@@ -98,7 +103,7 @@ const pages={
    rows:[['Рецепція','Відкриває бронювання й перевіряє дати'],['Команда прибирання','Оновлює статус готовності номера'],['Адміністратор','Звіряє готовність і передає гостю інструкції']],
    note:'Приклад роботи команди'
   },
-  sections:[['','PMS, ERP та HMS у VDALO',cards(hotelSystems.map(({name,summary,path,icon})=>[name,summary,path,`Переглянути ${name.split(' ')[0]}`,icon]))],['МОЖЛИВОСТІ','Оберіть, що хочете налагодити',cards([
+  sections:[['','Для яких об’єктів підходить VDALO',`<p>Для одного будиночка можна почати з календаря бронювань. Якщо керуєте кількома адресами, звірте, як у VDALO <a href="/hotel-multi-property">розподілити доступ між командами</a>. Нижче можна обрати приклад для вашого формату.</p>${propertyDirectory}`,'property-types'],['','PMS, ERP та HMS у VDALO',cards(hotelSystems.map(({name,summary,path,icon})=>[name,summary,path,`Переглянути ${name.split(' ')[0]}`,icon]))],['МОЖЛИВОСТІ','Оберіть, що хочете налагодити',cards([
    ['Бронювання та календар','Знайдіть вільний номер або відкрийте картку потрібного заїзду.',commonLinks.calendar[0],'Спробувати календар','booking'],
    ['Прямі бронювання','Гість обирає дати й може оплатити карткою через WayForPay. Після успішної оплати рецепція бачить підтверджене бронювання в календарі.','/hotel-direct-booking','Переглянути віджет','direct'],
    ['Сайт для об’єкта','Створіть і опублікуйте сайт на власному домені. Додайте модуль, щоб приймати прямі бронювання.','/hotel-site-builder','Як створити сайт','direct'],
@@ -106,18 +111,7 @@ const pages={
    ['Робота з гостями','Підготуйте заїзд і передайте гостю адресу, час прибуття та правила проживання.',commonLinks.communication[0],'Переглянути сценарії для гостей','messages'],
    ['Команда та готовність номерів','Звіряйте статуси прибирання й передавайте задачі колегам.',commonLinks.operations[0],'Переглянути роботу команди','team'],
    ['Фінансовий облік','Перевіряйте нарахування, зафіксовані оплати та звіти.','/hotel-finance','Переглянути фінансовий облік','pay']
-  ])],['','Для яких об’єктів підходить VDALO',cards([
-   ['Готелі','Подивіться, як незалежний готель погоджує ранній заїзд і передає домовленість наступній зміні.','#independent-hotel-workflow','Сценарій раннього заїзду','hotel'],
-   ['Котеджі','Підготуйте котедж після виїзду й передайте наступним гостям адресу та умови заїзду.','/solutions/glamping#cottage-complex-workflow','Приклад для котеджного комплексу','glamping'],
-   ['Глемпінги','Звіряйте доступність будиночків і наметів та плануйте підготовку об’єкта між заїздами.','/solutions/glamping','Робота глемпінгу','glamping'],
-   ['Кемпінги','Перед підтвердженням звірте дати, габарити ділянки, потребу в електриці й час прибуття.','/hotel-check-in','Як організувати заїзд','camping','camping'],
-   ['Апартаменти','Для подобової оренди звіряйте виїзд, прибирання й наступний заїзд за кожною адресою.','/solutions/apartments','Робота з апартаментами','apartment'],
-   ['Бази відпочинку','Зіставте час заїздів у номери й будиночки та визначте, що команда готує першим.','/hotel-housekeeping','Як звіряти готовність житла','resort','holiday-parks'],
-   ['Апарт-готелі','Звіряйте додаткові ночі, коли гість продовжує проживання, і передавайте нову дату виїзду команді.','/solutions/apartments#aparthotel-workflow','Приклад для апарт-готелю','apartment'],
-   ['Садиби й гостьові будинки','Після дзвінка перевірте вільні ночі та передайте господарю кімнату й час заїзду.','/hotel-booking-calendar#pms','Спробувати календар','guesthouse','guesthouses'],
-   ['Курорти','Ведіть календар проживання й погоджуйте час додаткових послуг із відповідальним працівником.','/hotel-events','Як налаштовують погодинні послуги','resort','resorts'],
-   ['Хостели','Узгодьте порядок підготовки кімнат і спільних зон, щоб рецепція бачила готовність перед заїздом.','/hotel-housekeeping','Як вести статуси прибирання','hostel','hostels']
-  ]),'property-types'],independentHotelWorkflow,
+  ])],independentHotelWorkflow,...publicPropertyWorkflows,
   ['ЗАПИТ ГОСТЯ','Від запиту на рецепції до виконаної задачі',`<div id="guest-request-workflow"><p>Гість просить додаткову постіль до 19:00. У списку бронювань знайдіть його запис і звірте номер та дати. За наявності модуля задач відповідальний працівник вручну записує виконавця й строк.</p>${productFigure(...pmsScreens.bookings)}<ol class="workflow-steps"><li><strong>Прийміть запит.</strong> Уточніть, що саме потрібно гостю і до якого часу.</li><li><strong>Передайте роботу.</strong> Працівник приймає задачу. Якщо не встигає, повідомляє рецепції новий строк.</li><li><strong>Закрийте запит після виконання.</strong> Рецепція звіряє результат і відповідає гостю. Якщо послуга платна, окремо перевіряє нарахування за правилами об’єкта.</li></ol><p><a href="/hotel-operations#operations-handoff">Як команда передає роботу між змінами</a></p></div>`]],
   extra:`${section('','Поширені запитання про PMS VDALO',`<div class="product-release-faq"><details><summary>Із чого почати перевірку PMS?</summary><p>Виберіть часту задачу, наприклад перенесення заїзду. Перевірте, де адміністратор змінює дати, хто бачить новий запис і як наступна зміна дізнається, що робити далі. <a href="/hotel-booking-calendar#pms">Відкрити демо календаря</a>.</p></details><details><summary>Як перевірити доступність і вартість потрібних функцій?</summary><p>У <a href="/hotel-pms-modules">каталозі функцій</a> позначено доступні можливості, бета-сценарії та розробку. У <a href="/pricing">тарифах VDALO</a> можна звірити склад підписки й окремих платних модулів.</p></details><details><summary>Як перевірити роботу з моїми каналами бронювання?</summary><p>Підготуйте назву каналу, категорію номера й тариф. Перед запуском команда звірить сумісність і склад даних для вашого підключення. Із переліку можна почати на <a href="/integrations">сторінці інтеграцій</a>.</p></details></div>`)}${cta('Розберемо роботу вашого готелю','Розкажіть, що команда найчастіше звіряє вручну. Покажемо, як цей процес можна організувати у VDALO.','Обговорити мій процес')}`
  },
@@ -125,7 +119,7 @@ const pages={
   title:'Інтеграції PMS з каналами бронювання | VDALO',
   description:'Перевірте підключення Booking.com, Airbnb, Vrbo, Google Hotels і Hotels24.ua до VDALO. Знайдіть свій канал і звірте кроки підключення.',
   h1:'Інтеграції та канали бронювання готелю',
-  lead:'Під’єднуйте сервіси, якими вже користуєтесь. Перевірте, які ціни, дані про доступність і бронювання передає кожен канал та що варто звірити перед запуском на вашому об’єкті.',
+  lead:'Почніть із сервісів, якими вже користуєтеся. Перевірте по одному тарифу й даті, щоб побачити, як підключений канал отримує ціни й доступність та передає бронювання.',
   heroCta:'Уточнити сумісність сервісів',
   heroSecondary:'Знайти канал бронювання',heroSecondaryHref:'#integration-catalog',
   heroPreview:{
@@ -160,13 +154,13 @@ const pages={
   lead:'Коли гість просить інші дати, знайдіть вільний номер і звірте деталі бронювання в одному календарі. Спробуйте, як рецепція перевіряє дати, статус і джерело запису, на навчальному прикладі.',
   heroCta:'Спробувати демо календаря',heroPrimaryHref:'#pms',
   heroSecondary:'Робоче місце рецепції',heroSecondaryHref:'/hotel-front-desk',
-  sectionLinks:[['#calendar-extension-workflow','Подивитися планер і сценарій продовження']],
+  sectionLinks:[['#calendar-extension-workflow','Подивитися планер і сценарій продовження'],['/hotel-site-builder#booking-journey-demo','Як пряме бронювання потрапляє в календар']],
   heroPreview:{
    caption:'Що видно в картці бронювання', icon:'booking',
    rows:[['Номер і категорія','101 · Стандарт'],['Джерело','Пряме бронювання'],['Статус','Підтверджено']],
    note:'Навчальний приклад'
   },
-  embedded:()=>calendar({embedded:true}),
+  embedded:()=>calendar({embedded:true,signupSource:'booking_calendar_demo'}),
   sections:[
    ['РОБОЧИЙ СЦЕНАРІЙ','Як перевірити, чи можна продовжити проживання',`
     <p>Гість із номера 101 хоче залишитися ще на ніч. У планері на день його виїзду видно наступне бронювання цього номера.</p>
@@ -181,7 +175,7 @@ const pages={
    ['ДЖЕРЕЛА БРОНЮВАНЬ','Прямі записи й бронювання з каналів',`<p>Рецепція веде прямі бронювання у VDALO. Записи із зовнішніх майданчиків надходять за погодженим сценарієм підключення. <a href="/hotel-channel-manager">Подивіться, як працює обмін із каналами</a>.</p><p>Якщо внутрішня доступність відрізняється від каналу, скористайтеся <a href="/blog/pms-booking-rizna-dostupnist">інструкцією зі звірки PMS і Booking.com</a>.</p><p>Шлях від сайту до робочого календаря описано в <a href="/cases/direct-bookings-calendar">кейсі прямих бронювань глемпінгу</a>.</p>`],
    ['','Поширені запитання про календар',`<div class="product-release-faq"><details><summary>Чи змінює демо мої бронювання?</summary><p>Демо використовує навчальні записи. У ньому можна змінювати тиждень, фільтрувати джерела й відкривати приклади бронювань.</p></details><details><summary>Що звірити перед продовженням проживання?</summary><p>Перевірте, чи вільний той самий номер до нової дати виїзду, чи немає наступної броні або блокування та чи погоджена ціна додаткової ночі.</p></details><details><summary>Де рецепція бачить інформацію для наступного заїзду?</summary><p>Відкрийте бронювання на потрібну дату та звірте номер, дати й статус. Подальші кроки описані на сторінці <a href="/hotel-check-in">підготовки до заселення</a>.</p></details></div>`]
   ],
-  extra:cta('Подивимося на ваш процес бронювання','Розкажіть, де команда веде бронювання та що доводиться звіряти вручну. Покажемо відповідний сценарій у VDALO.','Обговорити календар')
+  extra:cta('Плануйте вдало','Розкажіть, де команда веде бронювання і що їй доводиться звіряти вручну. На демо покажемо, як знайти вільні дати й передати зміни колезі.','Обговорити календар')
  },
  '/hotel-check-in':{
   focusHeroSecondary:true,
@@ -189,7 +183,7 @@ const pages={
   title:'Онлайн-реєстрація перед заїздом у готель | VDALO',
   description:'Надішліть форму попередньої реєстрації й інструкції до приїзду. Звірте дані гостя у VDALO. Інтеграція з Дією перебуває у розробці.',
   h1:'Попередня реєстрація і підготовка до заселення',
-  lead:'До приїзду надішліть гостю форму попередньої реєстрації й маршрут. Рецепція звіряє отримані дані, уточнює час прибуття та готує інструкції для його заїзду.',
+  lead:'Зустрічайте вдало. Ще до приїзду надішліть гостю форму попередньої реєстрації та маршрут. Команда зможе звірити дані, погодити час заселення й підготувати інструкції.',
   heroCta:'Обговорити підготовку до заселення',
   heroSecondary:'Подивитися підготовку до заїзду',heroSecondaryHref:'#arrival-handoff',
   heroPreview:{
@@ -228,7 +222,7 @@ const pages={
   title:'Готельні операції: задачі й передача зміни | VDALO',
   description:'Координуйте готельні операції у VDALO: готовність номерів, задачі з виконавцем і строком та передачу відкритих питань між змінами.',
   h1:'Операції готелю та робота команди у VDALO',
-  lead:'Коли прибирання вже завершено, а номер ще потребує ремонту, команді потрібен спільний порядок дій. Звірте стан номера, призначте виконавця й передайте відкриту задачу наступній зміні.',
+  lead:'Зміна закінчується. Домовленості залишаються. Якщо номер прибрали, а лампа ще потребує ремонту, звірте статус готовності, призначте виконавця й передайте відкриту задачу наступній зміні.',
   heroCta:'Обговорити процес команди',
   heroSecondary:'Подивитися сценарій зміни',heroSecondaryHref:'#operations-handoff',
   heroPreview:{
@@ -264,7 +258,7 @@ const pages={
   title:'Комунікація з гостями готелю | VDALO',
   description:'Передавайте гостям готелю адресу, правила заселення й інформацію про послуги через сторінку гостя та базові повідомлення VDALO. Приклад пізнього заїзду.',
   h1:'Комунікація з гостями готелю у VDALO',
-  lead:'Поки гість у дорозі, надішліть йому адресу, правила заселення й контакти. Під час проживання він зможе відкрити те саме посилання й сам знайти потрібну інформацію.',
+  lead:'Гість ще не знає точного часу прибуття? Надішліть адресу, правила заселення й контакт рецепції одним посиланням. Узгодьте, хто в команді відповість, якщо плани гостя зміняться.',
   heroCta:'Обговорити комунікацію',heroSecondary:'Подивитися приклад повідомлення',heroSecondaryHref:'#guest-arrival-message',
   heroPreview:{
    caption:'Що гість має знайти перед приїздом', icon:'messages',
@@ -433,7 +427,7 @@ Object.assign(seoRelatedPages, {
  '/hotel-ai-assistant':[['/guest-communication','Комунікація з гостями'],['/hotel-pms-modules','Статуси функцій PMS'],['/hotel-multi-property','Ролі та доступи']],
  '/hotel-guest-app':[['/guest-communication','Комунікація з гостем'],['/hotel-check-in','Підготовка до заїзду'],['/tools/qr-studio/','QR Studio']],
  '/hotel-pms-migration':[['/integrations','Інтеграції'],['/hotel-channel-manager','Канали бронювання'],['/hotel-booking-calendar','Календар бронювань']],
- '/hotel-site-builder':[['/hotel-direct-booking','Віджет прямого бронювання'],['/hotel-pms-modules','Дорожня карта функцій'],['/pricing','Тарифи']],
+ '/hotel-site-builder':[['/hotel-pms-modules','Дорожня карта функцій'],['/pricing','Тарифи']],
  '/hotel-multi-property':[['/hotel-operations','Операційні процеси'],['/hotel-finance','Фінансовий облік'],['/pricing','Тарифи']],
  '/hotel-energy-management':[['/hotel-access-control','Цифрове заселення'],['/hotel-operations','Операційні процеси'],['/hotel-pms-modules','Статуси функцій']],
  '/hotel-prro':[['/hotel-finance','Фінансовий облік'],['/hotel-tourist-tax','Туристичний збір'],['/hotel-pms-modules','Статуси функцій']],
@@ -598,7 +592,7 @@ function pageContent(config,pathname,hasVisual){
  const focusHeroSecondary = config.focusHeroSecondary || (pathname !== '/hotel-tourist-tax' && config.heroSecondaryHref?.startsWith('#'));
  if(focusHeroSecondary) sectionTargets.add(config.heroSecondaryHref);
  if(pathname!=='/hotel-tourist-tax' && config.heroPrimaryHref?.startsWith('#')) sectionTargets.add(config.heroPrimaryHref);
- const focusAllTargets = pathname==='/help'||pathname==='/updates'||pathname==='/compare/pms-vs-excel';
+ const focusAllTargets = pathname==='/solutions'||pathname==='/help'||pathname==='/updates'||pathname==='/compare/pms-vs-excel';
  const body=config.sections.map(([eyebrow,title,html,id])=>section(eyebrow,title,html,id,Boolean(id)&&(focusAllTargets||sectionTargets.has('#'+id)))).join('');
  const mark = pageMark(pathname);
  const visual = propertyArt(pathname);
@@ -634,7 +628,7 @@ function briefSection(config) {
 
 function productPageContent(config, pathname, hasVisual) {
  const [parentHref,parentLabel]=config.parent;
- const action=placement=>`<a class="button" href="${e(config.ctaHref||'/contact')}" data-location="product-page" data-cta-placement="${placement}" data-cta-label="${e(config.cta)}">${e(config.cta)} <span aria-hidden="true">↗</span></a>`;
+ const action=placement=>`<a class="button" href="${e(config.ctaHref||'/contact')}" data-location="product-page" data-cta-placement="${placement}" data-cta-label="${e(config.cta)}"${config.contactInterest ? ` data-open="audit" data-interest="${e(config.contactInterest)}" data-form-context="property-workflow"` : ''}>${e(config.cta)} <span aria-hidden="true">↗</span></a>`;
  const exampleId=config.exampleId||'product-workflow-example';
  const [secondaryHref,secondaryLabel]=config.heroSecondary||[`#${exampleId}`,'Переглянути приклад роботи'];
  const secondary = `<a class="seo-secondary" href="${e(secondaryHref)}">${e(secondaryLabel)} <span aria-hidden="true">${secondaryHref.startsWith('#')?'↓':'↗'}</span></a>`;
@@ -663,77 +657,6 @@ function productPageContent(config, pathname, hasVisual) {
   ? `<figure class="product-release-stage product-release-stage-property">${art}</figure>`
   : `<div class="product-release-stage product-release-stage-icon" aria-hidden="true">${pageMark(pathname, '', {hero:true})}</div>`;
  return `<section class="seo-hero product-release-hero"><div class="seo-wrap">${breadcrumbs}<div class="product-release-hero-grid"><div>${previewNote}<h1>${e(config.h1)}</h1><p class="seo-lead">${e(config.lead)}</p><div class="seo-hero-actions">${action('hero')}${secondary}</div>${productSectionLinks(config.sectionLinks,hasVisual)}</div>${visual}</div></div></section><div class="seo-wrap product-release-body"><div class="product-release-example">${example}</div><div class="product-release-details">${sections}</div>${briefSection(config)}${renderPageContext(pathname)}${faq}<div class="product-release-action">${config.contactContext?`<p class="product-release-preparation">${e(config.contactContext)}</p>`:''}${action('final')}</div>${links}</div>`;
-}
-
-const editorialLinks={
- '/blog/yak-obraty-pms-dlya-gotelyu':[['/compare/pms-vs-excel','Зіставити таблицю й PMS на одному тижні']],
- '/tools/hotel-booking-calendar-excel/':[['/compare/pms-vs-excel','Перевірити три однакові дії в Excel і PMS']],
- '/contact':[['/help','Покрокові інструкції у довідковому центрі VDALO']],
- '/resources':[['/blog/opening-hotel-operations','Чекліст запуску готелю до першого заїзду']],
- '/blog/yak-gotelyu-prodavaty-dodatkovi-poslugy':[['/blog/hotel-spa-upsell','Скласти пакети з чаном і SPA та запланувати сеанси']],
- '/cases/guest-services-glamping':[['/blog/hotel-spa-upsell','Спланувати пакети й час для чана та SPA']],
- '/blog/group-bookings-rooming-list':[['/blog/hotel-room-allotment','Розрахувати залишок квоти партнерських номерів']],
- '/hotel-site-builder':[['/blog/google-business-profile-hotel','Оформити профіль готелю в Google Картах']],
- '/guest-communication':[['/blog/hotel-guest-reviews','Запросити гостей залишити відгук після виїзду']],
- '/tools/hotel-review-response/':[['/blog/hotel-guest-reviews','Як готелю збирати відгуки']],
- '/integrations/google-hotels':[['/blog/hotel-google-booking-links','Перевірити дати й ціну після переходу з Google']],
- '/hotel-direct-booking':[['/blog/hotel-website-conversion','Як виміряти конверсію прямого бронювання'],['/blog/hotel-google-booking-links','Як перевірити посилання бронювання у Google']],
- '/tools/hotel-website-checklist/':[['/hotel-site-builder','Створити сайт для об’єкта у VDALO'],['/blog/google-business-profile-hotel','Звірити профіль готелю та посилання на сайт'],['/blog/hotel-website-conversion','Виміряти шлях від пошуку номера до бронювання']],
- '/hotel-housekeeping':[['/tools/hotel-lost-and-found/','Журнал знайдених речей'],['/tools/hotel-maintenance-log/','Журнал несправностей і ремонтів'],['/tools/hotel-linen-par-stock/','Розрахувати запас білизни']],
- '/blog/stop-sell-remont-nomera':[['/tools/hotel-maintenance-log/','Завантажити журнал ремонтів']],
- '/hotel-channel-manager':[
-  ['/blog/hotel-channel-mix','Як зібрати набір каналів продажу'],
-  ['/blog/hotel-rate-restrictions','Мінімальна тривалість і правила заїзду та виїзду']
- ],
- '/hotel-revenue-management':[
-  ['/blog/hotel-rate-plans','Як скласти тарифні плани готелю'],
-  ['/tools/hotel-rate-calendar/','Тарифна сітка готелю на сезон'],
-  ['/blog/hotel-booking-lead-time','Як виміряти вікно бронювання'],
-  ['/blog/hotel-occupancy-forecast','Як скласти прогноз завантаження'],
-  ['/tools/hotel-pickup-report/','Звіт про темп бронювань'],
-  ['/blog/hotel-one-night-gaps','Як відкрити вільну ніч між бронюваннями']
- ],
- '/pricing':[['/tools/pms-cost-calculator/','Порахувати повну вартість PMS за рік']],
- '/tools/pms-checklist/':[['/tools/pms-cost-calculator/','Розрахувати річний бюджет PMS для свого готелю']],
- '/hotel-booking-calendar':[['/blog/group-bookings-rooming-list','Групові бронювання та список розселення'],['/blog/hotel-waiting-list','Як вести лист очікування на зайняті дати'],['/blog/hotel-room-allotment','Як вести квоти номерів для партнерів'],['/help','Короткі інструкції роботи з навчальним календарем'],['/solutions/apartments#aparthotel-workflow','Як продовжити проживання в апарт-готелі']],
- '/tools/hotel-cancellation-cost-calculator/':[['/blog/hotel-no-show','Що робити, коли гість не заїхав']],
- '/blog/shakhmatka-bronyuvan-gotelyu':[['/tools/hotel-booking-calendar-excel/','Завантажити тижневу шахівницю в Excel']],
- '/hotel-front-desk':[
-  ['/tools/front-desk-shift-handover/','Журнал передачі зміни адміністратора'],
-  ['/blog/night-front-desk','Регламент нічної рецепції'],
-  ['/tools/hotel-breakfast-list/','Відомість сніданків для рецепції та кухні']
- ],
- '/hotel-check-in':[['/blog/night-front-desk','Як організувати нічну рецепцію та пізній заїзд']],
- '/hotel-operations':[['/blog/hotel-season-preparation','Чекліст підготовки готелю до високого сезону'],['/blog/opening-hotel-operations','Провести репетицію першого заїзду'],['/blog/hotel-downtime-plan','Резервний журнал рецепції під час збою PMS']],
- '/hotel-finance':[['/blog/night-audit-hotel','Як провести нічний аудит і звірити операційний день'],['/blog/hotel-corporate-sales','Як підготувати пропозицію для компанії'],['/blog/hotel-corporate-rates','Як вести погоджені корпоративні тарифи'],['/tools/hotel-cash-flow-budget/','Платіжний календар на 13 тижнів']]
-};
-
-export function appendProductPageLinks(html,pathname) {
- const links=[...getProductPageLinks(pathname),...(editorialLinks[pathname]||[])];
- if(!links.length||!html.includes('</main>'))return html;
- const body=`<ul>${links.map(([href,label])=>`<li><a href="${e(href)}">${e(label)}</a></li>`).join('')}</ul>`;
- const headings={
-  '/pricing':'Бюджет PMS на перший і наступний рік',
-  '/tools/pms-checklist/':'Річний бюджет для одного об’єкта',
-  '/solutions':'Рішення для вашого типу об’єкта',
-  '/integrations':'Матеріали для перевірки каналів',
-  '/hotel-channel-manager':'Перевірки для окремих каналів',
-  '/hotel-guest-profile':'Дані гостя з каналів бронювання',
-  '/hotel-revenue-management':'Перевірте автопілот на одному тарифі',
-  '/hotel-pms-modules':'Ручна й автоматична зміна ціни'
- };
- const notes={
-  '/hotel-booking-calendar':'Дія «Перейти до дати» відкриває потрібний період навіть для заїзду більш ніж через 92 дні. Наприклад, адміністратор може знайти навчальну бронь через чотири місяці й звірити дати в її картці.',
-  '/hotel-check-in':'Один гостьовий екран кіоску доступний у погодженій конфігурації. На рецепції окремо домовляються про спосіб оплати й отримання ключа. Оплату на кіоску заплановано.',
-  '/hotel-access-control':'Кіоск і контроль доступу перевіряйте окремо. Підтверджено один гостьовий екран. Оплату на кіоску та інтеграції з електронними замками заплановано.',
-  '/hotel-guest-profile':'У перевіреному підключенні електронна адреса гостя Airbnb не надходить. Для Vrbo звірте поля конкретного бронювання. Імена з iCal перевіряйте окремо як дані календарного запису.',
-  '/hotel-multi-property':'Команда може групувати об’єкти за адресами або робочими назвами. Окремий етап розмежування доступу до номерів відкладено.',
-  '/hotel-channel-manager':'Booking.com, Airbnb, Vrbo та Google перевірили на одному контрольному об’єкті. Для Hotels24.ua окремо перевірили ціни, доступність і отримання нових бронювань. Підключення Agoda наразі на паузі.',
-  '/hotel-revenue-management':'Автопілот ціни в Україні проходить бета-тестування. Налаштовані межі діють лише в автоматичному режимі.',
-  '/hotel-pms-modules':'Автопілот ціни в Україні проходить бета-тестування. Межі автопілота застосовуються до автоматичних змін ціни.'
- };
- const note=notes[pathname]?`<p>${e(notes[pathname])}</p>`:'';
- return html.replace('</main>',()=>`<div class="seo-wrap product-release-related">${section('',headings[pathname]||(editorialLinks[pathname]?'Матеріали для роботи рецепції':'Сценарії роботи у VDALO'),note+body)}</div></main>`);
 }
 
 export function seoRoutes(){return [...Object.keys(pages),...Object.keys(productReleasePages),'/partners'];}

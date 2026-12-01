@@ -16,26 +16,34 @@ test('navigation groups use native disclosure and omit the decorative chevrons',
   assert.match(html,/<button class="menu-toggle"[^>]*aria-expanded="false"[^>]*aria-controls="navigation"/);
 });
 
-test('the property type menu points to all ten public destinations',async()=>{
+test('the property menu, slider and directory link to the same ten scenarios in order',async()=>{
   const expected=[
     ['/solutions#property-types','Усі типи об’єктів',/Для яких об’єктів підходить VDALO/],
-    ['/solutions#independent-hotel-workflow','Для готелів',/Як готель готує номер/],
-    ['/solutions/glamping#cottage-complex-workflow','Для котеджів',/котедж/i],
-    ['/solutions/glamping','Для глемпінгів',/глемпінг/i],
-    ['/solutions#camping','Для кемпінгів',/<h3>Кемпінги<\/h3>/],
-    ['/solutions/apartments','Для апартаментів',/апартамент/i],
-    ['/solutions#holiday-parks','Для баз відпочинку',/<h3>Бази відпочинку<\/h3>/],
     ['/solutions/apartments#aparthotel-workflow','Для апарт-готелів',/апарт-готел/i],
-    ['/solutions#guesthouses','Для садиб і гостьових будинків',/<h3>Садиби й гостьові будинки<\/h3>/],
-    ['/solutions#resorts','Для курортів',/<h3>Курорти<\/h3>/],
-    ['/solutions#hostels','Для хостелів',/<h3>Хостели<\/h3>/]
+    ['/solutions#independent-hotel-workflow','Для готелів',/Як готель готує номер/],
+    ['/solutions#holiday-parks','Для баз відпочинку',/Як підготувати номери й будиночки/],
+    ['/solutions/glamping#cottage-complex-workflow','Для котеджів і будиночків',/котедж/i],
+    ['/solutions#guesthouses','Для садиб і гостьових будинків',/Як почати з двох кімнат у садибі/],
+    ['/solutions/apartments','Для апартаментів',/апартамент/i],
+    ['/solutions/glamping','Для глемпінгів',/глемпінг/i],
+    ['/solutions#camping','Для кемпінгів',/Як підготувати місце для автодому/],
+    ['/solutions#resorts','Для курортних комплексів',/Як узгодити проживання та додаткову послугу/],
+    ['/solutions#hostels','Для хостелів',/Як звірити ліжка й приватну кімнату/]
   ];
   const publicHost={host:'www.vdalo.tech'};
-  const home=await renderRouteForReview('/',undefined,publicHost);
+  const home=await renderRouteForReview('/');
+  const destinations=expected.slice(1).map(([url])=>url);
+  const slides=JSON.parse(home.html.match(/<script type="application\/json" data-property-slides>([\s\S]*?)<\/script>/)[1]);
+  assert.deepEqual(slides.map(({href})=>href),destinations);
   const panel=home.html.match(/data-nav-panel="property-types"[^>]*>[\s\S]*?<\/details>/)?.[0]||'';
   const actual=[...panel.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(([,url,label])=>[url,label]);
   assert.deepEqual(actual,expected.map(([url,label])=>[url,label]));
   const pages=new Map();
+  const propertyInquiries={
+    camping:'Кемпінг · місця й заїзд автодому',
+    resorts:'Курорт · проживання й додаткові послуги',
+    hostels:'Хостел · ліжка й приватні кімнати'
+  };
   for(const [url,,heading] of expected){
     const [route,fragment]=url.split('#');
     if(!pages.has(route))pages.set(route,await renderRouteForReview(route,undefined,publicHost));
@@ -46,8 +54,32 @@ test('the property type menu points to all ten public destinations',async()=>{
       const target=main.match(new RegExp(`<(section|article|div)\\b[^>]* id="${fragment}"[^>]*>([\\s\\S]*?)</\\1>`));
       assert.ok(target,url);
       assert.match(target[2],heading,url);
+      if(fragment==='property-types'){
+        const directory=target[2].match(/<ul class="property-directory"[^>]*>([\s\S]*?)<\/ul>/)?.[1]||'';
+        const links=[...directory.matchAll(/<li><a href="([^"]+)"/g)].map(([,href])=>href.startsWith('#')?'/solutions'+href:href);
+        assert.deepEqual(links,destinations);
+        assert.ok(main.indexOf(target[0])<main.indexOf('PMS, ERP та HMS у VDALO</h2>'));
+      }else if(route==='/solutions'){
+        assert.match(target[2],/class="property-workflow-back" href="#property-types"/,url);
+      }
+      if (['camping','holiday-parks','guesthouses','resorts','hostels'].includes(fragment)) {
+        assert.match(target[0], /tabindex="-1"/, url);
+        assert.equal(target[2].match(/<li><strong>/g)?.length,3,url);
+        const action=target[2].match(/class="property-workflow-next"[\s\S]*?(<a class="button"[^>]+>)/)?.[1];
+        assert.ok(action,url);
+        const interest=propertyInquiries[fragment];
+        if(interest){
+          assert.match(action,/href="\/contact" data-open="audit"/,url);
+          assert.ok(action.includes(`data-interest="${interest}" data-form-context="property-workflow"`),url);
+          assert.match(html,/<dialog id="audit-dialog"/,url);
+        }else{
+          assert.match(action,/href="\/hotel-booking-calendar#pms"/,url);
+          assert.doesNotMatch(action,/data-open=/,url);
+        }
+      }
     }else{
       assert.match(main.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1]||'',heading,url);
+      assert.match(main,/<a href="\/solutions#property-types">Типи об’єктів<\/a>/,url);
     }
   }
 });
