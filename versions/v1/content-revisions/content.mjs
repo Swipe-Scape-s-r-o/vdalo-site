@@ -6,6 +6,7 @@ import {articleGuides} from '../article-guides.mjs';
 import {assetVersion} from '../assets.mjs';
 import {getTouristTaxPlace} from '../tourist-tax-data.mjs';
 import {signupHref} from '../signup-links.mjs';
+import {renderContactBody} from './contact-layout.mjs';
 import {elements,hasClass,inner,outer,textOf,escapeHtml as e,replaceInner,replaceOuter,editElements} from './html-fragments.mjs';
 
 export const revisionDate='2026-10-23';
@@ -155,12 +156,54 @@ function reviseCase(html,page){
 const requestCta=(kind='audit')=>`<section class="prepared-request"><div><p class="prepared-kicker">НАСТУПНИЙ КРОК</p><h2>${kind==='trial'?'Перевірте VDALO на процесі свого об’єкта':'Обговоріть процес із командою VDALO'}</h2><p>${kind==='trial'?'Створіть обліковий запис і підтвердьте email. Тест почнеться автоматично й триватиме 14 днів без банківської картки.':'Залиште контакт і назву об’єкта. Команда уточнить запит та погодить наступні дії.'}</p></div>${kind==='trial'?`<a class="button" href="${signupHref('prepared_content')}">Створити обліковий запис <span aria-hidden="true">↗</span></a>`:`<button class="button" type="button" data-open="${kind}" data-location="prepared-content">Обговорити процес <span aria-hidden="true">↗</span></button>`}</section>`;
 const serviceShortcuts={
  '/about':[['Місія, візія та цінності','#місія-візія-та-цінності'],['Що поєднує PMS','#що-ми-поєднуємо-у-pms'],['Досвід засновника','#досвід-засновника'],['Знайти свій тип об’єкта','/solutions#property-types']],
- '/contact':[['Зателефонувати','tel:+380939082254'],['Написати в Telegram','https://t.me/vdalo_support'],['Підготувати звернення','#що-вказати-в-першому-зверненні']],
+ '/contact':[['З чим звернутися','#оберіть-тему'],['Що вказати у зверненні','#що-вказати-в-першому-зверненні'],['Є замовлення або збій','#якщо-питання-стосується-чинного-замовлення']],
  '/sign-up':[['Створити обліковий запис',signupHref('prepared_content')],['Підготуватися до тесту','#що-перевірити-перед-стартом'],['Увійти до кабінету','https://app.vdalo.tech/app/login']],
  '/hotel-automation':[['Обрати процес','#приклади-задач-для-розбору'],['Перевірити результат','#як-оцінювати-малий-тест'],['Підготуватися до розмови','#що-підготувати']],
  '/pricing':[['Готелі','#базові-тарифи-для-готелів'],['Апартаменти','#апартаменти-й-сезонна-пауза'],['Модулі','#додаткові-модулі'],['Склад платежу','#що-має-містити-остаточний-розрахунок']],
 };
 const shortcutNav=(label,links)=>`<nav class="prepared-shortcuts" aria-label="${e(label)}">${links.map(([title,href])=>`<a href="${e(href)}">${e(title)}</a>`).join('')}</nav>`;
+const servicePanelStarts={
+ '/about':[
+  ['Що ми поєднуємо у PMS','feature'],
+  ['Досвід засновника','feature'],
+  ['Як ми підходимо до задачі','split'],
+  ['Для кого створюється VDALO','split'],
+  ['Де перевірити досвід і умови роботи','split'],
+  ['Далі за темою','links'],
+ ],
+ '/sign-up':[
+  ['Що потрібно для реєстрації','split'],
+  ['Умови тестового періоду','split'],
+  ['Що перевірити перед стартом','feature'],
+  ['Корисні матеріали','links'],
+ ],
+ '/hotel-automation':[
+  ['Що обговорюємо спочатку','split'],
+  ['Приклади задач для розбору','feature'],
+  ['Яке рішення приймати після розбору','split'],
+  ['Що підготувати','feature'],
+ ],
+ '/pricing':[
+  ['Базові тарифи для готелів','feature'],
+  ['Апартаменти й сезонна пауза','split'],
+  ['Період і повна вартість','split'],
+  ['Що має містити остаточний розрахунок','feature'],
+  ['Хочете спочатку перевірити VDALO?','split'],
+ ],
+};
+function renderServicePanels(page){
+ const starts=new Map(servicePanelStarts[page.route]);
+ const groups=[];
+ for(const section of page.sections){
+  if(!groups.length||starts.has(section.title))groups.push({type:starts.get(section.title),sections:[]});
+  groups.at(-1).sections.push(section.markdown);
+ }
+ const panels=groups.map(({type,sections})=>{
+  const body=md(sections.join('\n'),true);
+  return type?`<div class="service-section-group service-group-${type}">${body}</div>`:body;
+ }).join('');
+ return `<div class="prepared-copy prepared-service service-layout">${panels}</div>`;
+}
 function reviseService(html,page){
  const nodes=elements(html),main=nodes.find(node=>node.tag==='main');
  const content=nodes.find(node=>node.parent===main&&hasClass(node,'seo-wrap'));
@@ -168,8 +211,16 @@ function reviseService(html,page){
  const pricing=classNode(html,'seo-pricing');
  const widget=pricing?outer(html,pricing):'';
  const shortcuts=serviceShortcuts[page.route];
- const body=(shortcuts?shortcutNav('Швидкі посилання',shortcuts):'')+copyBlock(page.body,{className:'prepared-service',focusSections:page.route==='/about'||page.route==='/contact'||page.route==='/sign-up'});
- const value=page.route==='/pricing'?`${widget}${body}${requestCta('trial')}`:`${body}${requestCta(page.route==='/sign-up'?'trial':'audit')}`;
+ const navigation=shortcuts?shortcutNav('Швидкі посилання',shortcuts):'';
+ if(page.route==='/contact'){
+  const previousBody=inner(html,content)+md(page.body);
+  return replaceInner(html,content,preserveAnchors(previousBody,navigation+renderContactBody()));
+ }
+ const body=navigation+renderServicePanels(page);
+ const productSections=page.route==='/hotel-automation'
+  ? nodes.filter(node=>node.parent===content&&(node.attrs.id==='pms-visual-example'||hasClass(node,'related-guide'))).map(node=>outer(html,node)).join('')
+  : '';
+ const value=page.route==='/pricing'?`${widget}${body}${requestCta('trial')}`:`${body}${productSections}${requestCta(page.route==='/sign-up'?'trial':'audit')}`;
  return replaceInner(html,content,preserveAnchors(inner(html,content),value));
 }
 const legalShortcuts={

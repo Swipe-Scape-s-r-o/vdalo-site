@@ -27,7 +27,7 @@ import {renderPmsChoiceArticle,pmsChoiceArticle} from './versions/v1/article-pms
 import {renderToolsIndex,renderPmsChecklist,renderHotelProfitabilityCalculator,renderDirectBookingCostCalculator,renderHotelRoomCostCalculator,renderHousekeepingChecklist,renderWorksheetTool,worksheetTools,renderPmsCostCalculator,pmsCostPath,renderOperationCalculator,operationCalculators} from './versions/v1/tools.mjs';
 import {handlePmsReport} from './versions/v1/pms-report.mjs';
 import {renderSeoPage,seoRoutes} from './versions/v1/seo-pages.mjs';
-import {appendRelatedGuide} from './versions/v1/related-guide.mjs';
+import {appendRelatedGuide,consolidateReadingGuide} from './versions/v1/related-guide.mjs';
 import {otaPayoutWorkbook,otaPayoutWorkbookRoute} from './versions/v1/ota-payout-preview.mjs';
 import {hotelExportPreviewRoute,hotelExportSample,hotelExportSampleFile} from './versions/v1/data-management-previews.mjs';
 import {homeCssBundle,siteCssBundle,assetVersion,canonicalFontFaces} from './versions/v1/assets.mjs';
@@ -148,7 +148,7 @@ function send(res,status,text,type='text/html; charset=utf-8',method='GET'){
  const isHtml=type.toLowerCase().startsWith('text/html');
  if(isHtml&&status===200)text=appendRelatedGuide(text,res._schemaPath||'');
  let body=isHtml?withSiteTrialOffer(withTagManager(applySitewideSchema(normalizeNonproductMetadata(applyEditorialPackageLinks(applyPreparedContent(text,res._schemaPath||''),res._schemaPath||''),res._schemaPath||''),res._schemaPath||'',indexableSchemaRoutes)),status===200&&trialOfferRoutes.has(res._schemaPath),res._schemaPath):text;
- if(isHtml&&status===200)body=withCanonicalFonts(body,res._schemaPath||'');
+ if(isHtml&&status===200)body=withCanonicalFonts(consolidateReadingGuide(body,res._schemaPath||''),res._schemaPath||'');
  if(isHtml&&status===200)body=withCurrentNavigation(withoutUnusedHomeImagePreload(body,res._schemaPath||''),res._schemaPath||'');
  const restrictIndex=isHtml&&(res._isStagingHost||res._isContentPreview);
  if(restrictIndex)body=withNoindexRobots(body);
@@ -158,7 +158,7 @@ function send(res,status,text,type='text/html; charset=utf-8',method='GET'){
 function sendCompressed(req,res,status,data,type,cache='no-store'){
  const isHtml=type.toLowerCase().startsWith('text/html');
  let source=isHtml?withSiteTrialOffer(withTagManager(applySitewideSchema(normalizeNonproductMetadata(applyPreparedContent(Buffer.isBuffer(data)?data.toString('utf8'):data,res._schemaPath||''),res._schemaPath||''),res._schemaPath||'',indexableSchemaRoutes)),status===200&&trialOfferRoutes.has(res._schemaPath),res._schemaPath):data;
- if(isHtml&&status===200)source=withCanonicalFonts(source,res._schemaPath||'');
+ if(isHtml&&status===200)source=withCanonicalFonts(consolidateReadingGuide(source,res._schemaPath||''),res._schemaPath||'');
  if(isHtml&&status===200)source=withCurrentNavigation(withoutUnusedHomeImagePreload(source,res._schemaPath||''),res._schemaPath||'');
  if(isHtml&&res._isStagingHost)source=withNoindexRobots(source);
  if(isHtml&&res._allowPublicCache&&indexableSchemaRoutes.has(res._schemaPath)&&!res._isStagingHost)cache='public, max-age=0, s-maxage=300, stale-while-revalidate=86400';

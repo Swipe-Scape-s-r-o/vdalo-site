@@ -2,6 +2,7 @@ import {calendar,homepageSections} from './experience.mjs';
 import {renderPricing} from './pricing.mjs';
 import {icon} from './ui.mjs';
 import {assetUrl} from './assets.mjs';
+import {designIcon} from './page-design.mjs';
 import {renderHomepageGuide} from './homepage-guide.mjs';
 import {elements,hasClass,replaceInner,editElements} from './content-revisions/html-fragments.mjs';
 import {signupHref} from './signup-links.mjs';
@@ -111,7 +112,17 @@ function renderHomeSystems(){
 }
 
 function homePropertyDirectory(){
- return `<section class="home-section home-property-directory" id="audience" aria-labelledby="home-audience-title"><div class="home-wrap"><div class="home-section-head"><h2 id="home-audience-title">Для якого бізнесу ви обираєте VDALO?</h2><p>Від одного будиночка до мережі готелів. Знайдіть свій формат і подивіться приклад щоденної роботи.</p></div><ul class="home-property-links" role="list">${propertyTypes.map(({label,href})=>`<li><a href="${href}">${label} ${icon('arrow')}</a></li>`).join('')}</ul></div></section>`;
+ const links=propertyTypes.map(({label,href,icon:propertyIcon})=>`
+  <li><a href="${href}"><span class="home-property-icon">${designIcon(propertyIcon,{lazy:true})}</span><span>${label}</span>${icon('arrow')}</a></li>`).join('');
+ return `<section class="home-section home-property-directory" id="audience" aria-labelledby="home-audience-title">
+  <div class="home-wrap">
+   <div class="home-section-head">
+    <h2 id="home-audience-title">Для якого бізнесу ви обираєте VDALO?</h2>
+    <p>Від одного будиночка до мережі готелів. Знайдіть свій формат і подивіться приклад щоденної роботи.</p>
+   </div>
+   <ul class="home-property-links" role="list">${links}</ul>
+  </div>
+ </section>`;
 }
 
 function homeFeatureBand(id,heading,copy,href,action){
@@ -120,11 +131,12 @@ function homeFeatureBand(id,heading,copy,href,action){
 
 export function renderHomepage({featureVisual,night}){
  const blocks=homepageSections(featureVisual);
- return `<div class="homepage-2026" data-homepage="compact-v1" data-home-revision="property-types-v1"><section class="home-hero" aria-labelledby="home-title"><div class="home-wrap home-hero-grid"><div class="home-hero-copy"><h1 id="home-title">Операційна система на базі AI для сфери гостинності</h1><p class="home-lead">Керуйте бронюваннями, послугами, роботою команди й оплатами в одному місці. Від першого бронювання до розрахунку видно, що ви пообіцяли гостю та що вже готове.</p><div class="home-hero-actions"><div class="home-hero-trial-action"><a class="home-button" href="${signupHref('home_hero')}">Спробувати на 14 днів ${icon('arrow')}</a><p class="home-note home-hero-trial">Тест починається після підтвердження email. Картка не потрібна.</p></div><div class="home-hero-secondary"><a class="home-text-link" href="${propertyDirectoryPath}">Знайти свій тип об’єкта</a><a class="home-text-link" href="#pms">Спробувати календар</a></div></div><p class="home-note home-hero-ai"><a href="/hotel-ai-assistant">Внутрішній AI</a> доступний клієнтам в Україні. Гостьовий AI у розробці.</p></div>${renderHomePropertyTypes()}</div><nav class="home-quicklinks home-wrap" aria-label="Основні можливості"><a href="#pms">${icon('calendar')}Бронювання</a><a href="#features">${icon('handoff')}Можливості</a><a href="#integrations">${icon('channels')}Канали продажу</a><a href="#pricing">${icon('receipt')}Тарифи</a></nav></section>
+ return `<div class="homepage-2026" data-homepage="compact-v1" data-home-revision="property-types-v1"><section class="home-hero" aria-labelledby="home-title"><div class="home-wrap home-hero-grid"><div class="home-hero-copy"><h1 id="home-title">Операційна система на базі AI для сфери гостинності</h1><p class="home-lead">Керуйте бронюваннями, послугами, роботою команди й оплатами в одному місці.</p><div class="home-hero-actions"><a class="home-button" href="${signupHref('home_hero')}">Спробувати на 14 днів безкоштовно ${icon('arrow')}</a><a class="home-text-link" href="${propertyDirectoryPath}">Знайти свій тип об’єкта</a></div></div>${renderHomePropertyTypes()}</div><nav class="home-quicklinks home-wrap" aria-label="Основні можливості"><a href="#pms">${icon('calendar')}Бронювання</a><a href="#features">${icon('handoff')}Можливості</a><a href="#integrations">${icon('channels')}Канали продажу</a><a href="#pricing">${icon('receipt')}Тарифи</a></nav></section>
  <div class="home-cookie-slot" data-home-cookie-banner></div>
  ${renderHomeSystems()}
  ${homePropertyDirectory()}
  ${restoreSection(blocks.approach,'Ваш бізнес. Ваші правила. Ваш VDALO.','Почніть із процесу, який займає найбільше часу. Наприклад, узгодьте, хто підтверджує заїзд, хто перевіряє готовність номера та де команда бачить обидва статуси.')}
+ ${problems(blocks.problems)}
  ${restoreSection(blocks.products,'Створіть свою конфігурацію','Почніть із того, чим керуєте сьогодні. Оберіть модулі для щоденної роботи й додайте інші, коли відкриється нова адреса або послуга.')}
  ${restoreSection(blocks.direct,'Більше можливостей заробляти','Гість уже на вашому сайті. Дайте йому забронювати. Гість обирає житло й дати, а бронювання через модуль автоматично потрапляє в календар VDALO.')}
  ${renderHomeChannels()}
@@ -132,12 +144,12 @@ export function renderHomepage({featureVisual,night}){
  ${homeFeatureBand('ai','Керуйте бізнесом. Не кожною дрібницею.','Внутрішній AI-помічник доступний клієнтам в Україні окремо від базового тарифу. З його допомогою команда може знайти потрібну інформацію та підготувати наступну дію. Гостьовий AI у розробці.','/hotel-ai-assistant','Перевірити можливості внутрішнього AI')}
  ${restoreSection(blocks.journey,'Виконуйте обіцянки вдало')}
  ${homeFeatureBand('growth','Зростаєте ви. Зростає ваш VDALO.','Додали будиночок чи відкрили другу адресу? Додайте нову адресу до організації й надайте працівникам доступ відповідно до їхніх ролей. Підключайте потрібні модулі в міру зростання.','/hotel-multi-property','Переглянути сценарій для кількох адрес')}
- ${pricing()}
  <span id="next-step" class="home-anchor" aria-hidden="true"></span>${demonstration()} ${homeCalendar()}
  <div class="home-night" data-ui><p class="home-simulation-note">Інтерактивний приклад процесу. Події та суми наведені для демонстрації.</p> ${night}</div>
- ${restoreSection(blocks.founder,'Усе почалося з одного будиночка')}
  ${restoreSection(blocks.caseStudy,'Реальний досвід готельєрів')}
- ${start()} ${problems(blocks.problems)}
+ ${pricing()}
+ ${start()}
+ ${restoreSection(blocks.founder,'Усе почалося з одного будиночка')}
  <section class="home-section home-faq" id="faq" aria-labelledby="home-faq-title"><div class="home-wrap"><div><h2 id="home-faq-title">Відповідаємо на ваші запитання</h2>${picture('hero-hotel.webp','Затишний готельний номер у вечірньому світлі','width="1122" height="1402"')}</div><div class="home-faq-list">${questions.map(([q,a])=>`<details data-faq><summary>${q}${icon('arrow')}</summary><p>${a}</p></details>`).join('')}</div></div></section>
  ${renderHomepageGuide(request)}
  <section class="home-close" id="audit" aria-labelledby="home-close-title"><div class="home-wrap"><div><h2 id="home-close-title">Почніть роботу у VDALO</h2><p>Створіть обліковий запис і підтвердьте email. У тестовий період перевірте одну типову задачу вашого об’єкта.</p></div><div class="home-close-actions"><a class="home-button" href="${signupHref('home_final')}">Спробувати на 14 днів ${icon('arrow')}</a>${request('final','home-close-demo')}</div></div></section>

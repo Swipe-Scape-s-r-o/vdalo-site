@@ -46,6 +46,11 @@ test('all responsive candidates and slide destinations are served by the real ro
  const {status,html}=await renderRouteForReview('/');
  assert.equal(status,200);
  const slides=slidesFrom(html);
+ const directory=html.match(/<section class="home-section home-property-directory"[\s\S]*?<\/section>/)?.[0]??'';
+ const icons=[...directory.matchAll(/<span class="home-property-icon"><img\b[^>]*src="([^"]+)"[^>]*alt=""/g)].map(([,url])=>url);
+ assert.match(directory,/<h2 id="home-audience-title">[^<]+<\/h2>\s*<p>Від одного будиночка до мережі готелів/);
+ assert.equal(icons.length,slides.length);
+ for(const url of new Set(icons))assert.equal((await renderRouteForReview(url)).status,200,url);
  for(const slide of slides){
   for(const url of sources(slide.srcset)){
    const result=await renderRouteForReview(url);

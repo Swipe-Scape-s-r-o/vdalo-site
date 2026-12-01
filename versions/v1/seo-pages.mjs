@@ -24,6 +24,7 @@ import {hotelCasePreviews} from './hotel-case-previews.mjs';
 import {otaPayoutPreview} from './ota-payout-preview.mjs';
 import {signupHref,loginHref} from './signup-links.mjs';
 import {renderPageContext} from './page-context.mjs';
+import {renderProductRelatedGuide} from './related-guide.mjs';
 import {hotelSystems} from './hotel-systems.mjs';
 import {propertyTypes} from './property-types.mjs';
 import {productUpdatesPage} from './product-updates.mjs';
@@ -112,8 +113,9 @@ const pages={
    ['Команда та готовність номерів','Звіряйте статуси прибирання й передавайте задачі колегам.',commonLinks.operations[0],'Переглянути роботу команди','team'],
    ['Фінансовий облік','Перевіряйте нарахування, зафіксовані оплати та звіти.','/hotel-finance','Переглянути фінансовий облік','pay']
   ])],independentHotelWorkflow,...publicPropertyWorkflows,
-  ['ЗАПИТ ГОСТЯ','Від запиту на рецепції до виконаної задачі',`<div id="guest-request-workflow"><p>Гість просить додаткову постіль до 19:00. У списку бронювань знайдіть його запис і звірте номер та дати. За наявності модуля задач відповідальний працівник вручну записує виконавця й строк.</p>${productFigure(...pmsScreens.bookings)}<ol class="workflow-steps"><li><strong>Прийміть запит.</strong> Уточніть, що саме потрібно гостю і до якого часу.</li><li><strong>Передайте роботу.</strong> Працівник приймає задачу. Якщо не встигає, повідомляє рецепції новий строк.</li><li><strong>Закрийте запит після виконання.</strong> Рецепція звіряє результат і відповідає гостю. Якщо послуга платна, окремо перевіряє нарахування за правилами об’єкта.</li></ol><p><a href="/hotel-operations#operations-handoff">Як команда передає роботу між змінами</a></p></div>`]],
-  extra:`${section('','Поширені запитання про PMS VDALO',`<div class="product-release-faq"><details><summary>Із чого почати перевірку PMS?</summary><p>Виберіть часту задачу, наприклад перенесення заїзду. Перевірте, де адміністратор змінює дати, хто бачить новий запис і як наступна зміна дізнається, що робити далі. <a href="/hotel-booking-calendar#pms">Відкрити демо календаря</a>.</p></details><details><summary>Як перевірити доступність і вартість потрібних функцій?</summary><p>У <a href="/hotel-pms-modules">каталозі функцій</a> позначено доступні можливості, бета-сценарії та розробку. У <a href="/pricing">тарифах VDALO</a> можна звірити склад підписки й окремих платних модулів.</p></details><details><summary>Як перевірити роботу з моїми каналами бронювання?</summary><p>Підготуйте назву каналу, категорію номера й тариф. Перед запуском команда звірить сумісність і склад даних для вашого підключення. Із переліку можна почати на <a href="/integrations">сторінці інтеграцій</a>.</p></details></div>`)}${cta('Розберемо роботу вашого готелю','Розкажіть, що команда найчастіше звіряє вручну. Покажемо, як цей процес можна організувати у VDALO.','Обговорити мій процес')}`
+  ['ЗАПИТ ГОСТЯ','Від запиту на рецепції до виконаної задачі',`<div id="guest-request-workflow"><p>Гість просить додаткову постіль до 19:00. У списку бронювань знайдіть його запис і звірте номер та дати. За наявності модуля задач відповідальний працівник вручну записує виконавця й строк.</p>${productFigure(...pmsScreens.bookings)}<ol class="workflow-steps"><li><strong>Прийміть запит.</strong> Уточніть, що саме потрібно гостю і до якого часу.</li><li><strong>Передайте роботу.</strong> Працівник приймає задачу. Якщо не встигає, повідомляє рецепції новий строк.</li><li><strong>Закрийте запит після виконання.</strong> Рецепція звіряє результат і відповідає гостю. Якщо послуга платна, окремо перевіряє нарахування за правилами об’єкта.</li></ol><p><a href="/hotel-operations#operations-handoff">Як команда передає роботу між змінами</a></p></div>`],
+  ['','Поширені запитання про PMS VDALO',`<div class="product-release-faq"><details><summary>Із чого почати перевірку PMS?</summary><p>Виберіть часту задачу, наприклад перенесення заїзду. Перевірте, де адміністратор змінює дати, хто бачить новий запис і як наступна зміна дізнається, що робити далі. <a href="/hotel-booking-calendar#pms">Відкрити демо календаря</a>.</p></details><details><summary>Як перевірити доступність і вартість потрібних функцій?</summary><p>У <a href="/hotel-pms-modules">каталозі функцій</a> позначено доступні можливості, бета-сценарії та розробку. У <a href="/pricing">тарифах VDALO</a> можна звірити склад підписки й окремих платних модулів.</p></details><details><summary>Як перевірити роботу з моїми каналами бронювання?</summary><p>Підготуйте назву каналу, категорію номера й тариф. Перед запуском команда звірить сумісність і склад даних для вашого підключення. Із переліку можна почати на <a href="/integrations">сторінці інтеграцій</a>.</p></details></div>`]],
+  extra:cta('Розберемо роботу вашого готелю','Розкажіть, що команда найчастіше звіряє вручну. Покажемо, як цей процес можна організувати у VDALO.','Обговорити мій процес')
  },
  '/integrations':{
   title:'Інтеграції PMS з каналами бронювання | VDALO',
@@ -170,7 +172,7 @@ const pages={
      <li><strong>Перевірте наступну ніч.</strong> Звірте сусіднє бронювання та блокування. У прикладі номер 101 уже зайнятий на потрібну ніч, тож перевірте інші номери цієї категорії.</li>
      <li><strong>Погодьте умови з гостем.</strong> Якщо є вільний варіант, узгодьте номер і вартість додаткової ночі. Після зміни звірте дати в календарі й передайте їх наступній зміні.</li>
     </ol>
-    <p>У вебдемо можна відкрити навчальний запис, перемкнути тиждень і відфільтрувати джерела. <a href="#pms">Спробувати інтерактивний календар</a> · <a href="/hotel-front-desk#product-workflow-example">Переглянути сценарій рецепції</a></p>
+    <p>У вебдемо можна відкрити навчальний запис, перемкнути тиждень і відфільтрувати джерела. Дія «Перейти до дати» відкриває потрібний період навіть для заїзду більш ніж через 92 дні. <a href="#pms">Спробувати інтерактивний календар</a> · <a href="/hotel-front-desk#product-workflow-example">Переглянути сценарій рецепції</a></p>
    `,'calendar-extension-workflow'],
    ['ДЖЕРЕЛА БРОНЮВАНЬ','Прямі записи й бронювання з каналів',`<p>Рецепція веде прямі бронювання у VDALO. Записи із зовнішніх майданчиків надходять за погодженим сценарієм підключення. <a href="/hotel-channel-manager">Подивіться, як працює обмін із каналами</a>.</p><p>Якщо внутрішня доступність відрізняється від каналу, скористайтеся <a href="/blog/pms-booking-rizna-dostupnist">інструкцією зі звірки PMS і Booking.com</a>.</p><p>Шлях від сайту до робочого календаря описано в <a href="/cases/direct-bookings-calendar">кейсі прямих бронювань глемпінгу</a>.</p>`],
    ['','Поширені запитання про календар',`<div class="product-release-faq"><details><summary>Чи змінює демо мої бронювання?</summary><p>Демо використовує навчальні записи. У ньому можна змінювати тиждень, фільтрувати джерела й відкривати приклади бронювань.</p></details><details><summary>Що звірити перед продовженням проживання?</summary><p>Перевірте, чи вільний той самий номер до нової дати виїзду, чи немає наступної броні або блокування та чи погоджена ціна додаткової ночі.</p></details><details><summary>Де рецепція бачить інформацію для наступного заїзду?</summary><p>Відкрийте бронювання на потрібну дату та звірте номер, дати й статус. Подальші кроки описані на сторінці <a href="/hotel-check-in">підготовки до заселення</a>.</p></details></div>`]
@@ -293,7 +295,7 @@ const pages={
   extra:`${section('ДЛЯ КОМАНДИ ГОТЕЛЮ','Почнемо з вашого контексту',`<p>Якщо ви власник, керівник або працівник готелю, розкажіть, яка робота зараз забирає найбільше часу. Разом перевіримо, чи є доречний наступний крок.</p>`)}${cta('Обговорити процеси мого готелю','Коротко опишіть задачу. Контактні дані гостей не потрібні.','Обговорити процеси')}`
  },
  '/contact':{
-  title:'Контакти VDALO | Обговорити автоматизацію готелю',description:'Зв’яжіться з командою VDALO, щоб обговорити роботу готелю, потрібні модулі або сумісність сервісів. Для першої розмови не потрібні дані гостей чи доступи.',h1:'Поговорімо про роботу вашого готелю',lead:'Опишіть процес або питання, яке хочете розглянути. Ми уточнимо контекст і погодимо доречний наступний крок.',heroCta:'Залишити запит',heroSecondary:'Що підготувати до розмови',heroSecondaryHref:'#що-вказати-в-першому-зверненні',heroImage:'vdalo-hotel-contact.webp',heroAlt:'Гостя розмовляє з адміністраторкою біля стійки рецепції готелю',heroPosition:'62% center',
+  title:'Контакти VDALO | Обговорити автоматизацію готелю',description:'Зв’яжіться з командою VDALO, щоб обговорити роботу готелю, потрібні модулі або сумісність сервісів. Для першої розмови не потрібні дані гостей чи доступи.',eyebrow:'VDALO / ПІДТРИМКА',h1:'Контакти VDALO',lead:'Напишіть нам, якщо потрібна допомога з PMS або хочете обговорити підключення VDALO для свого об’єкта.',heroCta:'Надіслати запит',heroSecondary:'Способи зв’язку',heroSecondaryHref:'#підтримка-vdalo',heroImage:'vdalo-hotel-contact.webp',heroAlt:'Гостя розмовляє з адміністраторкою біля стійки рецепції готелю',heroPosition:'62% center',
   sections:[['ЗВ’ЯЗОК','З чим можна звернутися',cards([['Ручна робота','Розберемо повторюваний процес та його кроки.','#contact-request',''],['Тарифи й модулі','Уточнимо номерний фонд і потрібні інструменти.','/pricing','Переглянути тарифи'],['Сумісність сервісів','Перевіримо конкретний канал або обладнання.','/integrations','Переглянути інтеграції']])],
   ['ПЕРШЕ ЗВЕРНЕННЯ','Що підготувати',`<p>Достатньо назви об’єкта, кількості номерів і короткого опису задачі. Не надсилайте паролі, коди доступу, платіжні дані або документи гостей. Якщо ви знайшли помилку у статті, надішліть посилання на неї та джерело для перевірки.</p>`],
   ['КОНТАКТИ','Підтримка VDALO',`<ul><li>Telegram: <a href="https://t.me/vdalo_support">Написати нам</a></li><li>Телефон: <a href="tel:+380939082254">+380 93 908 22 54</a></li><li>Email: <a href="mailto:info@vdalo.tech">info@vdalo.tech</a></li></ul>`]],
@@ -310,13 +312,11 @@ const pages={
 
 Object.assign(pages, Object.fromEntries(productFeaturePages), bookingIntegrationPages);
 
-for(const {path,name,icon,title,description,lead,definition,scopeLink,features,workflowTitle,workflowFigure,figureIntro,steps,faq,resource,nextTitle,nextCopy,actions} of hotelSystems){
+for(const {path,name,icon,title,description,lead,definition,scopeLink,features,workflowTitle,workflowFigure,figureIntro,steps,faq,nextTitle,nextCopy,actions} of hotelSystems){
  const scope = scopeLink ? `<p><a href="${e(scopeLink[0])}">${e(scopeLink[1])}</a></p>` : '';
  const workflow = steps.map(([step,copy])=>`<li><strong>${e(step)}.</strong> ${e(copy)}</li>`).join('');
  const workflowVisual=(figureIntro?`<p>${e(figureIntro)}</p>`:'')+(workflowFigure?productFigure(...workflowFigure):'');
  const questions = faq.map(([question,answer])=>`<details><summary>${e(question)}</summary><p>${e(answer)}</p></details>`).join('');
- const otherSystems = hotelSystems.filter(system=>system.path!==path)
-  .map(system=>[system.path,system.name]);
  pages[path] = {
   title,description,lead,h1:name,eyebrow:'ОПЕРАЦІЙНА СИСТЕМА VDALO',
   ...actions,
@@ -327,62 +327,20 @@ for(const {path,name,icon,title,description,lead,definition,scopeLink,features,w
    ['ПРИКЛАД',e(workflowTitle),`${workflowVisual}<ol class="workflow-steps"${path==='/hotel-erp'?' id="erp-financial-flow"':''}>${workflow}</ol>${path==='/hotel-pms'?'<p><a href="/solutions#independent-hotel-workflow">Як незалежний готель готує номер до раннього заїзду</a></p>':''}`,'workflow-example'],
    ['','Поширені запитання',`<div class="product-release-faq">${questions}</div>`]
   ],
-  extra:`${cta(e(nextTitle),e(nextCopy),actions.demoLabel)}${relatedPages(path,[...otherSystems,resource,['/hotel-pms-modules','Функції та статуси модулів'],['/pricing','Тарифи VDALO']],false)}`
+  extra:cta(e(nextTitle),e(nextCopy),actions.demoLabel)
  };
 }
 
 const articleBridges={
- '/solutions':['Що таке PMS для готелю?','Пояснення основних функцій системи, розподілу ролей між PMS та іншими інструментами й питань перед вибором.','/blog/shcho-take-pms-dlya-gotelyu','Що таке PMS'],
- '/integrations':['Channel Manager чи iCal: як синхронізувати бронювання','Порівняйте типи обміну, напрямки даних, можливі затримки й перевірки перед підключенням.','/blog/channel-manager-ical-gotelyu','Порівняти iCal і Channel Manager'],
  '/pricing':['Як обрати PMS для готелю','Оцініть повну вартість, підтримку, потрібні процеси й інтеграції за єдиним чеклістом.','/blog/yak-obraty-pms-dlya-gotelyu','Відкрити чекліст вибору PMS'],
- '/hotel-booking-calendar':['Шахматка готелю: як читати календар номерів','Перевірте значення статусів, заїзди, виїзди й порядок дій команди при конфлікті бронювань.','/blog/shakhmatka-bronyuvan-gotelyu','Читати гід із шахматки'],
- '/hotel-check-in':['Що підготувати до приїзду гостя','Послідовність повідомлень, оплати, готовності номера, інструкцій і відповідальних за винятки.','/blog/pidhotovka-zaselennya-gostya','Переглянути план підготовки'],
- '/hotel-operations':['Як передавати статус готовності номера','Домовтеся про зрозумілі стани, відповідальних і передачу задач між прибиранням та рецепцією.','/blog/status-gotovnosti-nomera-housekeeping','Читати практичний гід'],
- '/hotel-automation':['Що автоматизувати в готелі першим','Оберіть повторювану задачу, зафіксуйте поточний порядок і перевірте один процес.','/blog/shcho-avtomatyzuvaty-v-goteli-pershym','Відкрити метод оцінювання'],
  '/sign-up':['Як обрати PMS перед стартом','Підготуйте питання для демонстрації й порівняйте системи за однаковими сценаріями.','/blog/yak-obraty-pms-dlya-gotelyu','Перейти до чекліста вибору'],
- '/guest-communication':['Що підготувати до приїзду гостя','Звірте зміст і час повідомлень, спосіб доступу та маршрут до людини, яка допоможе у винятковій ситуації.','/blog/pidhotovka-zaselennya-gostya','Переглянути план підготовки']
 };
 const seoRelatedPages={
- '/solutions':[
-  ['/hotel-booking-calendar','Календар бронювань для номерів і дат'],
-  ['/integrations','Перевірка каналів та інтеграцій'],
-  ['/blog/shcho-take-pms-dlya-gotelyu','Гід: що таке PMS для готелю']
- ],
- '/integrations':[
-  ['/hotel-booking-calendar','Календар бронювань і доступність номерів'],
-  ['/blog/channel-manager-ical-gotelyu','Порівняння Channel Manager та iCal'],
-  ['/cases/hotel-booking-reconciliation','Кейс зіставлення бронювань між системами']
- ],
  '/pricing':[
   ['/solutions','Можливості системи для готелю'],
   ['/integrations','Умови підключення каналів'],
   ['/blog/yak-obraty-pms-dlya-gotelyu','Чекліст вибору PMS для готелю'],
   ['/tools/pms-checklist/','Інтерактивний чекліст PMS']
- ],
- '/hotel-booking-calendar':[
-  ['/integrations','Канали та синхронізація бронювань'],
-  ['/blog/shakhmatka-bronyuvan-gotelyu','Практичний гід із шахматки'],
-  ['/cases/direct-bookings-calendar','Кейс прямих бронювань у календарі']
- ],
- '/hotel-check-in':[
-  ['/guest-communication','Інструкції та зв’язок із гостем'],
-  ['/blog/pidhotovka-zaselennya-gostya','План підготовки до заселення'],
-  ['/cases/night-self-checkin-germany','Кейс нічного самостійного заселення']
- ],
- '/hotel-operations':[
-  ['/hotel-booking-calendar','Календар бронювань і статуси номерів'],
-  ['/blog/status-gotovnosti-nomera-housekeeping','Гід зі статусів housekeeping'],
-  ['/cases/guest-services-glamping','Кейс роботи команди глемпінгу']
- ],
- '/guest-communication':[
-  ['/hotel-check-in','Підготовка до заїзду'],
-  ['/blog/pidhotovka-zaselennya-gostya','Повідомлення гостю до прибуття'],
-  ['/blog/qr-kartka-v-nomer-gotelyu','QR-картка з інформацією в номері']
- ],
- '/hotel-automation':[
-  ['/hotel-operations','Щоденні процеси команди'],
-  ['/blog/shcho-avtomatyzuvaty-v-goteli-pershym','Як обрати перший процес для автоматизації'],
-  ['/tools/hotel-profitability-calculator/','Калькулятор економіки готелю']
  ],
  '/sign-up':[
   ['/solutions','Можливості VDALO для готелю'],
@@ -405,33 +363,8 @@ Object.assign(seoRelatedPages, {
  '/updates':[['/about','Команда й підхід VDALO'],['/solutions','Можливості VDALO для вашого об’єкта'],['/blog','Практичні матеріали для готельєрів']],
  '/compare/pms-vs-excel':[['/tools/hotel-booking-calendar-excel/','Шахівниця Excel на тиждень'],['/blog/perehid-na-pms-bez-vtraty-danyh','Як підготувати перенесення даних']],
  '/help':[['/hotel-booking-calendar','Календар бронювань'],['/contact','Звернутися до команди VDALO']],
- '/solutions':[['/hotel-direct-booking','Віджет прямих бронювань'],['/hotel-channel-manager','Канали бронювання'],['/hotel-finance','Фінансовий облік'],['/hotel-site-builder','Створення сайту для об’єкта'],['/hotel-pms-modules','Статуси всіх функцій PMS']],
- '/integrations':[['/hotel-channel-manager','Обмін із каналами бронювання'],['/hotel-pms-migration','Імпорт і перехід з іншої PMS'],['/hotel-access-control','Кіоск, PIN і обладнання']],
  '/pricing':[['/hotel-pms-modules','Актуальні статуси модулів'],['/hotel-finance','Фінансовий облік'],['/hotel-tourist-tax','Туристичний збір у PMS'],['/hotel-multi-property','Кілька об’єктів і ролі']],
- '/hotel-booking-calendar':[['/hotel-direct-booking','Віджет прямих бронювань'],['/hotel-channel-manager','Канали бронювання'],['/hotel-revenue-management','Ціни та сезонні тарифи']],
- '/hotel-check-in':[['/hotel-guest-profile','Картка гостя й реєстрація'],['/hotel-access-control','Цифрове заселення й PIN'],['/hotel-pms-modules','Статуси функцій PMS']],
- '/hotel-operations':[['/hotel-housekeeping','Прибирання та готовність номера'],['/hotel-finance','Фінансовий облік'],['/hotel-pms-modules','Каталог функцій']],
- '/guest-communication':[['/hotel-guest-profile','Дані гостя й приватність'],['/hotel-guest-app','Сторінка гостя та QR'],['/hotel-ai-assistant','Різні статуси AI-помічників']],
- '/hotel-automation':[['/hotel-pms-modules','Доступні й майбутні модулі'],['/hotel-housekeeping','Автоматизація housekeeping'],['/hotel-energy-management','Керування енергією'],['/hotel-events','Події та оренда просторів']],
- '/hotel-direct-booking':[['/hotel-booking-calendar','Календар бронювань'],['/hotel-channel-manager','Канали продажу'],['/pricing','Тарифи VDALO']],
- '/hotel-finance':[['/hotel-tourist-tax','Туристичний збір'],['/hotel-prro','ПРРО: статус інтеграції'],['/hotel-booking-calendar','Календар бронювань'],['/pricing','Тарифи VDALO']],
  '/hotel-tourist-tax':[['/tourist-tax/','Довідник ставок за містами'],['/hotel-finance','Фінансовий облік PMS'],['/pricing','Тарифи й модулі']],
- '/hotel-channel-manager':[['/integrations','Інтеграції сервісів'],['/hotel-booking-calendar','Календар бронювань'],['/hotel-direct-booking','Прямі бронювання']],
- '/hotel-online-payments':[['/blog/pryami-bronyuvannya-ta-vidzhet-gotelyu','Як збільшити частку прямих бронювань'],['/tools/direct-booking-cost-calculator/','Калькулятор вартості прямого бронювання']],
- '/integrations/hotels24':[['/hotel-channel-manager#channel-sync-example','Як перевірити обмін із каналом продажу'],['/blog/hotel-channel-mix','Як обрати канали бронювання для готелю']],
- '/hotel-revenue-management':[['/hotel-booking-calendar','Календар бронювань'],['/hotel-channel-manager','Канали продажу'],['/pricing','Тарифи VDALO']],
- '/hotel-guest-profile':[['/hotel-check-in','Підготовка до заїзду'],['/guest-communication','Комунікація з гостем'],['/privacy','Політика приватності']],
- '/hotel-housekeeping':[['/hotel-operations','Операційні процеси'],['/hotel-booking-calendar','Календар бронювань'],['/hotel-pms-modules','Статуси функцій PMS']],
- '/hotel-access-control':[['/hotel-check-in','Підготовка до заїзду'],['/hotel-guest-profile','Картка гостя'],['/hotel-pms-modules','Статуси функцій PMS']],
- '/hotel-pms-modules':[['/solutions','Можливості VDALO'],['/pricing','Тарифи й умови'],['/integrations','Інтеграції сервісів'],['/hotel-ai-assistant','AI-помічники'],['/hotel-guest-app','Guest App і QR'],['/hotel-pms-migration','Перехід із PMS'],['/hotel-events','Події та оренда просторів'],['/hotel-energy-management','Керування енергією'],['/hotel-prro','ПРРО та фіскалізація'],['/hotel-site-builder','Сайт об’єкта й власний домен'],['/hotel-multi-property','Кілька об’єктів і ролі']],
- '/hotel-ai-assistant':[['/guest-communication','Комунікація з гостями'],['/hotel-pms-modules','Статуси функцій PMS'],['/hotel-multi-property','Ролі та доступи']],
- '/hotel-guest-app':[['/guest-communication','Комунікація з гостем'],['/hotel-check-in','Підготовка до заїзду'],['/tools/qr-studio/','QR Studio']],
- '/hotel-pms-migration':[['/integrations','Інтеграції'],['/hotel-channel-manager','Канали бронювання'],['/hotel-booking-calendar','Календар бронювань']],
- '/hotel-site-builder':[['/hotel-pms-modules','Дорожня карта функцій'],['/pricing','Тарифи']],
- '/hotel-multi-property':[['/hotel-operations','Операційні процеси'],['/hotel-finance','Фінансовий облік'],['/pricing','Тарифи']],
- '/hotel-energy-management':[['/hotel-access-control','Цифрове заселення'],['/hotel-operations','Операційні процеси'],['/hotel-pms-modules','Статуси функцій']],
- '/hotel-prro':[['/hotel-finance','Фінансовий облік'],['/hotel-tourist-tax','Туристичний збір'],['/hotel-pms-modules','Статуси функцій']],
- '/hotel-events':[['/hotel-finance','Фінансовий облік'],['/hotel-operations','Операційні процеси'],['/pricing','Тарифи']]
 });
 function relatedPages(pathname, links=seoRelatedPages[pathname], relativeFeatureLinks=true){
  if(!links?.length)return '';
@@ -439,12 +372,7 @@ function relatedPages(pathname, links=seoRelatedPages[pathname], relativeFeature
 }
 function articleBridge(pathname){const [heading,copy,href,label]=articleBridges[pathname];return `<section class="seo-section seo-article-bridge"><div class="seo-content"><p class="eyebrow">ПРАКТИЧНИЙ ГІД</p><div class="seo-article-bridge-card"><div><h2>${e(heading)}</h2><p>${e(copy)}</p></div><a href="${e(href)}">${e(label)} <span aria-hidden="true">↗</span></a></div></div></section>`;}
 const practicalGuides={
- '/solutions':['Виберіть процес для першої перевірки',['Запишіть подію, що запускає роботу.','Назвіть дані, ролі та ручні кроки між початком і результатом.','Перевірте, як команда обробляє скасування, затримку або помилку.']],
  '/pricing':['Порахуйте повну вартість однакового сценарію',['Внесіть однакову кількість номерів і період у кожну пропозицію.','Окремо запишіть підписку, модулі, підключення, сторонні сервіси й обладнання.','Перевірте невідомі рядки у письмових умовах до рішення.']],
- '/hotel-booking-calendar':['Звірте один запис у календарі',['Порівняйте номер, дати, джерело та статус із початковим бронюванням.','Змініть дати або скасуйте тестовий запис і перевірте оновлення.','Передайте зміну наступній ролі та зафіксуйте, де видно результат.']],
- '/hotel-check-in':['Побудуйте послідовність до прибуття',['Визначте, які дані потрібні до заїзду та хто їх перевіряє.','Перевірте інструкцію, статус оплати й готовність номера окремо.','Передбачте ручний контакт, якщо дані неповні або гість прибуває пізніше.']],
- '/guest-communication':['Перевірте повідомлення на винятках',['Зіставте текст із поточними датами, часом і правилами об’єкта.','Перевірте, чи зміна бронювання оновлює інструкцію.','Для скарги або проблеми з доступом передбачте передачу працівнику.']],
- '/hotel-automation':['Виміряйте процес до малого пілоту',['Зафіксуйте ручні переходи, типовий час і виправлення до змін.','Задайте контрольний сценарій та очікуваний результат.','Після пілоту порівняйте однакові випадки й опишіть винятки.']],
  '/about':['Перевірте, чи сторінка пояснює підхід',['Зіставте описаний досвід із конкретними кейсами та авторськими матеріалами.','Розрізняйте досвід команди, приклад і виміряний результат клієнта.','Перейдіть до процесу або кейсу, який відповідає вашому запиту.']],
  '/contact':['Підготуйте короткий запит',['Назвіть об’єкт і повторювану задачу.','Опишіть поточний сервіс або обладнання, якщо це стосується запиту.','Не додавайте паролі, документи гостей чи платіжні дані.']],
  '/sign-up':['Підготуйте доступ до реєстрації',['Вкажіть назву об’єкта й email, до якого маєте доступ.','Підтвердьте адресу з листа перед входом у кабінет.','Після створення перевірте доступність модулів та умови тарифу.']],
@@ -584,7 +512,7 @@ function productSectionLinks(links,hasVisual){
  return `<nav class="seo-task-links" aria-label="Сценарії на цій сторінці">${links.map(([href,label])=>`<a href="${e(href)}">${e(label)}</a>`).join('')}</nav>`;
 }
 
-function pageContent(config,pathname,hasVisual){
+function pageContent(config,pathname,hasVisual,relatedContent){
  const primary=config.heroPrimaryHref
   ?`<a class="button" href="${e(config.heroPrimaryHref)}" data-location="seo-page">${e(config.heroCta)} <span aria-hidden="true">↗</span></a>`
   :auditButton(config.heroCta||'Обговорити мій процес',config.heroKind||'audit',config.h1,config.formContext);
@@ -603,7 +531,7 @@ function pageContent(config,pathname,hasVisual){
   : visual
    ? `<figure class="seo-hero-visual design-archviz">${visual}</figure>`
    : `<figure class="seo-hero-visual${config.heroPortrait?' seo-hero-portrait':''}" style="--hero-position:${e(config.heroPosition||'center')}"><img src="/assets/${e(config.heroImage)}" width="${e(config.heroWidth||1536)}" height="${e(config.heroHeight||1024)}" alt="${e(config.heroAlt)}" title="${e(config.heroAlt)}" fetchpriority="high"></figure>`;
- return `<section class="seo-hero"><div class="seo-wrap seo-hero-grid"><div class="seo-hero-copy"><p class="eyebrow${mark ? ' seo-design-kicker' : ''}">${mark}${e(config.eyebrow||'VDALO / ДЛЯ ГОТЕЛЮ')}</p><h1>${e(config.h1)}</h1><p class="seo-lead">${e(config.lead)}</p>${config.status?`<p class="seo-status-pill"><span>СТАТУС</span>${e(config.status)}</p>`:''}${config.previewNote?`<p class="product-release-preview-note">${e(config.previewNote)}</p>`:''}<div class="seo-hero-actions">${primary}<a class="seo-secondary" href="${e(config.heroSecondaryHref||'/solutions')}">${e(config.heroSecondary||'Переглянути можливості')} <span aria-hidden="true">${focusHeroSecondary?'↓':'↗'}</span></a></div>${productSectionLinks(config.sectionLinks,hasVisual)}</div>${heroVisual}</div></section>${config.embedded?.()||''}<div class="seo-wrap">${body}${briefSection(config)}${articleBridges[pathname]?articleBridge(pathname):''}${config.extra||''}${guideHtml}${renderPageContext(pathname)}${relatedPages(pathname)}</div>`;
+ return `<section class="seo-hero"><div class="seo-wrap seo-hero-grid"><div class="seo-hero-copy"><p class="eyebrow${mark ? ' seo-design-kicker' : ''}">${mark}${e(config.eyebrow||'VDALO / ДЛЯ ГОТЕЛЮ')}</p><h1>${e(config.h1)}</h1><p class="seo-lead">${e(config.lead)}</p>${config.status?`<p class="seo-status-pill"><span>СТАТУС</span>${e(config.status)}</p>`:''}${config.previewNote?`<p class="product-release-preview-note">${e(config.previewNote)}</p>`:''}<div class="seo-hero-actions">${primary}<a class="seo-secondary" href="${e(config.heroSecondaryHref||'/solutions')}">${e(config.heroSecondary||'Переглянути можливості')} <span aria-hidden="true">${focusHeroSecondary?'↓':'↗'}</span></a></div>${productSectionLinks(config.sectionLinks,hasVisual)}</div>${heroVisual}</div></section>${config.embedded?.()||''}<div class="seo-wrap">${body}${briefSection(config)}${articleBridges[pathname]?articleBridge(pathname):''}${pathname==='/integrations'?partnerIntegrationBridge:''}${relatedContent}${config.extra||''}${guideHtml}${renderPageContext(pathname)}${relatedPages(pathname)}</div>`;
 }
 
 const productSectionIcons = {
@@ -626,7 +554,7 @@ function briefSection(config) {
  return section(label,e(title),body,id,true);
 }
 
-function productPageContent(config, pathname, hasVisual) {
+function productPageContent(config, pathname, hasVisual, relatedContent) {
  const [parentHref,parentLabel]=config.parent;
  const action=placement=>`<a class="button" href="${e(config.ctaHref||'/contact')}" data-location="product-page" data-cta-placement="${placement}" data-cta-label="${e(config.cta)}"${config.contactInterest ? ` data-open="audit" data-interest="${e(config.contactInterest)}" data-form-context="property-workflow"` : ''}>${e(config.cta)} <span aria-hidden="true">↗</span></a>`;
  const exampleId=config.exampleId||'product-workflow-example';
@@ -647,7 +575,7 @@ function productPageContent(config, pathname, hasVisual) {
   ? section('',e(config.table.title),`${config.table.note?`<p class="seo-note">${e(config.table.note)}</p>`:''}<div class="seo-brief-table" role="region" aria-label="${e(config.table.title)}" tabindex="0"><table class="product-release-table" aria-label="${e(config.table.title)}"><thead><tr>${config.table.columns.map(column=>`<th scope="col">${e(column)}</th>`).join('')}</tr></thead><tbody>${config.table.rows.map(([label,...cells])=>`<tr><th scope="row">${e(label)}</th>${cells.map(cell=>`<td>${e(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,exampleId,true)
   : section('ПРИКЛАД',e(config.example[0]),`${exampleFigure}<ol${stepClass}>${steps.map(step=>`<li>${Array.isArray(step) ? `<strong>${e(step[0])}</strong> ${e(step[1])}` : e(step)}</li>`).join('')}</ol>${exampleLink}`,exampleId,true);
  const faq=section('','Часті запитання',`<div class="product-release-faq">${config.faq.map(([question,answer])=>`<details><summary>${e(question)}</summary><p>${e(answer)}</p></details>`).join('')}</div>`);
- const links=relatedPages(null,config.links,false);
+ const links=relatedContent?'':relatedPages(null,config.links,false);
  const previewNote=config.previewNote?`<p class="product-release-preview-note">${e(config.previewNote)}</p>`:'';
  const breadcrumbs=`<nav class="product-release-breadcrumb" aria-label="Навігаційний ланцюжок"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="${e(parentHref)}">${e(parentLabel)}</a><span aria-hidden="true">/</span><span aria-current="page">${e(config.breadcrumbLabel || config.h1)}</span></nav>`;
  const art = propertyArt(pathname);
@@ -656,7 +584,7 @@ function productPageContent(config, pathname, hasVisual) {
   : art
   ? `<figure class="product-release-stage product-release-stage-property">${art}</figure>`
   : `<div class="product-release-stage product-release-stage-icon" aria-hidden="true">${pageMark(pathname, '', {hero:true})}</div>`;
- return `<section class="seo-hero product-release-hero"><div class="seo-wrap">${breadcrumbs}<div class="product-release-hero-grid"><div>${previewNote}<h1>${e(config.h1)}</h1><p class="seo-lead">${e(config.lead)}</p><div class="seo-hero-actions">${action('hero')}${secondary}</div>${productSectionLinks(config.sectionLinks,hasVisual)}</div>${visual}</div></div></section><div class="seo-wrap product-release-body"><div class="product-release-example">${example}</div><div class="product-release-details">${sections}</div>${briefSection(config)}${renderPageContext(pathname)}${faq}<div class="product-release-action">${config.contactContext?`<p class="product-release-preparation">${e(config.contactContext)}</p>`:''}${action('final')}</div>${links}</div>`;
+ return `<section class="seo-hero product-release-hero"><div class="seo-wrap">${breadcrumbs}<div class="product-release-hero-grid"><div>${previewNote}<h1>${e(config.h1)}</h1><p class="seo-lead">${e(config.lead)}</p><div class="seo-hero-actions">${action('hero')}${secondary}</div>${productSectionLinks(config.sectionLinks,hasVisual)}</div>${visual}</div></div></section><div class="seo-wrap product-release-body"><div class="product-release-example">${example}</div><div class="product-release-details">${sections}</div>${briefSection(config)}${renderPageContext(pathname)}${faq}${relatedContent}<div class="product-release-action">${config.contactContext?`<p class="product-release-preparation">${e(config.contactContext)}</p>`:''}${action('final')}</div>${links}</div>`;
 }
 
 export function seoRoutes(){return [...Object.keys(pages),...Object.keys(productReleasePages),'/partners'];}
@@ -673,8 +601,15 @@ export function renderSeoPage(pathname,{preview=false}={}){
  const draftVisual=preview?pmsDraftPreviews.get(pathname):undefined;
  const visual=pmsPageVisuals.get(pathname);
  const hasVisual=Boolean(draftVisual||visual);
+ const guide=renderProductRelatedGuide(pathname,Boolean(product));
+ let example='';
+ if(hasVisual){
+  const content=draftVisual?renderDraftPmsExample(draftVisual):productFigure(...visual.figure)+`<p>${e(visual.note)}</p>`;
+  example=section('',e((draftVisual||visual).heading),content,'pms-visual-example',true);
+ }
+ const relatedContent=guide?`${example}${guide}`:'';
  let html=renderPage({origin,full:true,showMerchantDetails:pathname==='/contact'});
- html=html.replace(/<main id="main">[\s\S]*?<\/main>/,()=>`<main id="main" class="seo-page">${product?productPageContent(config,pathname,hasVisual):pageContent(config,pathname,hasVisual)}</main>`);
+ html=html.replace(/<main id="main">[\s\S]*?<\/main>/,()=>`<main id="main" class="seo-page">${product?productPageContent(config,pathname,hasVisual,relatedContent):pageContent(config,pathname,hasVisual,relatedContent)}</main>`);
  html=html.replace(/<title>[\s\S]*?<\/title>/,`<title>${e(config.title)}</title>`)
   .replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="${e(config.description)}">`)
   .replace(/<meta property="og:title" content="[^"]*">/,`<meta property="og:title" content="${e(config.title)}">`)
@@ -685,12 +620,7 @@ export function renderSeoPage(pathname,{preview=false}={}){
   .replace('</head>',`<link rel="stylesheet" href="/seo-pages.css?v=${assetVersion('seo-pages.css')}">${pageIconPath(pathname) || config.heroPreview ? pageDesignStyles : ''}${pathname==='/hotel-channel-manager'?`<script src="/channel-catalog.js?v=${assetVersion('channel-catalog.js')}" defer></script>`:''}</head>`)
   .replace(/<nav id="navigation"[\s\S]*?<\/nav>/,nav=>nav.replace(/href="#([^"]+)"/g,'href="/#$1"'))
   .replace(/<footer[\s\S]*?<\/footer>/,footer=>footer.replace(/href="#([^"]+)"/g,'href="/#$1"'));
- if(hasVisual){
-  const content=draftVisual?renderDraftPmsExample(draftVisual):productFigure(...visual.figure)+`<p>${e(visual.note)}</p>`;
-  const example=section('',e((draftVisual||visual).heading),content,'pms-visual-example',true);
-  html=html.replace('</main>',()=>`<div class="seo-wrap pms-visual-wrap">${example}</div></main>`);
- }
- if(pathname==='/integrations')html=html.replace('</main>',`${partnerIntegrationBridge}</main>`);
+ if(example&&!guide)html=html.replace('</main>',()=>`<div class="seo-wrap pms-visual-wrap">${example}</div></main>`);
  if(preview)html=html.replace(/<link rel="canonical"[^>]*>|<meta property="og:url"[^>]*>|<script type="application\/ld\+json">[\s\S]*?<\/script>/g,'');
  return html;
 }

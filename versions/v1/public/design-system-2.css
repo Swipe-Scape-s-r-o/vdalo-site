@@ -48,6 +48,8 @@
  .ds2 .related-guide-groups{grid-template-columns:1fr}
  .ds2 .related-guide .related-guide-action{display:flex;width:100%}
 }
+.ds2 :is(.seo-wrap,.article-body,.case-reading-column,.tool-wrap) > .related-guide{width:min(970px,100%)}
+.ds2 .related-guide-anchor{display:block;height:0;scroll-margin-top:12px}
 .ds2 .demo-next-step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,290px);align-items:center;gap:16px 32px;margin-top:24px;padding:clamp(18px,3vw,30px);border:1px solid #e6d7e3;border-radius:20px;background:#fff;color:#39233e}
 .ds2 .demo-next-step h3{margin:0 0 8px;font-size:clamp(1.2rem,2.4vw,1.55rem);line-height:1.2}
 .ds2 .demo-next-step p{margin:0;color:#544b55;font-size:.95rem;line-height:1.55}

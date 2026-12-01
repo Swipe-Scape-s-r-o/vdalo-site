@@ -9,7 +9,6 @@ const frontDesk = '/hotel-front-desk';
 const checkIn = '/hotel-check-in';
 const access = '/hotel-access-control';
 const properties = '/hotel-multi-property';
-const availabilityGuide = '/blog/pms-booking-rizna-dostupnist';
 const bookingGuide = '/blog/yak-pidkliuchyty-booking-com-do-pms';
 
 export const productReleasePages = {
@@ -31,7 +30,6 @@ export const productReleasePages = {
     lead: 'Якщо гість приїхав пізно, він може почати оформлення на кіоску. На погодженому пристрої перевірте гостьовий екран і спосіб виклику чергового. Порядок видачі ключа команда погоджує окремо.',
     parent: [checkIn, 'Підготовка до заїзду'],
     sources: [checkIn, access],
-    links: [[checkIn + '#arrival-handoff', 'Що надіслати гостю до приїзду'], [access, 'Як організувати доступ до номера'], ['/hotel-online-payments', 'Як гість може сплатити заздалегідь у віджеті']],
     cta: 'Перевірити сумісність кіоска',
     heroSecondary: ['#product-workflow-example', 'Переглянути навчальний заїзд'],
     sections: [
@@ -57,7 +55,6 @@ export const productReleasePages = {
     lead: 'Гість телефонує щодо передоплати або заїзду. Відкрийте його бронювання у VDALO й звірте дати, статус і зафіксовану оплату, перш ніж підтвердити домовленість.',
     parent: [solutions, 'Можливості VDALO'],
     sources: [calendar, '/hotel-operations'],
-    links: [[calendar+'#calendar-extension-workflow', 'Перевірка дат у планері'], ['/hotel-guest-profile', 'Картка гостя та історія проживань'], ['/hotel-operations#operations-handoff', 'Як передати задачу між змінами'], [checkIn, 'Підготовка до заїзду'], ['/hotel-housekeeping#housekeeping-turnaround', 'Перевірка готовності номера']],
     cta: 'Перейти до самореєстрації',
     ctaHref: '/sign-up',
     heroSecondary: [calendar + '#pms', 'Спробувати демо календаря'],
@@ -94,7 +91,6 @@ export const productReleasePages = {
     lead: 'У п’ятницю звільняються відразу кілька будиночків. У календарі VDALO видно, хто приїде далі, де гість забронював і яке житло команда має підготувати першим.',
     parent: [propertyDirectoryPath, 'Типи об’єктів'],
     sources: [solutions, '/cases/direct-bookings-calendar'],
-    links: [[channels, 'Як працює обмін із каналами'], ['/hotel-direct-booking', 'Прямі бронювання з власного сайту'], ['/hotel-site-builder#website-property-types', 'Створення сайту для глемпінгу чи котеджу'], ['/tools/glamping-season-planner/', 'Розрахувати план сезону глемпінгу'], ['/cases/direct-bookings-calendar', 'Кейс глемпінгу з прямими бронюваннями']],
     cta: 'Обговорити мій глемпінг',
     contactInterest: 'Глемпінг · бронювання й підготовка будиночків',
     heroSecondary: ['#glamping-weekend', 'Подивитися сценарій на вихідні'],
@@ -128,7 +124,6 @@ export const productReleasePages = {
     lead: 'Різні адреси. Один календар заїздів. Коли виїзд і новий заїзд заплановані в один день, звірте у VDALO, яку квартиру має підготувати команда і яку інструкцію надіслати гостю.',
     parent: [propertyDirectoryPath, 'Типи об’єктів'],
     sources: [solutions, properties],
-    links: [[properties, 'Кілька об’єктів і ролі команди'], ['/hotel-guest-app', 'Гостьова сторінка й інструкції'], ['/hotel-housekeeping', 'Прибирання та готовність житла'], ['/hotel-site-builder#website-property-types', 'Як створити сайт для апартаментів'], ['/hotel-multi-property#owner-portfolio-workflow', 'Сценарій для керуючої компанії']],
     cta: 'Обговорити мої апартаменти',
     contactInterest: 'Апартаменти · бронювання та підготовка житла за різними адресами',
     heroSecondary: ['#apartments-addresses', 'Подивитися приклад для двох адрес'],
@@ -166,7 +161,6 @@ export const productReleasePages = {
     lead: 'Бронювання з підключеного Booking.com видно в календарі VDALO поруч із прямими записами. Рецепція відкриває картку й звіряє номер, дати та статус бронювання.',
     parent: [integrations, 'Інтеграції'],
     sources: [integrations, bookingGuide, channels],
-    links: [[channels, 'Як працює Channel Manager VDALO'], [calendar + '#pms', 'Демо календаря бронювань'], [bookingGuide, 'Порядок підключення Booking.com'], [availabilityGuide, 'Дії при різній доступності в PMS і Booking.com']],
     cta: 'Обговорити підключення Booking.com',
     heroSecondary: ['#product-workflow-example', 'Подивитися приклад підключення'],
     exampleId: 'product-workflow-example',
@@ -210,7 +204,6 @@ export const productReleasePages = {
     lead: 'Щоб бронювання Airbnb потрапило до потрібної квартири або будинку, зіставте перше оголошення з адресою у VDALO. Потім відкрийте контрольний запис і звірте, які дані надійшли.',
     parent: [integrations, 'Інтеграції'],
     sources: [integrations, channels, '/hotel-guest-profile'],
-    links: [[integrations, 'Інтеграції VDALO'], ['/blog/channel-manager-ical-gotelyu', 'Обмін через iCal і Channel Manager'], ['/hotel-guest-profile', 'Картка гостя']],
     cta: 'Обговорити підключення Airbnb',
     heroSecondary: ['#product-workflow-example', 'Як звірити оголошення'],
     sections: [
@@ -243,7 +236,6 @@ export const productReleasePages = {
     lead: 'Підключення Vrbo перевіряли на контрольному об’єкті. Для вашого будинку зіставте одне оголошення, виберіть дати й перевірте, де воно з’являється в пошуку та як запис потрапляє в календар VDALO.',
     parent: [integrations, 'Інтеграції'],
     sources: [integrations, channels],
-    links: [[channels, 'Керування каналами'], [calendar, 'Календар бронювань']],
     cta: 'Обговорити підключення Vrbo',
     heroSecondary: ['#product-workflow-example', 'Переглянути приклад звірки будинку'],
     sections: [
@@ -276,7 +268,6 @@ export const productReleasePages = {
     lead: 'Почніть із перевірки пропозиції в Google. Звірте об’єкт, ціну й сторінку після переходу. Підключення перевіряли на контрольному об’єкті. Для вашого готелю чи будинку формат показу залежить від налаштувань.',
     parent: [integrations, 'Інтеграції'],
     sources: [integrations, channels],
-    links: [[integrations, 'Інтеграції VDALO'], ['/hotel-direct-booking', 'Як працюють прямі бронювання']],
     cta: 'Обговорити підключення Google',
     heroSecondary: ['#product-workflow-example', 'Переглянути шлях гостя з Google'],
     sections: [
@@ -308,7 +299,6 @@ export const productReleasePages = {
     lead: 'Гість не бачить вільного номера на майданчику? Після сигналу «Канал не продає» повторіть пошук на ті самі дати. Звірте категорію, ціну й правила продажу, а результат передайте відповідальному.',
     parent: [channels, 'Керування каналами'],
     sources: [channels, integrations],
-    links: [[channels, 'Як працює Channel Manager VDALO'], [channels + '#sales-channel-catalog','Знайти канал у каталозі'], [availabilityGuide, 'Що робити, коли доступність різниться']],
     cta: 'Обговорити контроль моїх каналів',
     heroSecondary: ['#product-workflow-example', 'Переглянути приклад перевірки сигналу'],
     sections: [
@@ -343,7 +333,6 @@ export const productReleasePages = {
     lead: 'Задайте нижню й верхню ціну для автоматичного режиму та перевірте результат на одній даті. Ручні зміни контролює команда. Автопілот ціни в Україні проходить бета-тестування.',
     parent: ['/hotel-revenue-management', 'Керування тарифами'],
     sources: ['/hotel-revenue-management', '/hotel-pms-modules'],
-    links: [['/hotel-revenue-management', 'Базові й похідні тарифи'], [calendar, 'Календар бронювань']],
     cta: 'Уточнити участь у бета-тестуванні',
     heroSecondary: ['#product-workflow-example', 'Переглянути приклад зміни ціни'],
     sections: [

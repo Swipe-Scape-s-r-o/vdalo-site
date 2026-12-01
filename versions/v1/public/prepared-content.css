@@ -25,6 +25,53 @@
 .prepared-anchor{display:block;position:relative;scroll-margin-top:7rem;height:0}
 .prepared-service{max-width:960px;margin:0 auto 3rem;padding:1rem 1.25rem 0}
 .prepared-service>section{max-width:76ch}
+.service-layout{--service-grid-gap:clamp(.85rem,2vw,1.35rem);--service-inset:clamp(1.1rem,3vw,2rem);display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(1.35rem,3.8vw,3rem);max-width:1060px;margin:0 auto 3rem}
+.service-layout .service-section{max-width:none;width:100%;margin:0;padding:0;border-bottom:0}
+.service-section>h2,.service-section-group h2,.service-panel>h2{max-width:32ch;margin-bottom:.6rem}
+.service-layout .service-section>p{margin-top:0}
+.service-layout .service-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--service-grid-gap);max-width:none;list-style:none;padding:0;margin:1.15rem 0 0}
+.service-layout .service-card,.service-layout .service-panel,.service-section-group>section{min-width:0;margin:0;padding:var(--service-inset);border:1px solid #e8dbe5;border-radius:20px;background:#fff}
+.service-card{display:flex;flex-direction:column;align-items:flex-start;gap:.45rem}
+.service-card-icon{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#f8e6f0;color:#7a2d59;margin-bottom:.3rem}
+.service-card h3{margin:0;font-size:1.2rem}
+.service-card p{flex:1;margin:0;font-size:1rem}
+.service-card-link{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;max-width:100%;font-weight:700;line-height:1.35}
+.service-card-link .ui-icon{flex:0 0 1rem;width:1rem;height:1rem}
+.contact-details-grid,.service-group-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--service-grid-gap)}
+.service-layout .contact-checklist,.service-layout .contact-order-links{list-style:none;padding:0}
+.service-layout .contact-checklist li,.contact-safety{display:flex;gap:.6rem;align-items:flex-start;padding:0}
+.contact-checklist .ui-icon,.contact-safety .ui-icon{flex:0 0 1.15rem;width:1.15rem;height:1.15rem;margin-top:.32rem;color:#8d2861}
+.contact-example,.contact-safety{padding:.85rem 1rem;border-radius:12px;background:#f8edf3}
+.contact-example h3{margin:0}
+.contact-example p{margin:.35rem 0 0}
+.contact-order-links a{display:inline-flex;align-items:center;min-height:44px}
+.service-layout .contact-request{width:100%;max-width:none;margin:0 0 .25rem;padding:var(--service-inset);border:1px solid #e5cadc}
+.contact-request .button{gap:.65rem}
+.contact-request .ui-icon{width:1.2rem;height:1.2rem}
+.contact-layout,.seo-wrap:has(>.contact-layout)>.prepared-shortcuts{max-width:1060px}
+.seo-wrap:has(>.contact-layout)>.prepared-shortcuts{padding-inline:0;margin-bottom:1.75rem}
+.seo-page:has(.contact-layout) .seo-hero{padding-block:clamp(1.75rem,4vw,3.75rem)}
+.seo-page:has(.contact-layout) .seo-hero h1{letter-spacing:-.03em}
+@media(min-width:761px){
+ .seo-page:has(.contact-layout) .seo-hero-visual{aspect-ratio:1.65;max-height:340px}
+}
+.service-section-group>section{scroll-margin-top:7rem}
+.service-section-group>section>p:last-child{margin-bottom:0}
+.service-group-feature>section{border-top:3px solid #d87ba9;background:#fff9fc}
+.service-group-links>section{background:#f8edf3}
+.service-group-links ul{display:flex;flex-wrap:wrap;gap:.45rem 1.25rem;list-style:none;max-width:none;padding:0;margin-bottom:0}
+.service-group-links li{margin:0;padding:0}
+.service-group-links a{display:inline-flex;align-items:center;min-height:44px}
+.service-layout :is(.service-panel,.contact-request,[tabindex]){scroll-margin-top:7rem}
+@media(max-width:720px){
+ .service-layout .service-card-grid,.contact-details-grid,.service-group-split{grid-template-columns:minmax(0,1fr)}
+ .contact-channels .service-card{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:.8rem}
+ .contact-channels .service-card-icon{grid-row:1/4;align-self:start;margin-bottom:0}
+ .contact-channels .service-card :is(h3,p,a){grid-column:2;justify-self:start}
+ .service-layout .contact-request .button{margin-top:.65rem}
+ .seo-wrap:has(>.contact-layout)>.prepared-shortcuts{gap:.4rem;margin-bottom:1.15rem}
+ .seo-wrap:has(>.contact-layout)>.prepared-shortcuts a{font-size:.875rem;padding-inline:.65rem}
+}
 .prepared-service>#місія-візія-та-цінності{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(20px,4vw,36px);max-width:none;padding:clamp(20px,4vw,36px);border:1px solid #e9dee3;border-top:3px solid #ff92bd;border-radius:20px;background:#fff9fc;scroll-margin-top:12px}
 #місія-візія-та-цінності h2{grid-column:1/-1;margin-bottom:1.15rem}
 #місія-візія-та-цінності h3{margin:0 0 .35rem;font-size:1.08rem}
@@ -100,3 +147,9 @@
  .prepared-copy pre{font-size:.8rem;padding:1rem}
 }
 @media(prefers-reduced-motion:reduce){.prepared-copy *{scroll-behavior:auto}}
+.prepared-qr>.related-guide{margin-top:1.75rem;padding:clamp(1rem,3vw,1.75rem);border:1px solid #e6d7e3;border-top:3px solid #c96591;border-radius:20px;background:#fff;color:#39233e}
+.prepared-qr>.related-guide h2{margin:0 0 .75rem;font-size:clamp(1.35rem,3vw,1.8rem);line-height:1.2}
+.prepared-qr>.related-guide p{margin:0;line-height:1.65}
+.prepared-qr>.related-guide a{color:#682749;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.prepared-qr>.related-guide a:focus-visible{outline:2px solid #80335a;outline-offset:3px}
+.prepared-qr .related-guide-anchor{display:block;height:0;scroll-margin-top:12px}
