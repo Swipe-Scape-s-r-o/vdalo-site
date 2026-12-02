@@ -7,6 +7,7 @@ import {assetVersion} from '../assets.mjs';
 import {getTouristTaxPlace} from '../tourist-tax-data.mjs';
 import {signupHref} from '../signup-links.mjs';
 import {renderContactBody} from './contact-layout.mjs';
+import {readerContentsCount} from '../editorial-layout.mjs';
 import {elements,hasClass,inner,outer,textOf,escapeHtml as e,replaceInner,replaceOuter,editElements} from './html-fragments.mjs';
 
 export const revisionDate='2026-10-23';
@@ -133,7 +134,7 @@ function reviseArticle(html,page){
  html=replaceInner(html,body,preserveAnchors(inner(html,body),`<div class="prepared-copy prepared-article">${localLinks(rendered.html)}</div>`));
  const links=rendered.toc.map(([heading,id])=>`<a href="#${e(id)}">${e(heading)}</a>`).join('');
  html=editElements(html,node=>node.tag==='nav'&&node.attrs['aria-label']==='Зміст матеріалу',(_fragment,node)=>`<nav aria-label="Зміст матеріалу">${links}</nav>`);
- html=editElements(html,node=>hasClass(node,'reader-contents-count'),()=>`<span class="reader-contents-count">${rendered.toc.length} розділів <span aria-hidden="true">⌄</span></span>`);
+ html=editElements(html,node=>hasClass(node,'reader-contents-count'),()=>readerContentsCount(rendered.toc.length));
  html=editElements(html,node=>hasClass(node,'reader-duration'),()=>`<span class="reader-duration">${page.minutes} хв читання</span>`);
  // Keep the original publication date. Only this new substantive revision changes
  // dateModified; the server schema builder reconciles the article graph afterwards.
@@ -149,7 +150,7 @@ function reviseCase(html,page){
  html=editElements(html,node=>hasClass(node,'case-metrics-section'),()=> '');
  const links=rendered.toc.map(([heading,id])=>`<a href="#${e(id)}">${e(heading)}</a>`).join('');
  html=editElements(html,node=>node.tag==='nav'&&node.attrs['aria-label']==='Зміст матеріалу',()=>`<nav aria-label="Зміст матеріалу">${links}</nav>`);
- html=editElements(html,node=>hasClass(node,'reader-contents-count'),()=>`<span class="reader-contents-count">${rendered.toc.length} розділів <span aria-hidden="true">⌄</span></span>`);
+ html=editElements(html,node=>hasClass(node,'reader-contents-count'),()=>readerContentsCount(rendered.toc.length));
  html=editElements(html,node=>hasClass(node,'reader-duration'),()=>`<span class="reader-duration">${page.minutes} хв читання</span>`);
  return updateRevisionDate(html,page);
 }

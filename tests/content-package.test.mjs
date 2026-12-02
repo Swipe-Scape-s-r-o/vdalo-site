@@ -13,6 +13,19 @@ const rendered=async route=>{if(!cache.has(route))cache.set(route,await renderRo
 const meta=(html,key)=>elements(html).filter(n=>n.tag==='meta'&&(n.attrs.name===key||n.attrs.property===key)).map(n=>n.attrs.content);
 const withoutSiteOffer=html=>editElements(html,node=>node.tag==='dialog'&&node.attrs.id==='home-trial-offer',()=>'');
 
+test('mobile contents are available in the article and case headers before the cover',async()=>{
+ for(const route of ['/blog/shcho-take-pms-dlya-gotelyu','/blog/qr-kody-dlya-goteliv','/cases/direct-bookings-calendar']){
+  const {html}=await rendered(route);
+  const nodes=elements(html);
+  const menus=nodes.filter(node=>hasClass(node,'reader-mobile-contents'));
+  assert.equal(menus.length,1,route);
+  assert.ok(hasClass(menus[0].parent,'article-header'),route);
+  const anchors=nodes.filter(node=>node.tag==='a'&&node.start>menus[0].start&&node.end<menus[0].end);
+  assert.ok(anchors.length>0,route);
+  for(const anchor of anchors)assert.ok(nodes.some(node=>node.attrs.id===anchor.attrs.href.slice(1)),anchor.attrs.href);
+ }
+});
+
 test('all 70 complete revisions render with one H1, matching metadata and preserved index policy',async()=>{
  assert.equal(preparedPages.length,70);
  assert.equal(new Set(preparedPages.map(p=>p.title)).size,70);

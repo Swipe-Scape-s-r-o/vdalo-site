@@ -26,6 +26,7 @@
 .editorial-reading .reader-contents nav a:hover{background:#f2e9ef;color:var(--reader-ink)}
 .editorial-reading .reader-back{display:flex;align-items:center;min-height:44px;margin-top:18px;padding-top:14px;border-top:1px solid var(--reader-line);color:var(--reader-accent);font-size:13px;text-decoration:none;font-weight:650}
 .editorial-reading .reader-mobile-contents{display:none}
+.editorial-reading .article-header .reader-mobile-contents{margin:0 0 16px}
 .editorial-reading .article-body,.editorial-reading .case-content{min-width:0;width:100%;max-width:720px;color:#514651;font-size:17px;line-height:1.85;overflow-wrap:break-word}
 .editorial-reading .article-body p,.editorial-reading .case-prose p{margin:0 0 20px}.editorial-reading .article-body>section,.editorial-reading .case-section{scroll-margin-top:104px}
 .editorial-reading .article-body h2,.editorial-reading .case-section h2{max-width:32ch;margin:44px 0 18px;color:var(--reader-ink);font-size:28px;font-weight:720;line-height:1.25;letter-spacing:-.025em;overflow-wrap:break-word}

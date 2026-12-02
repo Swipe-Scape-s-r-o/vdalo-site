@@ -416,6 +416,7 @@ if(calendarNode) {
  const details=document.getElementById('reservation-detail');
  let week=0;
  let channel='all';
+ const statusFilter=document.querySelector('[data-calendar-status]');
  let selectedId=null;
  const monthNames=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
  const startDate=new Date();startDate.setHours(0,0,0,0);
@@ -447,14 +448,17 @@ if(calendarNode) {
   track('calendar_reservation_view',{sample_id:item.id});
  };
  const applyFilter=()=>{
+  const status=statusFilter?.value;
   grid.querySelectorAll('[data-reservation]').forEach(button=>{
-   const hidden=channel!=='all'&&button.dataset.channel!==channel;
+   const hidden=(channel!=='all'&&button.dataset.channel!==channel)||(Boolean(status)&&button.dataset.status!==status);
    button.classList.toggle('is-filtered',hidden);
    button.setAttribute('aria-hidden',String(hidden));
    button.tabIndex=hidden?-1:0;
+   if(hidden&&button.dataset.reservation===selectedId){
+    button.setAttribute('aria-pressed','false');
+    clearDetails();
+   }
   });
-  const selected=calendar.weeks[week].find(item=>item.id===selectedId);
-  if(selected&&channel!=='all'&&selected.channel!==channel) clearDetails();
  };
  function bindReservations() {
   grid.querySelectorAll('[data-reservation]').forEach(button=>button.addEventListener('click',()=>{
@@ -469,16 +473,19 @@ if(calendarNode) {
    const button=document.createElement('button');button.type='button';button.className=`reservation ${item.channel}`;
    button.style.gridColumn=`${item.start+2} / span ${item.nights}`;button.style.gridRow=String(item.room+2);
    button.dataset.reservation=item.id;button.dataset.channel=item.channel;button.setAttribute('aria-pressed','false');
+   if(calendar.compact)button.dataset.status=item.status;
    const dates=reservationDates(item);
    const description=document.createElement('span');description.hidden=true;description.id=`reservation-description-${item.id}`;
    description.textContent=`Номер ${calendar.rooms[item.room][0]}, ${dates.arrival} до ${dates.departure}`;
    button.setAttribute('aria-describedby',description.id);
-   const name=document.createElement('span');name.textContent=item.label;
+   const name=document.createElement('span');
+   name.textContent=calendar.compact ? {direct:'Пряме',online:'Онлайн'}[item.channel] : item.label;
    const state=document.createElement('small');state.textContent=item.status;
    button.append(name,' ',state,description);reservations.append(button);
   });
   grid.append(reservations);
   document.querySelectorAll('[data-day]').forEach(day=>{const date=dateAt(week,Number(day.dataset.day));day.textContent=String(date.getDate());const weekday=day.parentElement.querySelector('[data-day-weekday]');weekday.textContent=new Intl.DateTimeFormat('uk-UA',{weekday:'short'}).format(date).replace('.','');});
+  if(calendar.compact)grid.querySelector('[data-day="0"]').parentElement.classList.toggle('today',week===0);
   document.getElementById('calendar-period').textContent=dateRange(dateAt(week),dateAt(week,6));
   document.querySelector('[data-week=previous]').disabled=week===0;
   document.querySelector('[data-week=next]').disabled=week===calendar.weeks.length-1;
@@ -490,9 +497,11 @@ if(calendarNode) {
   applyFilter();track('calendar_filter',{channel});
  }));
  document.querySelectorAll('[data-week]').forEach(button=>button.addEventListener('click',()=>{
-  week=Math.max(0,Math.min(calendar.weeks.length-1,week+(button.dataset.week==='next'?1:-1)));
+  const action=button.dataset.week;
+  week=action==='today'?0:Math.max(0,Math.min(calendar.weeks.length-1,week+(action==='next'?1:-1)));
   showWeek();track('calendar_week_change',{week});
  }));
+ statusFilter?.addEventListener('change',applyFilter);
  showWeek();
 }
 

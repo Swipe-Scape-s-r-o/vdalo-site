@@ -23,22 +23,40 @@ export function trustStrip() {
  return `<section class="trust-strip" aria-labelledby="case-proof-title"><div class="wrap"><div class="trust-strip-heading"><p class="eyebrow">КЕЙС · НІМЕЧЧИНА</p><h2 id="case-proof-title">Гості заселяються після закриття рецепції</h2><p>Міський готель на 31 номер залишив наявну систему бронювання та додав цифровий сценарій пізнього заїзду.</p></div><article class="trust-case-feature"><figure class="trust-case-image"><img src="${assetUrl('case-evening-reception.jpg')}" width="1536" height="1024" alt="Редакційна ілюстрація пізнього самостійного заселення в готель" loading="lazy" decoding="async"></figure><div class="trust-case-content"><div class="trust-strip-inner"><article class="trust-metric"><strong>1–2 гості</strong><span>заселяються пізно за добу</span></article><article class="trust-metric"><strong>31 номер</strong><span>у міському готелі</span></article><article class="trust-metric"><strong>Поруч</strong><span>із наявною системою бронювання</span></article></div><div class="trust-case-summary"><p>Цифровий сценарій допомагає заселити гостя після закриття рецепції. Фактичний процес залежить від обладнання та правил готелю.</p><a class="trust-case-link" href="/cases/night-self-checkin-germany">Читати кейс нічного заселення <span aria-hidden="true">↗</span></a></div></div></article></div></section>`;
 }
 
-function bookingBars(dateAt) {
- return experience.calendar.weeks[0].map(x=>`<button type="button" class="reservation ${x.channel}" style="grid-column:${x.start+2} / span ${x.nights};grid-row:${x.room+2}" data-reservation="${x.id}" data-channel="${x.channel}" aria-pressed="false" aria-describedby="reservation-description-${x.id}"><span>${e(x.label)}</span> <small>${e(x.status)}</small><span id="reservation-description-${x.id}" hidden>Номер ${experience.calendar.rooms[x.room][0]}, ${dateAt(x.start)} до ${dateAt(x.start+x.nights)}</span></button>`).join('');
+function bookingBars(rooms,bookings,dateAt,compact) {
+ return bookings.map(x=>`<button type="button" class="reservation ${x.channel}" style="grid-column:${x.start+2} / span ${x.nights};grid-row:${x.room+2}" data-reservation="${x.id}" data-channel="${x.channel}"${compact ? ` data-status="${e(x.status)}"` : ''} aria-pressed="false" aria-describedby="reservation-description-${x.id}"><span>${e(compact ? (x.channel==='direct' ? 'Пряме' : 'Онлайн') : x.label)}</span> <small>${e(x.status)}</small><span id="reservation-description-${x.id}" hidden>Номер ${rooms[x.room][0]}, ${dateAt(x.start)} до ${dateAt(x.start+x.nights)}</span></button>`).join('');
 }
-export function calendar({embedded=false,signupSource}={}) {
+
+export function renderCalendarPlanner({compact=false,reveal=false}={}) {
+ const rooms=compact ? experience.calendar.rooms.slice(0,4) : experience.calendar.rooms;
+ const weeks=experience.calendar.weeks.map(week=>week.filter(item=>item.room<rooms.length));
  const start=new Date();start.setHours(0,0,0,0);
  const dateAt=offset=>{const date=new Date(start);date.setDate(date.getDate()+offset);return date;};
  const dates=Array.from({length:7},(_,i)=>dateAt(i));
  const last=dates[6];
  const months=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
  const period=start.getMonth()===last.getMonth()?`${start.getDate()} до ${last.getDate()} ${months[last.getMonth()]} ${last.getFullYear()}`:`${start.getDate()} ${months[start.getMonth()]} до ${last.getDate()} ${months[last.getMonth()]} ${last.getFullYear()}`;
- const data=JSON.stringify(experience.calendar).replace(/</g,'\\u003c');
+ const data=JSON.stringify({rooms,weeks,compact}).replace(/</g,'\\u003c');
+ const today=compact ? '<button class="calendar-today" type="button" data-week="today">Сьогодні</button>' : '';
+ const statuses=[...new Set(weeks.flat().map(item=>item.status))];
+ const filters=compact
+  ? `<label class="calendar-status-filter"><span>Статус</span><select data-calendar-status><option value="">Усі статуси</option>${statuses.map(status=>`<option value="${e(status)}">${e(status)}</option>`).join('')}</select></label>`
+  : '<div class="calendar-filters" role="group" aria-label="Канал бронювання"><button type="button" data-filter="all" aria-pressed="true">Усі бронювання</button><button type="button" data-filter="direct" aria-pressed="false">Прямі</button><button type="button" data-filter="online" aria-pressed="false">Онлайн-канали</button></div>';
+ return `<div class="calendar-shell"${reveal?' data-reveal':''}><div class="calendar-topbar"><div class="calendar-brand">${brand(86)}<span>${compact ? 'Планер' : 'Календар бронювань'}</span></div><span class="demo-pill">ДЕМО</span></div><div class="calendar-toolbar"><div class="calendar-period"><button type="button" data-week="previous" aria-label="Попередній демонстраційний тиждень" disabled>‹</button><strong id="calendar-period" aria-live="polite">${period}</strong><button type="button" data-week="next" aria-label="Наступний демонстраційний тиждень">›</button>${today}</div>
+  ${filters}</div>
+  <p class="calendar-scroll-hint"><span aria-hidden="true">↔</span> Проведіть календар убік, щоб побачити решту дат</p>
+  <div class="calendar-scroll" tabindex="0" role="region" aria-label="Календар бронювань. На вузькому екрані прокрутіть горизонтально."><div class="reservation-grid" id="reservation-grid"><div class="grid-corner">${compact ? 'Номери' : 'Номер / категорія'}</div>${dates.map((date,i)=>`<div class="grid-day ${i===0?'today':''}" style="grid-column:${i+2};grid-row:1"><span data-day-weekday="${i}">${new Intl.DateTimeFormat('uk-UA',{weekday:'short'}).format(date).replace('.','')}</span><strong data-day="${i}">${date.getDate()}</strong></div>`).join('')}${rooms.map(([number,type],i)=>`<div class="grid-room" style="grid-column:1;grid-row:${i+2}"><strong>${number}</strong><span>${type}</span></div>${dates.map((_,d)=>`<div class="grid-cell" style="grid-column:${d+2};grid-row:${i+2}" aria-hidden="true"></div>`).join('')}`).join('')}${bookingBars(rooms,weeks[0],offset=>{const date=dateAt(offset);return `${date.getDate()} ${months[date.getMonth()]}`;},compact)}</div></div><div class="reservation-detail" id="reservation-detail" aria-live="polite"><span class="detail-symbol" aria-hidden="true">+</span><div><strong>Оберіть бронювання у календарі.</strong><p>Побачте зв’язок дат, номера, каналу й статусу.</p></div><span class="detail-demo">Інтерактивний приклад</span></div><div class="calendar-bottom">${compact
+   ? '<span><i class="calendar-status-confirmed"></i>Підтверджено</span><span><i class="calendar-status-arrival"></i>Очікується заїзд</span><span><i class="calendar-status-stay"></i>Гість проживає</span>'
+   : '<span><i class="legend-direct"></i>Пряме бронювання</span><span><i class="legend-online"></i>Онлайн-канал</span><span>Дата, номер, статус і наступний крок</span>'}</div></div>
+  <script type="application/json" id="calendar-data">${data}</script>`;
+}
+
+export function calendar({embedded=false,signupSource}={}) {
  const intro=embedded
   ? '<div class="pms-intro"><h2>Спробуйте календар бронювань</h2><div><p class="large-copy">Відкрийте бронювання номера 101, перемкніть тиждень і спробуйте фільтр «Прямі».</p><p class="demo-disclaimer">Демонстраційні дані. Ваші бронювання не змінюються.</p></div></div>'
   : `<div class="pms-intro"><div>${label('01 / ЯК ПРАЦЮЄ СИСТЕМА')}<h2>Бронювання, дати й номери в одному календарі.</h2></div><div><p class="large-copy">${e(conversion.pms.lead)}</p><p class="demo-disclaimer">Інтерактивний демонстраційний календар із прикладами бронювань.</p></div></div>`;
  const nextStep=signupSource ? renderDemoNextStep(signupSource,'Створіть своє тестове бронювання','У тестовому кабінеті додайте один номер або будиночок, створіть бронювання й звірте дати та статус у календарі.') : '';
- return `<section class="section pms-section${embedded?' seo-calendar-demo':''}" id="pms" tabindex="-1"><div class="wrap">${intro}<div class="calendar-shell"${embedded?'':' data-reveal'}><div class="calendar-topbar"><div class="calendar-brand">${brand(86)}<span>Календар бронювань</span></div><span class="demo-pill">ДЕМО</span></div><div class="calendar-toolbar"><div class="calendar-period"><button type="button" data-week="previous" aria-label="Попередній демонстраційний тиждень" disabled>‹</button><strong id="calendar-period" aria-live="polite">${period}</strong><button type="button" data-week="next" aria-label="Наступний демонстраційний тиждень">›</button></div><div class="calendar-filters" role="group" aria-label="Канал бронювання"><button type="button" data-filter="all" aria-pressed="true">Усі бронювання</button><button type="button" data-filter="direct" aria-pressed="false">Прямі</button><button type="button" data-filter="online" aria-pressed="false">Онлайн-канали</button></div></div><p class="calendar-scroll-hint"><span aria-hidden="true">↔</span> Проведіть календар убік, щоб побачити решту дат</p><div class="calendar-scroll" tabindex="0" role="region" aria-label="Календар бронювань. На вузькому екрані прокрутіть горизонтально."><div class="reservation-grid" id="reservation-grid"><div class="grid-corner">Номер / категорія</div>${dates.map((date,i)=>`<div class="grid-day ${i===0?'today':''}" style="grid-column:${i+2};grid-row:1"><span data-day-weekday="${i}">${new Intl.DateTimeFormat('uk-UA',{weekday:'short'}).format(date).replace('.','')}</span><strong data-day="${i}">${date.getDate()}</strong></div>`).join('')}${experience.calendar.rooms.map(([number,type],i)=>`<div class="grid-room" style="grid-column:1;grid-row:${i+2}"><strong>${number}</strong><span>${type}</span></div>${dates.map((_,d)=>`<div class="grid-cell" style="grid-column:${d+2};grid-row:${i+2}" aria-hidden="true"></div>`).join('')}`).join('')}${bookingBars(offset=>{const date=dateAt(offset);return `${date.getDate()} ${months[date.getMonth()]}`;})}</div></div><div class="reservation-detail" id="reservation-detail" aria-live="polite"><span class="detail-symbol" aria-hidden="true">+</span><div><strong>Оберіть бронювання у календарі.</strong><p>Побачте зв’язок дат, номера, каналу й статусу.</p></div><span class="detail-demo">Інтерактивний приклад</span></div><div class="calendar-bottom"><span><i class="legend-direct"></i>Пряме бронювання</span><span><i class="legend-online"></i>Онлайн-канал</span><span>Дата, номер, статус і наступний крок</span></div></div>${embedded?'':`<div class="pms-benefits">${conversion.pms.benefits.map(([x,y],i)=>`<div>${icon(['calendar','key','team'][i],'feature-icon')}<h3>${x}</h3><p>${y}</p></div>`).join('')}</div>`}${nextStep}</div><script type="application/json" id="calendar-data">${data}</script></section>`;
+ return `<section class="section pms-section${embedded?' seo-calendar-demo':''}" id="pms" tabindex="-1"><div class="wrap">${intro}${renderCalendarPlanner({reveal:!embedded})}${embedded?'':`<div class="pms-benefits">${conversion.pms.benefits.map(([x,y],i)=>`<div>${icon(['calendar','key','team'][i],'feature-icon')}<h3>${x}</h3><p>${y}</p></div>`).join('')}</div>`}${nextStep}</div></section>`;
 }
 
 function hotelProblems() {
@@ -136,13 +154,15 @@ function rolesAndFit() {
   const screenshotUrl=assetUrl(filename);
   const steps=role.items.map(([title,copy])=>`<li><strong>${e(title)}</strong> ${e(copy)}</li>`).join('');
   return `<div class="role-panel" role="tabpanel" id="role-panel-${role.id}" aria-labelledby="role-tab-${role.id}" tabindex="0" ${i?'hidden':''}>
-   <div><h3>${e(role.title)}</h3><p>${e(role.copy)}</p></div>
+   <div class="role-panel-summary"><h3>${e(role.title)}</h3><p>${e(role.copy)}</p></div>
    <figure class="role-screenshot">
     <img src="${e(screenshotUrl)}" width="1119" height="659" loading="lazy" decoding="async" alt="${e(imageAlt)}">
     <figcaption><span>${e(imageTitle)} у PMS VDALO. Дані демоготелю.</span><a href="${e(screenshotUrl)}" aria-label="Відкрити повний розмір. ${e(imageTitle)}">Відкрити повний розмір ${icon('arrow','button-arrow')}</a></figcaption>
    </figure>
-   <ol class="role-panel-steps" role="list">${steps}</ol>
-   <a class="role-panel-link" href="${e(href)}">${e(linkText)} ${icon('arrow','button-arrow')}</a>
+   <div class="role-panel-actions">
+    <ol class="role-panel-steps" role="list">${steps}</ol>
+    <a class="role-panel-link" href="${e(href)}">${e(linkText)} ${icon('arrow','button-arrow')}</a>
+   </div>
   </div>`;
  }).join('');
  const formats=site.audiences.map(([title,copy],i)=>`<details><summary>${icon(['building','home','globe','channels'][i])}<span>${e(title)}</span><span class="fit-plus" aria-hidden="true">+</span></summary><p>${e(copy)}</p></details>`).join('');
