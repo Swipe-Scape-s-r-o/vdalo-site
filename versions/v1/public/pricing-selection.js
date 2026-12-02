@@ -1,6 +1,9 @@
-import {pricingPropertyTypes, pricingQuantityLimit, pricingEstimate, readPricingQuantity, pricing2027Presets, pricing2027Quote, pricingMoney} from './pricing-2027-model.js';
+const modelUrl = new URL('./pricing-2027-model.js', import.meta.url);
+const modelVersion = new URL(import.meta.url).searchParams.get('model');
+if (modelVersion) modelUrl.searchParams.set('v', modelVersion);
+const {pricingPropertyTypes, pricingQuantityLimit, pricingEstimate, readPricingQuantity, pricing2027Presets, pricing2027Quote, pricingMoney, pricing2027Modules} = await import(modelUrl.href);
 
-const form = document.querySelector('[data-price-selection]');
+const form = globalThis.document?.querySelector('[data-price-selection]');
 if (form) initPricingSelection(form);
 
 function initPricingSelection(form) {
@@ -74,7 +77,9 @@ function initPricingSelection(form) {
   consult.hidden = !estimate?.personal;
   large.hidden = !estimate || estimate.personal || estimate.units <= 150;
   if (handoff) {
-   updateModules(estimate && !estimate.personal ? {units:estimate.units,type:type.id} : null);
+   updateModules(estimate && !estimate.personal ? {
+    units:estimate.units,type:type.id,propertyLabel:selected.textContent,quantity:first,extraQuantity:hasExtra ? second : null
+   } : null);
    handoff.hidden = !estimate || estimate.personal;
    if (!handoff.hidden) setText(handoff, `${selected.textContent} · ${unitsLabel(estimate.units)} · Базова PMS ${amount(estimate.monthly)}`);
   }
@@ -162,8 +167,8 @@ function initPricingModules(section) {
  const lines = section.querySelector('[data-quote-lines]');
  const total = section.querySelector('[data-quote-total]');
  const totalLabel = section.querySelector('[data-quote-total-label]');
- const equivalent = section.querySelector('[data-quote-equivalent]');
- const currency = section.querySelector('[data-quote-usd]');
+ const request = section.querySelector('[data-price-request]');
+ const requestFields = request.querySelector('fieldset');
  let context;
 
  function updateQuote() {
@@ -178,17 +183,26 @@ function initPricingModules(section) {
    }
    if (option.checked) selection[option.value] = count ? readPricingQuantity(count.value) : 1;
   }
-  if (!context) return;
+  if (!context) {
+   requestFields.disabled = true;
+   return;
+  }
   const months = Number(period.value);
+  const periodSuffix = months===1 ? '/міс' : ` за ${months} міс.`;
   const quote = pricing2027Quote({...context,selection,months});
+  const preset = pricing2027Presets.find(item=>item.id===presets.find(radio=>radio.checked)?.value);
+  request.elements.property_type.value = context.propertyLabel;
+  request.elements.units.value = context.units;
+  request.elements.pain.value = quote ? pricingRequestSummary(context,selection,preset,quote) : '';
+  requestFields.disabled = !quote;
   for (const preset of pricing2027Presets) {
    const presetQuote = pricing2027Quote({...context,selection:Object.fromEntries(preset.modules.map(id=>[id,1])),months});
-   section.querySelector(`[data-preset-rate="${preset.id}"]`).textContent = pricingMoney(presetQuote.monthlyCents,presetQuote.monthlyUsd)+'/міс';
+   section.querySelector(`[data-preset-rate="${preset.id}"]`).textContent = pricingMoney(presetQuote.totalCents)+periodSuffix;
   }
   const descriptions = quote ? [
-   ['Базова PMS'+(quote.periodDiscount && quote.baseCents ? ` · знижка ${quote.periodDiscount}%` : ''), pricingMoney(quote.baseCents)],
-   ...quote.lines.map(line=>[line.name,pricingMoney(line.uah*100,line.usd)]),
-   ...(quote.moduleDiscountCents ? [[`Знижка на модулі ${quote.modulePercent}%`,'−'+pricingMoney(quote.moduleDiscountCents)]] : [])
+   ['Базова PMS'+(quote.periodDiscount && quote.baseCents ? ` · знижка ${quote.periodDiscount}%` : ''), pricingMoney(quote.baseCents*months)],
+   ...quote.lines.map(line=>[line.name,pricingMoney(line.cents*months)]),
+   ...(quote.moduleDiscountCents ? [[`Знижка на модулі ${quote.modulePercent}%`,'−'+pricingMoney(quote.moduleDiscountCents*months)]] : [])
   ] : [];
   lines.replaceChildren(...descriptions.map(([label,price])=>{
    const row = document.createElement('div');
@@ -200,10 +214,7 @@ function initPricingModules(section) {
    return row;
   }));
   totalLabel.textContent = months===1 ? 'Разом за місяць' : `Разом за ${months} місяців`;
-  total.textContent = quote ? pricingMoney(quote.totalCents,quote.totalUsd) : 'Вкажіть цілу кількість для вибраних модулів';
-  equivalent.hidden = !quote || months===1;
-  equivalent.textContent = quote && months>1 ? `Місячний еквівалент: ${pricingMoney(quote.monthlyCents,quote.monthlyUsd)}` : '';
-  currency.hidden = !quote?.monthlyUsd;
+  total.textContent = quote ? pricingMoney(quote.totalCents) : 'Вкажіть цілу кількість для вибраних модулів';
  }
 
  section.addEventListener('change',event=>{
@@ -217,7 +228,7 @@ function initPricingModules(section) {
     const preset = pricing2027Presets.find(item=>item.id===radio.value);
     radio.checked = selected.length===preset.modules.length && selected.every(id=>preset.modules.includes(id));
    }
-  }
+  } else if (target !== period && !target.matches('[data-quote-count]')) return;
   updateQuote();
  });
  section.addEventListener('input',event=>{
@@ -230,4 +241,22 @@ function initPricingModules(section) {
   hint.hidden = !!context;
   updateQuote();
  };
+}
+
+export function pricingRequestSummary({type,propertyLabel,quantity,extraQuantity}, selection, preset, quote) {
+ const property = pricingPropertyTypes.find(item=>item.id===type);
+ const modules = quote.lines.map(({id,name})=>{
+  const count = pricing2027Modules.find(item=>item.id===id).count;
+  return count ? `${name} × ${selection[id]}` : name;
+ });
+ return [
+  'Заявка на підключення з калькулятора тарифів VDALO',
+  `Об’єкт: ${propertyLabel}`,
+  `${property.quantity}: ${quantity}`,
+  extraQuantity===null ? '' : `${property.extra || property.optional}: ${extraQuantity}`,
+  `Набір: ${preset?.name || 'Свій набір'}`,
+  `Модулі: ${modules.join(', ') || 'Лише базова PMS'}`,
+  `Період оплати: ${quote.months} міс.`,
+  `Попередня вартість за період: ${pricingMoney(quote.totalCents)}`,
+ ].filter(Boolean).join('\n');
 }

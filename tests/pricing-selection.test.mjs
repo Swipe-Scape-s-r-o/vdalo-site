@@ -51,34 +51,47 @@ test('home and pricing expose one photo-based selector and keep the live checkou
   assert.match(html,/pricing-selection\.js\?v=/);
   if (route==='/pricing') {
    assert.match(html,/<h1 id="price-selection-title">Розрахуйте вартість VDALO<\/h1>/);
-   assert.ok(nodes.some(node=>node.attrs.id==='pricing-modules'));
+   const modules=nodes.find(node=>node.attrs.id==='pricing-modules');
+   const request=nodes.find(node=>node.tag==='form'&&Object.hasOwn(node.attrs,'data-price-request'));
+   assert.ok(modules && request && modules.start<request.start && request.end<modules.end);
+   assert.ok(checkout.end<=request.start || request.end<=checkout.start);
+   assert.equal(request.attrs.method,'post');
+   assert.match(request.attrs.action,/^\/(?:v1\/)?api\/leads\/audit$/);
+   assert.equal(request.attrs['data-kind'],'contact');
+   const fields=nodes.filter(node=>node.tag==='input'&&request.start<node.start&&node.end<request.end);
+   assert.deepEqual(fields.filter(node=>Object.hasOwn(node.attrs,'required')).map(node=>node.attrs.name),['name','contact','consent']);
+   assert.deepEqual(fields.filter(node=>node.attrs.type==='hidden').map(node=>node.attrs.name),['property_type','units','pain']);
   }
  }
 });
 
-test('2027 quotes charge addons for a single Free unit and keep dollars separate', ()=>{
+test('2027 quotes charge addons for a single Free unit and include Channel Manager in the UAH total', ()=>{
  const quote=(units,type,selection,months=1)=>pricing2027Quote({units,type,selection,months});
  const one=quote(1,'cabins',{booking:1});
  assert.equal(one.baseCents,0);
  assert.equal(one.totalCents,49000);
  assert.equal(quote(2,'cabins',{'guest-app':1}).totalCents,10000);
+ assert.equal(quote(1,'cabins',{channels:1}).totalCents,53528);
  const direct=quote(6,'cabins',{booking:1,website:1});
  assert.equal(direct.totalCents,167800);
  assert.equal(direct.moduleDiscountCents,5200);
  const channels=quote(6,'cabins',{booking:1,website:1,channels:1});
- assert.equal(channels.totalCents,216800);
- assert.equal(channels.totalUsd,6);
+ assert.equal(channels.totalCents,243968);
  assert.equal(channels.moduleDiscountCents,direct.moduleDiscountCents);
  const config={booking:1,website:1};
  assert.equal(quote(15,'hotel',config,6).totalCents,1242600);
  assert.equal(quote(15,'hotel',config,12).totalCents,2416800);
- assert.equal(quote(6,'cabins',{channels:1},6).totalUsd,36);
- assert.equal(quote(3,'hotel',{spa:3}).lines[0].uah,539);
- assert.equal(quote(3,'hotel',{halls:21}).lines[0].uah,1275);
- assert.equal(quote(3,'hotel',{kiosk:2}).lines[0].uah,1380);
- assert.equal(quote(6,'cabins',{messaging:1}).lines[0].uah,500);
- assert.equal(quote(6,'hotel',{messaging:1}).lines[0].uah,690);
- for (const [rooms,rate] of [[20,449],[21,699],[50,699],[51,999]]) assert.equal(quote(rooms,'hotel',{'guest-page':1}).lines[0].uah,rate);
+ for (const [months,total] of [[1,329720],[6,1944120],[12,3819840]]) {
+  const resort=quote(15,'resort',{...config,channels:1},months);
+  assert.equal(resort.lines.find(line=>line.id==='channels').cents,116920);
+  assert.equal(resort.totalCents,total);
+ }
+ assert.equal(quote(3,'hotel',{spa:3}).lines[0].cents,53900);
+ assert.equal(quote(3,'hotel',{halls:21}).lines[0].cents,127500);
+ assert.equal(quote(3,'hotel',{kiosk:2}).lines[0].cents,138000);
+ assert.equal(quote(6,'cabins',{messaging:1}).lines[0].cents,50000);
+ assert.equal(quote(6,'hotel',{messaging:1}).lines[0].cents,69000);
+ for (const [rooms,rate] of [[20,44900],[21,69900],[50,69900],[51,99900]]) assert.equal(quote(rooms,'hotel',{'guest-page':1}).lines[0].cents,rate);
  assert.equal(quote(6,'cabins',{dynamic:1}).lines.length,0);
  assert.equal(quote(6,'cabins',{spa:0}),null);
 });
@@ -90,6 +103,8 @@ test('public pricing surfaces expose the 2027 rule while the old payment contrac
  assert.match(pricing.html,/data-quote-module value="dynamic" disabled/);
  assert.match(pricing.html,/data-quote-period/);
  assert.match(catalog.html,/id="catalog-pricing-2027"/);
- assert.match(catalog.html,/490 грн \+ \$1 за одиницю/);
+ assert.match(catalog.html,/490 грн \+ 45,28 грн за одиницю/);
+ for (const {html} of [pricing,catalog]) assert.doesNotMatch(html,/\$1 за одиницю|Доларову частину/);
+ assert.doesNotMatch(pricing.html,/data-quote-equivalent/);
  assert.doesNotMatch(free.html,/до 10 номерів|Віджет входить до Free|590 грн\/місяць/);
 });

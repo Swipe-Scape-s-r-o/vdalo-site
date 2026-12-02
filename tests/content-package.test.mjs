@@ -49,7 +49,8 @@ test('every existing form preserves its action, fields, required constraints and
   const {html}=await rendered(page.route);
   // The trial invitation and the new calculator are additive. Keep the
   // original form contracts unchanged.
-  const withoutOffer=editElements(withoutSiteOffer(html),node=>node.tag==='form'&&Object.hasOwn(node.attrs,'data-price-selection'),()=>'');
+  const addedPricingForms=['data-price-selection','data-price-request'];
+  const withoutOffer=editElements(withoutSiteOffer(html),node=>node.tag==='form'&&addedPricingForms.some(attribute=>Object.hasOwn(node.attrs,attribute)),()=>'');
   if(page.route==='/tourist-tax/'){
    const nodes=elements(withoutOffer);
    const form=nodes.find(node=>node.tag==='form'&&node.attrs.id==='tourist-tax-calculator');

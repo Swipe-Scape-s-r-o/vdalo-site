@@ -5,6 +5,8 @@ import {randomUUID} from 'node:crypto';
 import {handleTop5Lead} from '../microlandings/top5-leads.mjs';
 import {renderRobotFunnel,robotFunnelRoutes} from '../microlandings/robot-funnels.mjs';
 import {resolveLeadDestination,sendAcknowledgedLead} from '../microlandings/legacy-delivery.mjs';
+import {pricing2027Quote} from '../versions/v1/public/pricing-2027-model.js';
+import {pricingRequestSummary} from '../versions/v1/public/pricing-selection.js';
 import {parseSiteIntake,intakeEventText} from './fixtures/deployed-crm-intake-20261018.mjs';
 process.env.VERCEL='1';
 const {lead}=await import('../versions/v1/server.mjs');
@@ -80,4 +82,33 @@ test('commission calculator values survive the form and the deployed CRM parser'
  const calculator={bookings_per_month:100,average_booking_uah:2000,commission_percent:15,months_per_year:12,annual_commission_uah:360000,direct_booking_example_uah:72000};
  const out=await call(handleTop5Lead,{...base,code:'q7',page_format:'video',funnel:'commission',submission_id:randomUUID(),answers:{calculator}});
  assert.equal(out.status,200);assert.deepEqual(out.intake.details.quiz_answers.form_fields.answers.calculator,calculator);
+});
+
+test('pricing requests retain the quote, split unit counts and selected modules through CRM intake',async()=>{
+ const context={units:14,type:'holiday-park',propertyLabel:'Бази відпочинку',quantity:8,extraQuantity:6};
+ const selection={booking:1,website:1,channels:1,spa:2};
+ const quote=pricing2027Quote({...context,selection,months:6});
+ const pain=pricingRequestSummary(context,selection,null,quote);
+ assert.match(pain,/Кількість номерів: 8\nКількість будиночків: 6/);
+ assert.match(pain,/Онлайн-бронювання, Преміумсайт, Channel Manager, SPA та погодинне бронювання × 2/);
+ assert.match(pain,/Період оплати: 6 міс\./);
+ assert.match(pain,/Попередня вартість за період: 21\s848,52 грн$/);
+
+ const body={name:base.name,contact:phone,consent:true,form_kind:'contact',property_type:context.propertyLabel,units:String(context.units),pain,submission_id:randomUUID()};
+ const handler=(req,res,options)=>lead(req,res,'audit',options);
+ const saved=await call(handler,body);
+ const retry=await call(handler,body);
+ assert.equal(saved.status,200);
+ assert.equal(saved.wire.id,retry.wire.id);
+ assert.equal(saved.intake.name,base.name);
+ assert.equal(saved.intake.phone,phone);
+ assert.equal(saved.intake.units,14);
+ assert.equal(saved.intake.pain,pain);
+ assert.ok(intakeEventText(saved.intake,false).includes(pain));
+
+ const revised={...selection,spa:3};
+ const newQuote=pricing2027Quote({...context,selection:revised,months:6});
+ const edited=await call(handler,{...body,pain:pricingRequestSummary(context,revised,null,newQuote)});
+ assert.notEqual(edited.wire.id,saved.wire.id);
+ assert.match(edited.intake.pain,/погодинне бронювання × 3/);
 });
