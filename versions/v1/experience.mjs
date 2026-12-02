@@ -183,7 +183,7 @@ export function renderContent({featureVisual,preProblems='',postIntegrations=''}
 // Reuse the complete product sections on the homepage without changing the
 // content or behavior of the standalone product routes.
 export function homepageSections(featureVisual) {
- return {problems:hotelProblems(),channels:integrations(),direct:directBookingModule(),
+ return {problems:hotelProblems(),channels:integrations(),
   products:products(featureVisual),roles:rolesAndFit(),journey:guestJourney(),
   caseStudy:trustStrip(),founder:authorSection(),approach:uniqueApproach()};
 }
