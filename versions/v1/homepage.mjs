@@ -85,7 +85,7 @@ function renderHomeChannels(){
     <h2 id="integrations-title">Канали бронювання в одному календарі</h2>
     <p>У Channel Manager VDALO керуйте цінами, доступністю та правилами продажу. Нові бронювання, зміни й скасування з підключених каналів надходять у той самий календар, де команда веде прямі записи.</p>
     <p>Для готелю почніть із Booking.com. Для апартаментів, котеджів і глемпінгів перевірте також Airbnb. У каталозі є ${salesChannelCount} каналів і платформ дистрибуції. Сумісність та обсяг обміну погоджуємо для вашого об’єкта. Для продажів в Україні можна підключити <a href="/hotel-channel-manager#channel-hotels24-ua">Hotels24.ua</a>.</p>
-    <p>Потрібно підключити власний сервіс? Налаштуйте обмін даними через <a href="/integrations#developer-api">відкритий API VDALO</a>.</p>
+    <p>У VDALO є <a href="/integrations#data-export">експорт у CSV і DATEV та посилання на календар iCal</a>. Для власної інтеграції <a href="/integrations#developer-api">запитайте про доступ до API</a>.</p>
     <div class="home-channel-actions"><a class="home-text-link" href="/hotel-channel-manager#sales-channel-catalog">Переглянути каталог каналів</a><button class="home-button" type="button" data-open="audit" data-location="integrations" data-interest="Інтеграції каналів бронювання" data-form-context="channels">Обговорити підключення ${icon('arrow')}</button></div>
    </div>
    ${renderHomeChannelMarks()}

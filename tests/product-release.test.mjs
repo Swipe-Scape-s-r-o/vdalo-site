@@ -203,13 +203,26 @@ test('integration and hotel operations pages keep their catalog and handoff path
   const catalog = integrations.match(/<details class="channel-catalog">([\s\S]*?)<\/details>/)?.[1] ?? '';
   assert.equal([...catalog.matchAll(/<li>/g)].length, 79);
   assert.match(integrations, /href="#integration-catalog"[\s\S]*id="integration-catalog"/);
-  assert.match(integrations, /href="#developer-api"[\s\S]*id="developer-api"[^>]*>[\s\S]*?Відкритий API для інтеграцій/);
+  assert.match(integrations, /href="#data-export"[\s\S]*id="data-export"[\s\S]*Експорт у CSV, DATEV і календар iCal/);
+  const api = integrations.match(/<section\b[^>]*\bid="developer-api"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
+  assert.match(api, /доступ до API VDALO надаємо за запитом/);
+  assert.match(api, /Повністю відкритий API плануємо запустити орієнтовно наприкінці січня 2027 року/);
+  assert.match(api, /href="\/contact">Запитати доступ до API/);
+  for (const page of [integrations, home, partners]) {
+    assert.doesNotMatch(page, /Looker Studio|Power BI|Zapier/i);
+  }
+  assert.match(home, /href="\/integrations#data-export"/);
+  assert.match(partners, /href="\/integrations#data-export"/);
   assert.match(home, /href="\/integrations#developer-api"/);
-  assert.match(partners, /href="\/integrations#developer-api"/);
+  assert.match(partners, /href="\/integrations#developer-api">Доступ до API надаємо за запитом/);
   assert.match(operations, /href="#operations-handoff"[\s\S]*id="operations-handoff"/);
-  assert.match(operations, /Модуль «Незламність» під час відключень[\s\S]*id="downtime-reception-workflow"[\s\S]*історії бронювань за налаштований період[\s\S]*працює мобільний інтернет[\s\S]*Якщо потрібні дані недоступні, перейдіть на резервний порядок роботи/);
+  assert.match(operations, /id="downtime-reception-workflow"[\s\S]*Аварійний стіл[\s\S]*від учора до 14 днів наперед[\s\S]*найближчі 24 години[\s\S]*Зміна або скасування бронювання[\s\S]*Рішення приймає працівник/);
   assert.match(modules, /<h3>Незламність<\/h3><p>[^<]+<\/p><a href="\/?hotel-operations#downtime-reception-workflow"/);
-  assert.match(company, /Робочі дані PMS і резервні копії зберігаємо на серверах у Німеччині/);
+  assert.match(company, /Застосунок і база даних VDALO працюють на серверах у Німеччині\. Резервні копії шифруємо на сервері перед передаванням і зберігаємо в ЄС/);
+  assert.match(company, /можуть обробляти дані за межами Європейського економічного простору/);
+  for (const document of ['dpa','toms','subprocessors','privacy']) {
+    assert.ok(company.includes(`href="https://app.vdalo.tech/legal/${document}"`), document);
+  }
   assert.match(operations, /href="\/blog\/hotel-downtime-plan">План роботи та звірки після збою/);
   assert.match(housekeeping, /href="\/?hotel-operations#operations-handoff">Побачити, як команда передає номер/);
   assert.match(housekeeping, /VDALO оновлює статус номера на «брудно»/);
