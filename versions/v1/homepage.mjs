@@ -17,13 +17,13 @@ import {renderHomeChannelMarks,salesChannelCount} from './channel-directory.mjs'
 const request=(location,className='home-button')=>`<button type="button" class="${className}" data-open="audit" data-location="home-${location}" data-interest="Демонстрація VDALO для мого об’єкта">Замовити демо ${icon('arrow')}</button>`;
 const picture=(file,alt,extra='')=>`<img src="${assetUrl(file)}" alt="${alt}" loading="lazy" decoding="async" ${extra}>`;
 const questions=[
- ['Для яких об’єктів підходить VDALO?','Від одного будиночка до мережі готелів. VDALO підходить готелям, апартаментам, котеджам, глемпінгам, кемпінгам і базам відпочинку. На демо візьмемо приклад з роботи вашого об’єкта.'],
- ['Як почати користуватися?','Створіть обліковий запис онлайн для тестування або зверніться до команди, щоб обговорити задачу й демонстрацію. Потрібні налаштування та підключення погоджуються окремо.'],
- ['Чи можна спочатку спробувати?','Так. Створіть обліковий запис і підтвердьте email. Тоді автоматично почнуться 14 днів тестування без банківської картки. Після тесту можна залишитися на VDALO Free, якщо у вас до двох одиниць розміщення. За потреби підключіть платні модулі.'],
- ['Що входить у VDALO Free?','Базова PMS коштує 0 грн на місяць без обмеження строку для 1–2 номерів або будиночків. З трьох одиниць база платна. Онлайн-бронювання, Channel Manager, гостьовий застосунок та інші додаткові модулі оплачуються окремо навіть для одного будиночка.'],
- ['Чи перенесете майбутні бронювання?','Допоможемо погодити перенесення з попередньої системи або таблиці. Перед запуском визначимо склад даних, доступний спосіб імпорту й перевіримо майбутні заїзди. Обсяг і умови робіт погоджуються окремо.'],
-  ['Чи працюватимуть мої канали продажу?','Channel Manager VDALO передає ціни, доступність і підтримувані правила продажу на сумісні канали та отримує звідти бронювання, зміни й скасування. Серед платформ для перевірки є Booking.com, Airbnb, Expedia, Agoda, Google Hotels & Vacation Rentals і Trip.com. Перед підключенням перевіримо сумісність і дані для вашого об’єкта. Channel Manager оплачується окремо, зокрема у VDALO Free.'],
- ['Що з туристичним збором і локальними інструментами?','VDALO розраховує туристичний збір за налаштованими ставками та правилами об’єкта. ПРРО та інтеграція з Дією перебувають у розробці. Подання звітності до ДПС залишається окремою дією відповідального працівника. Статуси інших модулів зазначені в каталозі функцій.'],
+ ['Для яких об’єктів підходить VDALO?','VDALO підходить готелям, апартаментам, будиночкам, хостелам та іншим об’єктам розміщення. Для одного будиночка може вистачити календаря. Для кількох адрес варто перевірити, як розподілити доступ між командами.'],
+ ['Чи можна експортувати дані або підключити власний сервіс?','У VDALO доступні <a href="/integrations#data-export">експорт у CSV і DATEV та посилання на календар iCal</a>. Про <a href="/integrations#developer-api">доступ до API</a> для власного підключення можна запитати нашу команду.'],
+ ['Чи можна спочатку спробувати?','Так. Підтвердьте електронну пошту після реєстрації, і почнуться 14 днів тестування. Банківська картка не потрібна.'],
+ ['Що входить у VDALO Free?','Для 1–2 номерів, будиночків або інших окремих одиниць розміщення базова PMS з календарем і бронюваннями коштує 0 грн/міс без обмеження строку. З трьох одиниць база платна. Додаткові модулі, зокрема онлайн-бронювання й Channel Manager, оплачуються окремо навіть для одного будиночка.'],
+ ['Чи перенесете майбутні бронювання?','Допоможемо перенести майбутні бронювання з попередньої системи чи таблиці. Спершу перевіримо, які дані можна імпортувати, й погодимо обсяг та умови. Перед переходом звіримо дати, номери й найближчі заїзди.'],
+ ['Чи працюватимуть мої канали продажу?','Назвіть сервіси, якими вже користуєтеся. Перед підключенням перевіримо, які дані кожен канал приймає й передає для вашого об’єкта. Якщо для вас важливе конкретне правило, наприклад бронювання від двох ночей, уточніть його під час перевірки.'],
+ ['Що з туристичним збором і локальними інструментами?','VDALO розраховує туристичний збір за ставками й правилами, які налаштував ваш об’єкт. Звітність до ДПС подає відповідальний працівник. ПРРО та інтеграція з Дією в розробці. Статуси інших функцій є в <a href="/hotel-pms-modules">каталозі модулів</a>.'],
 ];
 
 function homeCalendar(){
@@ -31,16 +31,16 @@ function homeCalendar(){
   <div class="home-wrap home-calendar-layout">
    <div class="home-calendar-copy">
     <h2 id="home-calendar-title">Календар бронювань</h2>
-    <p>Плануйте вдало. Коли гість запитує про вільний номер, відповідь уже в календарі.</p>
+    <p>Гість хоче заїхати на день раніше чи залишитися ще на ніч? Відкрийте шахматку й одразу побачите, чи вільний його номер на потрібні дати.</p>
     <ul class="home-calendar-benefits">
-     <li>${icon('calendar')}<span><strong>Перевіряйте вільні дати.</strong> Прямі бронювання та записи з підключених каналів в одному календарі.</span></li>
-     <li>${icon('key')}<span><strong>Готуйтеся до заїздів.</strong> Відкрийте бронювання, щоб звірити номер, дати й статус гостя.</span></li>
+     <li>${icon('calendar')}<span><strong>Плануйте завантаження.</strong> Звіряйте зайняті ночі й вільні проміжки в кожному номері.</span></li>
+     <li>${icon('key')}<span><strong>Звіряйте деталі заїзду.</strong> Натисніть на бронювання, щоб побачити номер, дати й статус.</span></li>
     </ul>
     <a class="home-text-link" href="/hotel-booking-calendar#pms">Як працює шахматка ${icon('arrow')}</a>
-    ${renderDemoNextStep('home_calendar_demo','Створіть своє тестове бронювання','Додайте номер або будиночок у тестовому кабінеті й перевірте свою бронь у календарі.')}
+    ${renderDemoNextStep('home_calendar_demo','Створіть своє тестове бронювання','Додайте номер або будиночок і звірте свій запис у календарі.')}
    </div>
    <div class="home-calendar-demo">
-    <p class="home-calendar-instruction">Натисніть на бронювання, змініть тиждень або оберіть статус.</p>
+    <p class="home-calendar-instruction">Відкрийте бронювання, перейдіть на інший тиждень або відфільтруйте записи за статусом.</p>
     ${renderCalendarPlanner({compact:true})}
     <p class="home-calendar-sample">Демо з вигаданими бронюваннями</p>
    </div>
@@ -49,7 +49,7 @@ function homeCalendar(){
 }
 
 function start(){
- return `<section class="home-section home-start" id="onboarding" aria-labelledby="home-start-title"><div class="home-wrap"><div class="home-start-picture">${picture('problem-housekeeping-status-768.jpg','Підготовка номера та робота готельної команди','width="768" height="1024"')}</div><div class="home-start-copy"><span id="next-step" class="home-anchor" aria-hidden="true"></span><h2 id="home-start-title">Переходьте на VDALO</h2><p>Ви приймаєте гостей. Ми допомагаємо з переходом. Після заявки менеджер уточнить, як у вас організовані бронювання, підготовка номера та робота команди. На цій основі покажемо потрібні сценарії й погодимо наступні кроки до запуску.</p><ol class="home-start-steps"><li><strong>Покажемо на ваших задачах</strong><p>Коротка розмова й демонстрація потрібних сценаріїв.</p></li><li><strong>Підготуємо об’єкт</strong><p>Номери, тарифи, майбутні бронювання та погоджені підключення.</p></li><li><strong>Допоможемо команді</strong><p>Розберемо щоденні дії та перевіримо перші робочі сценарії.</p></li></ol><div class="home-start-actions" id="demo" tabindex="-1">${request('demo')}<a class="home-text-link" href="/partners">Партнери та інтегратори</a></div></div></div></section>`;
+ return `<section class="home-section home-start" id="onboarding" aria-labelledby="home-start-title"><div class="home-wrap"><div class="home-start-picture">${picture('problem-housekeeping-status-768.jpg','Підготовка готельного номера до заїзду','width="768" height="1024"')}</div><div class="home-start-copy"><span id="next-step" class="home-anchor" aria-hidden="true"></span><h2 id="home-start-title">Переходьте на VDALO</h2><p>Ви приймаєте гостей. Ми допомагаємо з переходом. Разом визначимо, що потрібно перенести, з чого почати й коли команді зручно перейти до роботи у VDALO.</p><ol class="home-start-steps"><li><strong>Покажемо VDALO на вашому прикладі</strong><p>Розберемо ситуацію, яка забирає час саме у вашої команди.</p></li><li><strong>Звіримо дані перед переходом</strong><p>Погодимо перенесення номерів, тарифів і майбутніх бронювань.</p></li><li><strong>Допоможемо команді освоїтися</strong><p>Пройдемо звичні дії від нового бронювання до передачі зміни.</p></li></ol><div class="home-start-actions" id="demo" tabindex="-1">${request('demo')}<a class="home-text-link" href="/partners">Партнери та інтегратори</a></div></div></div></section>`;
 }
 
 function pricing(){
@@ -58,7 +58,7 @@ function pricing(){
  let detail=renderPricing().replace('id="pricing"','id="home-pricing-detail"');
  detail=editElements(detail,n=>hasClass(n,'eyebrow'),()=> '');
  detail=detail.replaceAll('Підключення без оплати','Умови підключення погодимо окремо');
- return `<section class="home-section home-pricing" id="pricing" aria-labelledby="price-selection-title"><div class="home-wrap"><div class="price-home-panel">${renderPricingSelection({home:true})}</div><details class="home-price-details" data-pricing-current><summary>Оплата за чинними умовами ${icon('arrow')}</summary><div class="home-price-content" data-ui>${detail}</div></details></div></section>`;
+ return `<section class="home-section home-pricing" id="pricing" aria-labelledby="price-selection-title"><div class="home-wrap"><div class="price-home-panel">${renderPricingSelection({home:true})}</div><details class="home-price-details" data-pricing-current><summary>Переглянути чинні тарифи й оплату ${icon('arrow')}</summary><div class="home-price-content" data-ui>${detail}</div></details></div></section>`;
 }
 
 function restoreSection(html,heading,lead){
@@ -81,9 +81,9 @@ function restoreSection(html,heading,lead){
 }
 
 function problems(html){
- const titles=['Броні в різних кабінетах','Документи й збір вручну','Кожен заїзд із нуля','Ті самі запитання','Готовність номера в чатах'];
- const links=['#integrations','/hotel-tourist-tax','/hotel-check-in','/guest-communication','#roles'];
- const actions=['Об’єднати канали','Автоматизувати облік','Підготувати заїзд','Зібрати інформацію гостя','Узгодити роботу команди'];
+ const titles=['Бронювання в різних кабінетах','Туристичний збір вручну','Гість приїжджає пізно','Ті самі запитання','Готовність номера в чатах'];
+ const links=['#integrations','/hotel-tourist-tax','/hotel-check-in','/guest-communication','/hotel-housekeeping'];
+ const actions=['Об’єднати канали','Переглянути розрахунок збору','Підготувати пізній заїзд','Зібрати відповіді для гостей','Звірити готовність номера'];
  const icons=['channels','receipt','key','message','housekeeping'];
  const restored=restoreSection(html,'З чого почати впорядкування роботи');
  const cards=elements(restored).filter(n=>hasClass(n,'problem-card-copy'));
@@ -100,9 +100,8 @@ function renderHomeChannels(){
   <div class="home-wrap">
    <div>
     <h2 id="integrations-title">Канали бронювання в одному календарі</h2>
-    <p>У Channel Manager VDALO керуйте цінами, доступністю та правилами продажу. Нові бронювання, зміни й скасування з підключених каналів надходять у той самий календар, де команда веде прямі записи.</p>
-    <p>Для готелю почніть із Booking.com. Для апартаментів, котеджів і глемпінгів перевірте також Airbnb. У каталозі є ${salesChannelCount} каналів і платформ дистрибуції. Сумісність та обсяг обміну погоджуємо для вашого об’єкта. Для продажів в Україні можна підключити <a href="/hotel-channel-manager#channel-hotels24-ua">Hotels24.ua</a>.</p>
-    <p>У VDALO є <a href="/integrations#data-export">експорт у CSV і DATEV та посилання на календар iCal</a>. Для власної інтеграції <a href="/integrations#developer-api">запитайте про доступ до API</a>.</p>
+    <p>Гість змінив дати на підключеному майданчику? Рецепція побачить нові дати в календарі VDALO. Нові бронювання й скасування теж надходять без ручного перенесення. У Channel Manager змінюйте ціни, доступність і правила продажу для підключених каналів, наприклад мінімальну тривалість проживання, якщо канал це підтримує.</p>
+    <p>Знайдіть свій майданчик серед ${salesChannelCount} каналів і платформ у каталозі. Там є Booking.com, Airbnb і <a href="/hotel-channel-manager#channel-hotels24-ua">Hotels24.ua</a>. Перед підключенням звіримо, що саме можна синхронізувати для вашого об’єкта.</p>
     <div class="home-channel-actions"><a class="home-text-link" href="/hotel-channel-manager#sales-channel-catalog">Переглянути каталог каналів</a><button class="home-button" type="button" data-open="audit" data-location="integrations" data-interest="Інтеграції каналів бронювання" data-form-context="channels">Обговорити підключення ${icon('arrow')}</button></div>
    </div>
    ${renderHomeChannelMarks()}
@@ -120,8 +119,8 @@ function homeDirectBooking(){
   <div class="wrap direct-booking-layout">
    <div>
     <h2 id="direct-booking-title">Більше можливостей заробляти</h2>
-    <p class="large-copy">Гість побачив ваші номери в Instagram або написав у Telegram? Дайте йому посилання на бронювання в профілі, дописі чи чаті. На власному сайті додайте модуль бронювання, щоб гість міг сам обрати житло й дати.</p>
-    <p class="home-direct-value"><strong>Приймайте 100% вартості прямого бронювання без комісії майданчика-посередника.</strong> Вартість модуля й комісія за приймання оплати враховуються окремо.</p>
+    <p class="large-copy">Гість уже запитує в Instagram, чи вільний будиночок на вихідні? Поділіться посиланням на бронювання в чаті чи профілі або додайте модуль на свій сайт. Гість сам перевірить дати й забронює, поки ви зайняті іншими заїздами.</p>
+    <p class="home-direct-value"><strong>Приймайте прямі бронювання без комісії майданчика-посередника.</strong> Вартість модуля й комісія за приймання онлайн-оплати враховуються окремо.</p>
     <div class="direct-booking-actions">
      <a class="home-button" href="/hotel-direct-booking">Переглянути модуль бронювання ${icon('arrow')}</a>
      <a class="home-text-link" href="/hotel-site-builder">Створити сайт для об’єкта</a>
@@ -129,7 +128,7 @@ function homeDirectBooking(){
    </div>
    <ol class="direct-booking-flow" role="list" aria-label="Шлях прямого бронювання">
     <li class="home-direct-source-step">
-     <strong>Де гість знаходить посилання</strong>
+     <strong>Поділіться посиланням на бронювання</strong>
      <ul class="home-direct-platforms" role="list">
       <li>${icon('building')}<span>Власний сайт</span></li>
       ${directBookingBrands.map(([name,slug])=>`<li>${picture(`direct-booking-${slug}.svg`,'','width="24" height="24"')}<span>${name}</span></li>`).join('')}
@@ -137,11 +136,11 @@ function homeDirectBooking(){
     </li>
     <li>
      <span class="direct-booking-arrows" aria-hidden="true">↓</span>
-     <div class="direct-booking-engine"><strong>Модуль бронювання VDALO</strong><small>Гість обирає житло й дати та бронює напряму</small></div>
+     <div class="direct-booking-engine"><strong>Модуль бронювання VDALO</strong><small>Гість обирає дати й бронює житло</small></div>
     </li>
     <li>
      <span class="direct-booking-arrows" aria-hidden="true">↓</span>
-     <div class="direct-booking-engine home-direct-destination"><strong>Операційна система VDALO</strong><small>Бронювання автоматично з’являється в календарі, де ним керує команда</small></div>
+     <div class="direct-booking-engine home-direct-destination"><strong>Операційна система VDALO</strong><small>Бронювання автоматично з’являється в календарі команди</small></div>
     </li>
    </ol>
   </div>
@@ -149,21 +148,21 @@ function homeDirectBooking(){
 }
 
 function renderHomeSystems(night){
- const cards=hotelSystems.map(({path,name,summary})=>`
+ const cards=hotelSystems.map(({path,name,homeSummary})=>`
   <article class="home-system-card">
    <h3>${name}</h3>
-   <p>${summary}</p>
+   <p>${homeSummary}</p>
    <a class="home-text-link" href="${path}">Переглянути ${name.split(' ')[0]} ${icon('arrow')}</a>
   </article>`).join('');
  return `<section class="home-section home-systems" aria-labelledby="home-systems-title" id="hotel-systems" tabindex="-1">
   <div class="home-wrap">
-   <div class="home-section-head"><h2 id="home-systems-title">Одна система. Можливості для вашого бізнесу</h2><p>VDALO поєднує можливості PMS, ERP та HMS. Ведіть бронювання, узгоджуйте роботу команди й облік та готуйте сервіс для гостя.</p></div>
+   <div class="home-section-head"><h2 id="home-systems-title">Одна система. Можливості для вашого бізнесу</h2><p>VDALO поєднує PMS, ERP та HMS. Коли гість змінює дати, рецепція оновлює бронювання й надсилає нові інструкції, а команда бачить, до якої дати готувати житло.</p></div>
    <div class="home-system-grid">${cards}</div>
    <article class="home-night-preview" id="night-demo">
     ${picture('hotel-evening-self-check-in-case.webp','','class="home-night-cover" width="1536" height="1024"')}
     <div class="home-night-preview-copy">
      <h3 id="home-night-title">Ніч без системи. Встигнете все?</h3>
-     <p>Пройдіть нічну зміну: зустріньте пізнього гостя, відреагуйте на подвійне бронювання й подивіться, як змінюється робота після ввімкнення VDALO.</p>
+     <p>Рецепція вже зачинена, гість приїхав, а на один номер є дві броні. Пройдіть інтерактивну нічну зміну й подивіться, у яких діях допомагає VDALO.</p>
      <button class="home-button home-night-play" type="button" data-night-demo-open aria-haspopup="dialog" aria-controls="home-night-dialog" hidden>
       <span class="home-night-play-icon" aria-hidden="true"></span>Запустити демонстрацію
      </button>
@@ -171,7 +170,7 @@ function renderHomeSystems(night){
    </article>
    <dialog class="home-night-dialog" id="home-night-dialog" aria-label="Демонстрація нічної зміни" aria-describedby="home-night-note">
     <div class="home-night-toolbar">
-     <p class="home-simulation-note" id="home-night-note">Навчальний сценарій із демонстраційними даними.</p>
+     <p class="home-simulation-note" id="home-night-note">Інтерактивне демо з вигаданими даними.</p>
      <button class="home-night-close" type="button" data-night-demo-close autofocus>Згорнути <span aria-hidden="true">×</span></button>
     </div>
     ${night}
@@ -188,19 +187,19 @@ function renderHomeSystems(night){
 
 const homeStories=[
  {id:'home-cases',label:'Кейси',url:'/cases',all:'Усі кейси',image:'case-direct-booking-natural.jpg',alt:'Адміністраторка з нотатником розмовляє з гостею на рецепції',width:1200,height:800,items:[
-  ['/cases/direct-bookings-calendar','Як глемпінг збирав прямі бронювання в одному календарі','Що перевірила команда від заявки на сайті до запису в календарі.'],
-  ['/cases/night-self-checkin-germany','Як готель організував пізні заїзди','Як гості отримували інструкції після закриття рецепції.']
+  ['/cases/direct-bookings-calendar','Як глемпінг збирав прямі бронювання в одному календарі','Як команда перевірила шлях від гостьової заявки до запису в календарі.'],
+  ['/cases/night-self-checkin-germany','Як готель організував пізні заїзди','Що підготувала команда, аби гості могли заселитися після закриття рецепції.']
  ]},
  {id:'home-articles',label:'Статті',url:'/blog',all:'Усі статті',image:'hotel-management-blog.webp',alt:'Робочий стіл у готелі з нотатником і ключ-карткою',width:1536,height:1024,items:[
-  ['/blog/pryami-bronyuvannya-ta-vidzhet-gotelyu','Як приймати прямі бронювання із власного сайту','Що перевірити у віджеті, оплаті та підтвердженні бронювання.'],
-  ['/blog/pidhotovka-zaselennya-gostya','Як підготувати заселення гостя','Які дані, інструкції та статуси потрібні команді до заїзду.']
+  ['/blog/pryami-bronyuvannya-ta-vidzhet-gotelyu','Як приймати прямі бронювання із власного сайту','Що має побачити гість під час вибору номера, оплати й підтвердження.'],
+  ['/blog/pidhotovka-zaselennya-gostya','Як підготувати заселення гостя','Що зібрати заздалегідь, аби на рецепції залишилося менше уточнень.']
  ]}
 ];
 
 function homeExperience(){
  return `<section class="home-section home-experience" aria-labelledby="case-proof-title">
   <div class="home-wrap">
-   <div class="home-section-head"><h2 id="case-proof-title">Реальний досвід готельєрів</h2><p>Подивіться, як об’єкти вирішують щоденні задачі, і знайдіть інструкцію, яку можна застосувати у своєму.</p></div>
+   <div class="home-section-head"><h2 id="case-proof-title">Реальний досвід готельєрів</h2><p>Як глемпінг приймає бронювання із сайту, а готель зустрічає гостей після закриття рецепції. Досвід команд і покрокові інструкції для вашого об’єкта.</p></div>
    <div class="home-experience-grid">
     ${homeStories.map(({id,label,url,all,image,alt,width,height,items})=>`<section class="home-experience-group" aria-labelledby="${id}">
      <header><h3 id="${id}">${label}</h3><a class="home-text-link" href="${url}">${all} ${icon('arrow')}</a></header>
@@ -226,7 +225,7 @@ function homePropertyDirectory(){
   <div class="home-wrap">
    <div class="home-section-head">
     <h2 id="home-audience-title">Для якого бізнесу ви обираєте VDALO?</h2>
-    <p>Від одного будиночка до мережі готелів. Знайдіть свій формат і подивіться приклад щоденної роботи.</p>
+    <p>У хостелі важливо бачити вільні ліжка, в апартаментах – заїзди за різними адресами. Оберіть свій формат і подивіться, як VDALO допомагає в щоденній роботі.</p>
    </div>
    <ul class="home-property-links" role="list">${links}</ul>
   </div>
@@ -241,7 +240,7 @@ export function renderHomepage({featureVisual,night}){
    <div class="home-hero-copy">
     <p class="home-hero-tagline">Керуйте гостинністю вдало</p>
     <h1 id="home-title">Операційна система на базі AI для сфери гостинності</h1>
-    <p class="home-lead">Ведіть бронювання, відстежуйте оплати й готуйтеся до заїздів в одному місці. Для готелів, апартаментів, глемпінгів і будиночків.</p>
+    <p class="home-lead">Знайте, хто заїжджає, що вже оплачено й яке житло готове до заселення. Від одного будиночка до мережі готелів.</p>
     <div class="home-hero-actions">
      <a class="home-button" href="${signupHref('home_hero')}">Спробувати на 14 днів безкоштовно ${icon('arrow')}</a>
      <a class="home-text-link" href="${propertyDirectoryPath}">Знайти свій тип об’єкта</a>
@@ -270,6 +269,6 @@ export function renderHomepage({featureVisual,night}){
  ${homeExperience()}
  <section class="home-section home-faq" id="faq" aria-labelledby="home-faq-title"><div class="home-wrap"><div><h2 id="home-faq-title">Відповідаємо на ваші запитання</h2>${picture('hero-hotel.webp','Затишний готельний номер у вечірньому світлі','width="1122" height="1402"')}</div><div class="home-faq-list">${questions.map(([q,a])=>`<details data-faq><summary>${q}${icon('arrow')}</summary><p>${a}</p></details>`).join('')}</div></div></section>
  ${renderHomepageGuide(request)}
- <section class="home-close" id="audit" aria-labelledby="home-close-title"><div class="home-wrap"><div><h2 id="home-close-title">Почніть роботу у VDALO</h2><p>Створіть обліковий запис і підтвердьте email. У тестовий період перевірте одну типову задачу вашого об’єкта.</p></div><div class="home-close-actions"><a class="home-button" href="${signupHref('home_final')}">Спробувати на 14 днів ${icon('arrow')}</a>${request('final','home-close-demo')}</div></div></section>
+ <section class="home-close" id="audit" aria-labelledby="home-close-title"><div class="home-wrap"><div><h2 id="home-close-title">Почніть роботу у VDALO</h2><p>Перевірте VDALO на сценарії з вашого найзавантаженішого дня. Наприклад, змініть час заїзду в тестовому бронюванні й подивіться, що побачить наступна зміна.</p></div><div class="home-close-actions"><a class="home-button" href="${signupHref('home_final')}">Спробувати на 14 днів безкоштовно ${icon('arrow')}</a>${request('final','home-close-demo')}</div></div></section>
 </div>`;
 }

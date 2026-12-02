@@ -61,13 +61,13 @@ export function calendar({embedded=false,signupSource}={}) {
 
 function hotelProblems() {
  const summaries=[
-  'Коли Booking.com, Airbnb і власний сайт не синхронізовані, команда звіряє зміни вручну. Так зростає ризик овербукінгу: двох бронювань одного номера на ті самі дати.',
-  'Після заїзду окремо готують документи, рахують туристичний збір і перевіряють оплату. Дані доводиться переносити між формами.',
-  'До приїзду гостя команда вручну збирає дані, надсилає інструкції та готує ключ або код. Пізній заїзд додає перевірок і повторних повідомлень.',
-  'Питання про Wi-Fi, сніданок і паркування повторюються в кожну зміну. Адміністратор постійно відволікається.',
-  'Після виїзду треба швидко з’ясувати, чи номер прибраний і готовий. Статуси губляться в чатах, а рецепція перепитує.'
+  'Один номер залишився в продажу на двох майданчиках. Узгодьте доступність між каналами, щоб зменшити ризик подвійного бронювання.',
+  'Рецепція готує документи й окремо звіряє туристичний збір. Перевірте, як система розраховує збір за налаштованими ставками об’єкта.',
+  'Гість приїде після закриття рецепції. Узгодьте час і зберіть потрібні дані до приїзду, щоб завчасно надіслати інструкції.',
+  'Гості щодня питають про Wi-Fi, сніданок і паркування. Дайте їм одне посилання, де ці відповіді вже зібрані.',
+  '«Можна заселяти?» Покажіть рецепції актуальний статус номера й залиште чат для питань, які справді потребують розмови.'
  ];
- return `<section class="section problem-solution-sequence" id="solutions" aria-labelledby="problem-sequence-title"><div class="wrap"><header class="problem-sequence-heading"><p class="eyebrow">ЩОДЕННА РОБОТА ГОТЕЛЮ</p><h2 id="problem-sequence-title">П’ять ситуацій, знайомих готельній команді</h2><p>Час і увагу забирають дрібні повторювані кроки між бронюваннями, гостями та командою.</p></header><div class="problem-card-grid">${solutions.map((x,i)=>{
+ return `<section class="section problem-solution-sequence" id="solutions" aria-labelledby="problem-sequence-title"><div class="wrap"><header class="problem-sequence-heading"><p class="eyebrow">ЩОДЕННА РОБОТА ГОТЕЛЮ</p><h2 id="problem-sequence-title">П’ять ситуацій, знайомих готельній команді</h2><p>Оберіть ситуацію, яка найчастіше забирає час у вашої команди.</p></header><div class="problem-card-grid">${solutions.map((x,i)=>{
   const imageBase=x.image.replace(/\.jpe?g$/i,'');
   const image480=`/v1${assetUrl(`${imageBase}-480.jpg`)}`;
   const image768=`/v1${assetUrl(`${imageBase}-768.jpg`)}`;
@@ -81,7 +81,7 @@ function uniqueApproach() {
 }
 
 function authorSection() {
- return `<section class="section author-section" id="author"><div class="wrap author-card"><div class="author-portrait"><div class="author-monogram" data-author-fallback aria-hidden="true">ОС</div><img data-config-src="author.photo" width="124" height="124" alt="Олег Степенєв, засновник VDALO" loading="lazy" decoding="async" hidden></div><div><p class="eyebrow">ЗНАЙОМСТВО З КОМАНДОЮ</p><h2>Я теж знаю, скільки рутини ховається за роботою готелю.</h2><p>Я Олег Степенєв, засновник VDALO. Коли ми приймали гостей у першому будиночку в Карлових Варах, стежили за бронюваннями з Airbnb і Booking.com та готували нічні заїзди. Спочатку для цих задач зробили Telegram-бота. Згодом створили власну PMS.</p><p>Далі до роботи додалися кемпінг, глемпінг і курортні об’єкти. З цього досвіду виросла <a href="/about#місія-візія-та-цінності">місія VDALO</a>. Робимо професійне управління гостинністю доступним для бізнесу будь-якого масштабу.</p><a class="author-link" href="/authors/oleh-stepeniev">Досвід і статті Олега ↗</a><a class="button outline" href="#audit">Обговорити процеси</a></div></div></div></section>`;
+ return `<section class="section author-section" id="author"><div class="wrap author-card"><div class="author-portrait"><div class="author-monogram" data-author-fallback aria-hidden="true">ОС</div><img data-config-src="author.photo" width="124" height="124" alt="Олег Степенєв, засновник VDALO" loading="lazy" decoding="async" hidden></div><div><p class="eyebrow">ЗНАЙОМСТВО З КОМАНДОЮ</p><h2>Я теж знаю, скільки рутини ховається за роботою готелю.</h2><p>Я Олег Степенєв, засновник VDALO. У першому будиночку в Карлових Варах ми стежили за бронюваннями з Airbnb і Booking.com та готувалися до нічних заїздів. Для цієї роботи спершу зробили Telegram-бота. З нього виросла власна PMS.</p><p>Згодом додалися кемпінг, глемпінг і курортні об’єкти. Цей досвід визначив <a href="/about#місія-візія-та-цінності">місію VDALO</a>. Хочемо, щоб професійні інструменти були доступні і власнику одного будиночка, і команді великого комплексу.</p><a class="author-link" href="/authors/oleh-stepeniev">Досвід і статті Олега ↗</a><a class="button outline" href="#audit">Обговорити процеси</a></div></div></div></section>`;
 }
 
 function integrations() {
@@ -169,7 +169,7 @@ function rolesAndFit() {
  return `<section class="section roles-section" id="roles" aria-labelledby="roles-title">
   <div class="wrap">
    <div class="roles-layout">
-    <div class="roles-heading"><h2 id="roles-title">Як команда працює у VDALO</h2><p class="large-copy">Оберіть свою роль і подивіться, як виконати щоденну задачу в PMS.</p></div>
+    <div class="roles-heading"><h2 id="roles-title">Як команда працює у VDALO</h2><p class="large-copy">Власник планує продажі, керівник готує номери, рецепція домовляється з гостем. Оберіть свою роль і перегляньте приклад роботи в PMS.</p></div>
     <div class="roles-content"><div class="role-tabs" role="tablist" aria-label="Роль у готелі">${tabs}</div>${panels}</div>
    </div>
    <div class="fit-strip" id="audience"><p class="eyebrow">ПІД ВАШ ФОРМАТ</p><div>${formats}</div></div>
