@@ -1,6 +1,7 @@
 (() => {
  const offer=document.querySelector('#home-trial-offer');
  if(!offer||typeof offer.showModal!=='function')return;
+ const calendar=document.querySelector('.calendar-shell');
  const sessionKey='vdalo-home-trial-offer-v1',elapsedKey='vdalo-site-trial-active-ms-v1',delay=50000;
  const seen=()=>{try{return sessionStorage.getItem(sessionKey)==='seen';}catch{return false;}};
  const savedTime=()=>{try{const n=Number(sessionStorage.getItem(elapsedKey));return Number.isFinite(n)?Math.max(0,Math.min(delay,n)):0;}catch{return 0;}};
@@ -17,7 +18,9 @@
   if(seen()){stop();return;}
   const editing=document.activeElement?.matches('input,textarea,select,[contenteditable="true"]');
   const blocked=document.querySelector('dialog[open],#navigation.open,#navigation details[open],.modal.open,.modal.is-open,.cookie-consent:not([hidden])');
-  if(editing||blocked){timer=setTimeout(attempt,1000);return;}
+  const calendarRect=calendar?.getBoundingClientRect();
+  const calendarVisible=calendarRect&&calendarRect.height>0&&calendarRect.bottom>0&&calendarRect.top<window.innerHeight;
+  if(editing||blocked||calendarVisible){timer=setTimeout(attempt,1000);return;}
   stop();offer.showModal();
   offer.querySelector('form')?.dispatchEvent(new Event('vdalo:lead-open'));
  };
