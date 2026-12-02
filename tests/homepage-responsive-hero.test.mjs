@@ -51,6 +51,12 @@ test('all responsive candidates and slide destinations are served by the real ro
  const icons=[...directory.matchAll(/<span class="home-property-icon"><img\b[^>]*src="([^"]+)"[^>]*alt=""/g)].map(([,url])=>url);
  assert.match(directory,/<h2 id="home-audience-title">[^<]+<\/h2>\s*<p>Від одного будиночка до мережі готелів/);
  assert.equal(icons.length,slides.length);
+ const propertyLinks=elements(directory).filter(node=>node.tag==='a');
+ assert.deepEqual(propertyLinks.map(node=>textOf(inner(directory,node))),[
+  'Готелі','Апарт-готелі','Апартаменти','Хостели','Садиби й гостьові будинки',
+  'Бази відпочинку','Курортні комплекси','Котеджі й будиночки','Глемпінги','Кемпінги',
+ ]);
+ assert.doesNotMatch(directory,/<svg\b/);
  for(const url of new Set(icons))assert.equal((await renderRouteForReview(url)).status,200,url);
  for(const slide of slides){
   for(const url of sources(slide.srcset)){
@@ -97,8 +103,30 @@ test('homepage follows the requested section order and places its night demo und
  assert.equal(launch.attrs['aria-controls'],dialog.attrs.id);
  assert.ok(systems.start<launch.start&&dialog.end<systems.end);
  const stories=nodes.find(node=>node.tag==='section'&&node.attrs['aria-labelledby']==='case-proof-title');
+ assert.match(inner(html,stories),/<h2 id="case-proof-title">[^<]+<\/h2><p>Подивіться, як об’єкти вирішують щоденні задачі/);
+ const storyImages=nodes.filter(node=>node.tag==='img'&&node.start>stories.start&&node.end<stories.end);
+ assert.equal(storyImages.length,2);
+ for(const {attrs:{src,alt}} of storyImages){
+  assert.ok(alt,src);
+  assert.equal((await renderRouteForReview(src)).status,200,src);
+ }
  const storyLinks=nodes.filter(node=>node.tag==='a'&&node.start>stories.start&&node.end<stories.end);
  assert.equal(storyLinks.filter(node=>node.attrs.href.startsWith('/cases/')).length,2);
  assert.equal(storyLinks.filter(node=>node.attrs.href.startsWith('/blog/')).length,2);
  for(const {attrs:{href}} of storyLinks)assert.equal((await renderRouteForReview(href)).status,200,href);
+});
+
+test('homepage shows how a shared booking link reaches the VDALO calendar',async()=>{
+ const {html}=await renderRouteForReview('/');
+ const nodes=elements(html);
+ const flow=nodes.find(node=>node.tag==='ol'&&node.attrs.class==='direct-booking-flow');
+ const flowText=textOf(inner(html,flow));
+ assert.match(flowText,/Власний сайт.*Telegram.*Viber.*WhatsApp.*Facebook.*Instagram.*Threads.*TikTok.*Модуль бронювання VDALO.*Операційна система VDALO.*з’являється в календарі/);
+ const logos=nodes.filter(node=>node.tag==='img'&&flow.start<node.start&&node.end<flow.end);
+ assert.equal(logos.length,7);
+ for(const {attrs:{src}} of logos){
+  const result=await renderRouteForReview(src);
+  assert.equal(result.status,200,src);
+  assert.match(String(result.headers['Content-Type']||result.headers['content-type']),/^image\/svg\+xml/i,src);
+ }
 });

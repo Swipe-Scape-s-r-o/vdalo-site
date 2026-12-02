@@ -68,7 +68,7 @@ test('homepage hero begins direct self-registration and keeps demo as a separate
   assert.match(html,/href="\/hotel-booking-calendar#pms">Спробувати навчальний календар/);
   assert.doesNotMatch(hero,/data-open="audit"/);
   const directBooking=html.match(/<section[^>]*id="direct-booking"[\s\S]*?<\/section>/)?.[0]||'';
-  assert.match(directBooking,/бронювання через модуль автоматично потрапляє в календар VDALO/);
+  assert.match(directBooking,/Бронювання автоматично з’являється в календарі/);
   assert.match(directBooking,/href="\/hotel-direct-booking"/);
   assert.match(directBooking,/href="\/hotel-site-builder"/);
 });

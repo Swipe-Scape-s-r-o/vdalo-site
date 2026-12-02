@@ -51,7 +51,7 @@ function restoreSection(html,heading,lead){
   .replace(/(<a class="author-link"[\s\S]*?<\/a>)(<a class="button outline"[\s\S]*?<\/a>)/,'<div class="home-author-actions">$1$2</div>');
  html=editElements(html,n=>hasClass(n,'fit-strip'),()=> '');
  html=editElements(html,n=>hasClass(n,'eyebrow'),()=> '');
- html=editElements(html,n=>hasClass(n,'integration-hub-label')||(n.tag==='span'&&hasClass(n.parent??{attrs:{}},'direct-booking-engine')),()=> '');
+ html=editElements(html,n=>hasClass(n,'integration-hub-label'),()=> '');
  if(heading){const h=elements(html).find(n=>n.tag==='h2');if(h)html=replaceInner(html,h,heading);}
  if(lead){const p=elements(html).find(n=>hasClass(n,'large-copy'));if(p)html=replaceInner(html,p,lead);}
  html=html.replace(/Понад 60 сервісів уже підключені й працюють із VDALO\. Набір даних може відрізнятися між інтеграціями\./g,'Channel Manager VDALO обмінюється даними з сумісними OTA-каналами; доступність і поля перевіряємо для кожного підключення окремо.')
@@ -89,6 +89,44 @@ function renderHomeChannels(){
     <div class="home-channel-actions"><a class="home-text-link" href="/hotel-channel-manager#sales-channel-catalog">Переглянути каталог каналів</a><button class="home-button" type="button" data-open="audit" data-location="integrations" data-interest="Інтеграції каналів бронювання" data-form-context="channels">Обговорити підключення ${icon('arrow')}</button></div>
    </div>
    ${renderHomeChannelMarks()}
+  </div>
+ </section>`;
+}
+
+const directBookingBrands=[
+ ['Telegram','telegram'],['Viber','viber'],['WhatsApp','whatsapp'],
+ ['Facebook','facebook'],['Instagram','instagram'],['Threads','threads'],['TikTok','tiktok'],
+];
+
+function homeDirectBooking(){
+ return `<section class="section home-restored direct-booking-section" id="direct-booking" aria-labelledby="direct-booking-title">
+  <div class="wrap direct-booking-layout">
+   <div>
+    <h2 id="direct-booking-title">Більше можливостей заробляти</h2>
+    <p class="large-copy">Гість побачив ваші номери в Instagram або написав у Telegram? Дайте йому посилання на бронювання в профілі, дописі чи чаті. На власному сайті додайте модуль бронювання, щоб гість міг сам обрати житло й дати.</p>
+    <p class="home-direct-value"><strong>Приймайте 100% вартості прямого бронювання без комісії майданчика-посередника.</strong> Вартість модуля й комісія за приймання оплати враховуються окремо.</p>
+    <div class="direct-booking-actions">
+     <a class="home-button" href="/hotel-direct-booking">Переглянути модуль бронювання ${icon('arrow')}</a>
+     <a class="home-text-link" href="/hotel-site-builder">Створити сайт для об’єкта</a>
+    </div>
+   </div>
+   <ol class="direct-booking-flow" role="list" aria-label="Шлях прямого бронювання">
+    <li class="home-direct-source-step">
+     <strong>Де гість знаходить посилання</strong>
+     <ul class="home-direct-platforms" role="list">
+      <li>${icon('building')}<span>Власний сайт</span></li>
+      ${directBookingBrands.map(([name,slug])=>`<li>${picture(`direct-booking-${slug}.svg`,'','width="24" height="24"')}<span>${name}</span></li>`).join('')}
+     </ul>
+    </li>
+    <li>
+     <span class="direct-booking-arrows" aria-hidden="true">↓</span>
+     <div class="direct-booking-engine"><strong>Модуль бронювання VDALO</strong><small>Гість обирає житло й дати та бронює напряму</small></div>
+    </li>
+    <li>
+     <span class="direct-booking-arrows" aria-hidden="true">↓</span>
+     <div class="direct-booking-engine home-direct-destination"><strong>Операційна система VDALO</strong><small>Бронювання автоматично з’являється в календарі, де ним керує команда</small></div>
+    </li>
+   </ol>
   </div>
  </section>`;
 }
@@ -132,11 +170,11 @@ function renderHomeSystems(night){
 }
 
 const homeStories=[
- {id:'home-cases',label:'Кейси',url:'/cases',all:'Усі кейси',items:[
+ {id:'home-cases',label:'Кейси',url:'/cases',all:'Усі кейси',image:'case-direct-booking-natural.jpg',alt:'Адміністраторка з нотатником розмовляє з гостею на рецепції',width:1200,height:800,items:[
   ['/cases/direct-bookings-calendar','Як глемпінг збирав прямі бронювання в одному календарі','Що перевірила команда від заявки на сайті до запису в календарі.'],
   ['/cases/night-self-checkin-germany','Як готель організував пізні заїзди','Як гості отримували інструкції після закриття рецепції.']
  ]},
- {id:'home-articles',label:'Статті',url:'/blog',all:'Усі статті',items:[
+ {id:'home-articles',label:'Статті',url:'/blog',all:'Усі статті',image:'hotel-management-blog.webp',alt:'Робочий стіл у готелі з нотатником і ключ-карткою',width:1536,height:1024,items:[
   ['/blog/pryami-bronyuvannya-ta-vidzhet-gotelyu','Як приймати прямі бронювання із власного сайту','Що перевірити у віджеті, оплаті та підтвердженні бронювання.'],
   ['/blog/pidhotovka-zaselennya-gostya','Як підготувати заселення гостя','Які дані, інструкції та статуси потрібні команді до заїзду.']
  ]}
@@ -147,8 +185,9 @@ function homeExperience(){
   <div class="home-wrap">
    <div class="home-section-head"><h2 id="case-proof-title">Реальний досвід готельєрів</h2><p>Подивіться, як об’єкти вирішують щоденні задачі, і знайдіть інструкцію, яку можна застосувати у своєму.</p></div>
    <div class="home-experience-grid">
-    ${homeStories.map(({id,label,url,all,items})=>`<section class="home-experience-group" aria-labelledby="${id}">
+    ${homeStories.map(({id,label,url,all,image,alt,width,height,items})=>`<section class="home-experience-group" aria-labelledby="${id}">
      <header><h3 id="${id}">${label}</h3><a class="home-text-link" href="${url}">${all} ${icon('arrow')}</a></header>
+     ${picture(image,alt,`class="home-experience-cover" width="${width}" height="${height}"`)}
      <div class="home-experience-items">
       ${items.map(([href,title,description])=>`<article><h4><a href="${href}">${title} ${icon('arrow')}</a></h4><p>${description}</p></article>`).join('')}
      </div>
@@ -158,9 +197,14 @@ function homeExperience(){
  </section>`;
 }
 
+const propertyDirectoryOrder=[
+ 'hotels','aparthotels','apartments','hostels','guesthouses',
+ 'holiday-parks','resorts','cottages','glamping','camping',
+];
+
 function homePropertyDirectory(){
- const links=propertyTypes.map(({label,href,icon:propertyIcon})=>`
-  <li><a href="${href}"><span class="home-property-icon">${designIcon(propertyIcon,{lazy:true})}</span><span>${label}</span>${icon('arrow')}</a></li>`).join('');
+ const links=propertyDirectoryOrder.map(key=>propertyTypes.find(property=>property.key===key)).map(({label,href,icon:propertyIcon})=>`
+  <li><a href="${href}"><span class="home-property-icon">${designIcon(propertyIcon,{lazy:true})}</span><span>${label}</span></a></li>`).join('');
  return `<section class="home-section home-property-directory" id="audience" aria-labelledby="home-audience-title">
   <div class="home-wrap">
    <div class="home-section-head">
@@ -197,7 +241,7 @@ export function renderHomepage({featureVisual,night}){
  </section>
  <div class="home-cookie-slot" data-home-cookie-banner></div>
  ${renderHomeChannels()}
- ${restoreSection(blocks.direct,'Більше можливостей заробляти','Гість уже на вашому сайті. Дайте йому забронювати. Гість обирає житло й дати, а бронювання через модуль автоматично потрапляє в календар VDALO.')}
+ ${homeDirectBooking()}
  ${homePropertyDirectory()}
  ${restoreSection(blocks.roles,'Коли все працює разом')}
  ${problems(blocks.problems)}
