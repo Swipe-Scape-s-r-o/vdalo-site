@@ -61,7 +61,9 @@ test('homepage hero begins direct self-registration and keeps demo as a separate
   assert.match(hero,/Спробувати на 14 днів безкоштовно/);
   assert.match(hero,/href="\/solutions#property-types">Знайти свій тип об’єкта/);
   assert.doesNotMatch(hero,/Тест починається після підтвердження email|Гостьовий AI у розробці|Спробувати календар/);
-  assert.match(html,/<nav class="home-quicklinks[^"]*"[^>]*><a href="#pms">/);
+  assert.match(hero,/<p class="home-hero-tagline">Керуйте гостинністю вдало<\/p>\s*<h1 id="home-title">Операційна система на базі AI для сфери гостинності<\/h1>/);
+  assert.match(html,/<div class="home-system-bridge">[\s\S]*?<a class="home-text-link" href="#hotel-systems">Як працює VDALO/);
+  assert.match(html,/id="hotel-systems" tabindex="-1"/);
   assert.match(html,/id="demo" tabindex="-1"/);
   assert.match(html,/href="\/hotel-booking-calendar#pms">Спробувати навчальний календар/);
   assert.doesNotMatch(hero,/data-open="audit"/);

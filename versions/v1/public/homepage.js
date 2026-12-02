@@ -2,6 +2,18 @@
  const page=document.querySelector('.homepage-2026');
  if(!page)return;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const nightDemo=page.querySelector('#home-night-dialog');
+ const nightLauncher=page.querySelector('[data-night-demo-open]');
+ if(nightDemo&&nightLauncher&&typeof nightDemo.showModal==='function'){
+  nightLauncher.addEventListener('click',()=>{
+   if(nightDemo.open)return;
+   nightDemo.showModal();
+   nightDemo.dispatchEvent(new Event('home:simulation-open'));
+  });
+  nightDemo.querySelector('[data-night-demo-close]').addEventListener('click',()=>nightDemo.close());
+  nightDemo.addEventListener('close',()=>nightLauncher.focus({preventScroll:true}));
+  nightLauncher.hidden=false;
+ }
  const slider=page.querySelector('[data-home-properties]');
  if(slider){
   const slides=JSON.parse(slider.querySelector('[data-property-slides]').textContent);

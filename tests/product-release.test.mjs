@@ -192,6 +192,10 @@ test('integration and hotel operations pages keep their catalog and handoff path
   const {html: integrations} = await renderRouteForReview('/integrations');
   const {html: operations} = await renderRouteForReview('/hotel-operations');
   const {html: housekeeping} = await renderRouteForReview('/hotel-housekeeping');
+  const {html: home} = await renderRouteForReview('/');
+  const {html: partners} = await renderRouteForReview('/partners');
+  const {html: modules} = await renderRouteForReview('/hotel-pms-modules');
+  const {html: company} = await renderRouteForReview('/about');
   const availableChannels = integrations.match(/<section class="seo-section" id="integration-platforms">([\s\S]*?)<\/section>/)?.[1] ?? '';
   for (const route of ['booking-com', 'airbnb', 'vrbo', 'google-hotels', 'hotels24']) {
     assert.ok(availableChannels.includes(`href="/integrations/${route}"`), route);
@@ -199,7 +203,14 @@ test('integration and hotel operations pages keep their catalog and handoff path
   const catalog = integrations.match(/<details class="channel-catalog">([\s\S]*?)<\/details>/)?.[1] ?? '';
   assert.equal([...catalog.matchAll(/<li>/g)].length, 79);
   assert.match(integrations, /href="#integration-catalog"[\s\S]*id="integration-catalog"/);
+  assert.match(integrations, /href="#developer-api"[\s\S]*id="developer-api"[^>]*>[\s\S]*?Відкритий API для інтеграцій/);
+  assert.match(home, /href="\/integrations#developer-api"/);
+  assert.match(partners, /href="\/integrations#developer-api"/);
   assert.match(operations, /href="#operations-handoff"[\s\S]*id="operations-handoff"/);
+  assert.match(operations, /Модуль «Незламність» під час відключень[\s\S]*id="downtime-reception-workflow"[\s\S]*історії бронювань за налаштований період[\s\S]*працює мобільний інтернет[\s\S]*Якщо потрібні дані недоступні, перейдіть на резервний порядок роботи/);
+  assert.match(modules, /<h3>Незламність<\/h3><p>[^<]+<\/p><a href="\/?hotel-operations#downtime-reception-workflow"/);
+  assert.match(company, /Робочі дані PMS і резервні копії зберігаємо на серверах у Німеччині/);
+  assert.match(operations, /href="\/blog\/hotel-downtime-plan">План роботи та звірки після збою/);
   assert.match(housekeeping, /href="\/?hotel-operations#operations-handoff">Побачити, як команда передає номер/);
   assert.match(housekeeping, /VDALO оновлює статус номера на «брудно»/);
   assert.match(housekeeping, /Задачі доступні в окремому платному модулі/);

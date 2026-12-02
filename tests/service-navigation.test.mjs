@@ -64,6 +64,32 @@ test('404 recovery offers help and the article guide stylesheet is publicly serv
  assert.match(style.html,/\.reader-quick-guide/);
 });
 
+test('shared footer copy follows the page type for normal and compressed routes',async()=>{
+ const labels=[
+  ['/','щоденну роботу команди'],
+  ['/solutions/apartments','Керуйте апартаментами вдало'],
+  ['/solutions/glamping','Почніть сезон вдало'],
+  ['/hotel-pms','Плануйте заїзди вдало'],
+  ['/hotel-erp','Рахуйте вдало'],
+  ['/hotel-housekeeping','«Можна заселяти?»'],
+  ['/integrations/booking-com','Керуйте вдало, підключаючи'],
+  ['/blog/qr-wifi-dlya-gotelyu','Знаходьте в блозі практичні поради'],
+  ['/tools/hotel-profitability-calculator/','Розраховуйте витрати'],
+  ['/contact','зверніться по допомогу'],
+  ['/v1/privacy','умови користування VDALO'],
+ ];
+ const seen=new Set();
+ for(const [route,phrase] of labels){
+  const {status,html}=await renderRouteForReview(route);
+  const captions=[...html.matchAll(/<p data-footer-copy>([^<]+)<\/p>/g)];
+  assert.equal(status,200,route);
+  assert.equal(captions.length,1,route);
+  assert.ok(captions[0][1].includes(phrase),route);
+  seen.add(captions[0][1]);
+ }
+ assert.equal(seen.size,labels.length);
+});
+
 test('the public offer retains the readable partnership note after rendering',async()=>{
  const {status,html}=await renderRouteForReview('/offer');
  assert.equal(status,200);
