@@ -47,7 +47,7 @@ export const pricing2027Modules = [
  {id:'booking',group:'sales',name:'Онлайн-бронювання',href:'/hotel-direct-booking',price:490,discount:true},
  {id:'website',group:'sales',name:'Преміумсайт',href:'/hotel-site-builder',price:550,discount:true},
  {id:'domain',group:'sales',name:'Власний домен',href:'/hotel-site-builder',price:150},
- {id:'channels',group:'sales',name:'Channel Manager',href:'/hotel-channel-manager',price:490,usdPerUnit:1},
+ {id:'channels',group:'sales',name:'Channel Manager',href:'/hotel-channel-manager',price:490,perUnitCents:4528},
  {id:'dynamic',group:'sales',name:'Динамічне ціноутворення',href:'/hotel-revenue-management',price:490,status:'Бета · уточніть доступність'},
  {id:'guest-page',group:'guest',name:'Персональна гостьова сторінка',href:'/hotel-guest-app',tiers:[449,699,999]},
  {id:'guest-app',group:'guest',name:'Гостьовий застосунок',href:'/hotel-guest-app',price:100},
@@ -93,26 +93,28 @@ export function pricing2027Quote({units,type,selection={},months=1}) {
   if (module.status || !Object.hasOwn(selection,module.id)) continue;
   const count = module.count ? selection[module.id] : 1;
   if (!Number.isInteger(count) || count < 1 || count > pricingQuantityLimit) return null;
-  lines.push({id:module.id,name:module.name,uah:moduleRate(module,units,type,count),usd:(module.usdPerUnit || 0)*units,discount:!!module.discount});
+  const cents = moduleRate(module,units,type,count)*100 + (module.perUnitCents || 0)*units;
+  lines.push({id:module.id,name:module.name,cents,discount:!!module.discount});
  }
  const eligible=lines.filter(line=>line.discount);
  const modulePercent=pricing2027Terms.moduleDiscounts[Math.min(5,eligible.length)];
- const moduleDiscountCents=eligible.reduce((sum,line)=>sum+line.uah,0)*modulePercent;
+ const moduleDiscountCents=Math.round(eligible.reduce((sum,line)=>sum+line.cents,0)*modulePercent/100);
  const baseCents=base*(100-periodDiscount);
- const monthlyCents=baseCents+lines.reduce((sum,line)=>sum+line.uah,0)*100-moduleDiscountCents;
- const monthlyUsd=lines.reduce((sum,line)=>sum+line.usd,0);
- return {lines,baseCents,periodDiscount,modulePercent,moduleDiscountCents,monthlyCents,monthlyUsd,totalCents:monthlyCents*months,totalUsd:monthlyUsd*months,months};
+ const monthlyCents=baseCents+lines.reduce((sum,line)=>sum+line.cents,0)-moduleDiscountCents;
+ return {lines,baseCents,periodDiscount,modulePercent,moduleDiscountCents,monthlyCents,totalCents:monthlyCents*months,months};
 }
 
 const pricingNumber = new Intl.NumberFormat('uk-UA',{maximumFractionDigits:2});
-export function pricingMoney(cents,usd=0) {
- return `${pricingNumber.format(cents/100)} грн${usd ? ' + $'+pricingNumber.format(usd) : ''}`;
+const pricingWithKopiykas = new Intl.NumberFormat('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2});
+export function pricingMoney(cents) {
+ const formatter = cents%100===0 ? pricingNumber : pricingWithKopiykas;
+ return `${formatter.format(cents/100)} грн`;
 }
 
 export function pricingModuleListRate(module) {
  if(module.tiers) return module.tiers.map(value=>pricingNumber.format(value)).join(' / ')+' грн/міс';
  const price=pricingNumber.format(module.price);
- if(module.usdPerUnit) return `${price} грн + $${module.usdPerUnit} за одиницю/міс`;
+ if(module.perUnitCents) return `${price} грн + ${pricingMoney(module.perUnitCents)} за одиницю/міс`;
  if(module.smallPerUnit) return `${price} грн/міс для готелю · ${module.smallBase} грн + ${module.smallPerUnit} грн за будиночок або апартамент/міс`;
  if(module.rule==='progressive') return `Від ${price} грн/міс`;
  if(module.rule==='each') return `${price} грн/міс за кожен кіоск`;

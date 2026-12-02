@@ -5,7 +5,7 @@ import {pricingPropertyTypes,pricingQuantityLimit,pricing2027FreeCopy,pricing202
 import {signupHref} from './signup-links.mjs';
 
 export const pricingSelectionStyles = `<link rel="stylesheet" href="/v1/pricing-selection.css?v=${assetVersion('pricing-selection.css')}">`;
-export const pricingSelectionAssets = `${pricingSelectionStyles}<script type="module" src="/v1/pricing-selection.js?v=${assetVersion('pricing-selection.js')}"></script>`;
+export const pricingSelectionAssets = `${pricingSelectionStyles}<script type="module" src="/v1/pricing-selection.js?v=${assetVersion('pricing-selection.js')}&amp;model=${assetVersion('pricing-2027-model.js')}"></script>`;
 
 const pricingTypesByKey = new Map(pricingPropertyTypes.map(type=>[type.key,type]));
 
@@ -95,11 +95,41 @@ export function renderPricingModulesHandoff() {
     <div class="price-quote-total" aria-live="polite">
      <span data-quote-total-label>Разом за місяць</span>
      <strong data-quote-total></strong>
-     <small data-quote-equivalent hidden></small>
-     <small data-quote-usd hidden>Доларову частину Channel Manager показано окремо.</small>
     </div>
     <p class="price-quote-note">Комісії провайдерів і додаткові роботи узгоджуються окремо.</p>
-    <a class="button" href="/contact">Узгодити підключення</a>
+    <div class="price-quote-request">
+     <form data-price-request data-kind="contact" data-form-variant="pricing-connection" data-clarity-mask="true" method="post" action="/api/leads/audit" novalidate>
+      <input type="hidden" name="property_type">
+      <input type="hidden" name="units">
+      <input type="hidden" name="pain">
+      <div class="honey" aria-hidden="true"><label for="price-request-website">Вебсайт</label><input id="price-request-website" name="website" tabindex="-1" autocomplete="off"></div>
+      <fieldset disabled>
+       <legend>Заявка на підключення</legend>
+       <p>Збережемо обраний набір і зателефонуємо вам, щоб узгодити підключення.</p>
+       <div class="field">
+        <label for="price-request-name">Ваше ім’я</label>
+        <input id="price-request-name" name="name" autocomplete="name" required minlength="2" maxlength="100" aria-describedby="price-request-name-error">
+        <span class="field-error" id="price-request-name-error"></span>
+       </div>
+       <div class="field">
+        <label for="price-request-phone">Номер телефону</label>
+        <input id="price-request-phone" name="contact" type="tel" inputmode="tel" autocomplete="tel" required maxlength="40" aria-describedby="price-request-phone-error">
+        <span class="field-error" id="price-request-phone-error"></span>
+       </div>
+       <div class="price-quote-consent">
+        <label><input type="checkbox" name="consent" required aria-describedby="price-request-consent-error"><span>Погоджуюся на обробку контактів для відповіді на заявку.</span></label>
+        <a href="/privacy" target="_blank" rel="noopener">Політика конфіденційності</a>
+        <span class="field-error" id="price-request-consent-error"></span>
+       </div>
+       <p class="form-status" role="status" aria-live="polite"></p>
+       <button class="button form-submit" type="submit" data-label="Надіслати заявку">Надіслати заявку</button>
+      </fieldset>
+     </form>
+     <div class="form-success" hidden tabindex="-1">
+      <h4>Заявку отримано</h4>
+      <p>Зателефонуємо за вказаним номером, щоб обговорити підключення обраного набору.</p>
+     </div>
+    </div>
    </aside>
   </div>
   <a class="price-link-control" href="#pricing-calculator">Змінити об’єкт або кількість</a>
