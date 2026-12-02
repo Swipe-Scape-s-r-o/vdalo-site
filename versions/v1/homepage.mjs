@@ -1,5 +1,6 @@
 import {renderCalendarPlanner,homepageSections} from './experience.mjs';
 import {renderPricing} from './pricing.mjs';
+import {renderPricingSelection} from './pricing-selection.mjs';
 import {icon} from './ui.mjs';
 import {assetUrl} from './assets.mjs';
 import {designIcon} from './page-design.mjs';
@@ -18,9 +19,10 @@ const picture=(file,alt,extra='')=>`<img src="${assetUrl(file)}" alt="${alt}" lo
 const questions=[
  ['Для яких об’єктів підходить VDALO?','Від одного будиночка до мережі готелів. VDALO підходить готелям, апартаментам, котеджам, глемпінгам, кемпінгам і базам відпочинку. На демо візьмемо приклад з роботи вашого об’єкта.'],
  ['Як почати користуватися?','Створіть обліковий запис онлайн для тестування або зверніться до команди, щоб обговорити задачу й демонстрацію. Потрібні налаштування та підключення погоджуються окремо.'],
- ['Чи можна спочатку спробувати?','Так. Створіть обліковий запис і підтвердьте email. Тоді автоматично почнуться 14 днів тестування без банківської картки. Після тестового періоду для продовження роботи потрібно обрати й оплатити тариф.'],
+ ['Чи можна спочатку спробувати?','Так. Створіть обліковий запис і підтвердьте email. Тоді автоматично почнуться 14 днів тестування без банківської картки. Після тесту можна залишитися на VDALO Free, якщо у вас до двох одиниць розміщення. За потреби підключіть платні модулі.'],
+ ['Що входить у VDALO Free?','Базова PMS коштує 0 грн на місяць без обмеження строку для 1–2 номерів або будиночків. З трьох одиниць база платна. Онлайн-бронювання, Channel Manager, гостьовий застосунок та інші додаткові модулі оплачуються окремо навіть для одного будиночка.'],
  ['Чи перенесете майбутні бронювання?','Допоможемо погодити перенесення з попередньої системи або таблиці. Перед запуском визначимо склад даних, доступний спосіб імпорту й перевіримо майбутні заїзди. Обсяг і умови робіт погоджуються окремо.'],
-  ['Чи працюватимуть мої канали продажу?','Channel Manager VDALO передає ціни, доступність і підтримувані правила продажу на сумісні канали та отримує звідти бронювання, зміни й скасування. Серед платформ для перевірки є Booking.com, Airbnb, Expedia, Agoda, Google Hotels & Vacation Rentals і Trip.com. Перед підключенням перевіримо сумісність і дані для вашого об’єкта. Модуль можна підключити окремо до базового платного тарифу.'],
+  ['Чи працюватимуть мої канали продажу?','Channel Manager VDALO передає ціни, доступність і підтримувані правила продажу на сумісні канали та отримує звідти бронювання, зміни й скасування. Серед платформ для перевірки є Booking.com, Airbnb, Expedia, Agoda, Google Hotels & Vacation Rentals і Trip.com. Перед підключенням перевіримо сумісність і дані для вашого об’єкта. Channel Manager оплачується окремо, зокрема у VDALO Free.'],
  ['Що з туристичним збором і локальними інструментами?','VDALO розраховує туристичний збір за налаштованими ставками та правилами об’єкта. ПРРО та інтеграція з Дією перебувають у розробці. Подання звітності до ДПС залишається окремою дією відповідального працівника. Статуси інших модулів зазначені в каталозі функцій.'],
 ];
 
@@ -56,7 +58,7 @@ function pricing(){
  let detail=renderPricing().replace('id="pricing"','id="home-pricing-detail"');
  detail=editElements(detail,n=>hasClass(n,'eyebrow'),()=> '');
  detail=detail.replaceAll('Підключення без оплати','Умови підключення погодимо окремо');
- return `<section class="home-section home-pricing" id="pricing" aria-labelledby="home-price-title"><div class="home-wrap"><div class="home-price-summary"><div><h2 id="home-price-title">Великі можливості. Доступний початок.</h2><p>Кількість номерів і потрібні модулі визначають вартість. Почніть із базових процесів і додавайте решту за потреби.</p><a class="home-text-link" href="/pricing">Усі тарифи та умови</a></div><div class="home-price-figure"><p>Start, до 8 номерів</p><p class="home-price-number">${globalThis.VDALO_PRICING.plans.start.monthly.toLocaleString('uk-UA')} <span>грн/міс</span></p><p>Календар, гості, тарифи, прибирання та віджет бронювання. Channel Manager VDALO підключається окремо як платний модуль.</p></div></div><details class="home-price-details"><summary>Розрахувати вартість для мого об’єкта ${icon('arrow')}</summary><div class="home-price-content" data-ui>${detail}</div></details></div></section>`;
+ return `<section class="home-section home-pricing" id="pricing" aria-labelledby="price-selection-title"><div class="home-wrap"><div class="price-home-panel">${renderPricingSelection({home:true})}</div><details class="home-price-details" data-pricing-current><summary>Оплата за чинними умовами ${icon('arrow')}</summary><div class="home-price-content" data-ui>${detail}</div></details></div></section>`;
 }
 
 function restoreSection(html,heading,lead){

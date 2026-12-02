@@ -1,3 +1,4 @@
+import {render2027ModuleCatalog} from './pricing-selection.mjs';
 import {featureWorkflows} from './feature-workflows.mjs';
 import {renderSalesChannelDirectory} from './channel-directory.mjs';
 import {pmsScreens,productFigure} from './product-figure.mjs';
@@ -253,7 +254,7 @@ export const productFeaturePages = [
     section('У РОЗРОБЦІ','Інтеграції з електронними замками й енергією', `${p('Універсальні підключення до розумних замків, освітлення, клімату та керування енергоспоживанням розробляються. Перевірте модель пристрою й конкретну підтримку до впровадження.')}${p('Читайте про <a href="/hotel-guest-profile">картку гостя</a> і <a href="/hotel-check-in">підготовку до заїзду</a>.')}`)
   ]),
   basic('/hotel-pms-modules', {
-    sectionLinks:[['#module-daily-work','Щоденна робота'],['#module-beta','Бета-сценарії'],['#module-roadmap','У розробці']],
+    sectionLinks:[['#module-daily-work','Щоденна робота'],['#module-beta','Бета-сценарії'],['#module-roadmap','У розробці'],['#module-pricing','Вартість']],
     nextStep:[
       "Створіть свою конфігурацію VDALO",
       "Підготуйте перелік каналів і два робочі процеси, які хочете перевірити першими. Підберемо модулі й звіримо умови підключення.",
@@ -269,7 +270,7 @@ export const productFeaturePages = [
     section('ДОСТУПНО','Основні робочі процеси', `${p('Зведіть щоденні процеси готелю в зрозумілий робочий контекст. Оберіть напрям, щоб переглянути його сценарій і деталі.')}${moduleFeatureGrid([
       moduleFeature('calendar','Календар і бронювання','Бачте зайнятість номерів, створюйте бронювання й блокування, переглядайте журнал змін.','/hotel-booking-calendar'),
       moduleFeature('calendar','Незламність','Рецепція може заселяти й виселяти гостей, фіксувати готівкові оплати та приймати гостей з вулиці в день звернення навіть без інтернету.','/hotel-operations#downtime-reception-workflow','Як працює «Незламність»'),
-      moduleFeature('channels','Канали продажу','Channel Manager підключається до базового платного тарифу як окремий модуль. Сумісність і поля обміну звіряємо для кожного каналу.','/hotel-channel-manager'),
+      moduleFeature('channels','Канали продажу','Channel Manager оплачується окремо від базової PMS, зокрема у VDALO Free. Сумісність і поля обміну звіряємо для кожного каналу.','/hotel-channel-manager'),
       moduleFeature('guest','Профіль гостя','Переглядайте картки й історію проживань. Гість може пройти попередню реєстрацію за посиланням. Доступність зчитування MRZ та умови обробки документа уточнюйте для об’єкта.','/hotel-guest-profile'),
       moduleFeature('housekeeping','Прибирання та готовність','Ведіть статуси прибирання й історію змін. Задачі команди доступні в окремому платному модулі з розподілом доступу за ролями.','/hotel-housekeeping'),
       moduleFeature('card','Онлайн-оплата бронювання','Гість може сплатити карткою через WayForPay, зокрема часткову передоплату. Після успішної оплати бронювання підтверджується автоматично.','/hotel-online-payments'),
@@ -295,6 +296,7 @@ export const productFeaturePages = [
       ['qrAnalytics','Аналітика QR','Аналітика сканувань та пов’язаного гостьового шляху в PMS.','У розробці'],
       ['receipt','ПРРО та інтеграція з Дією','Обидва напрями перебувають у розробці.','У розробці']
     ])}`,'module-roadmap'),
+    section('ТАРИФИ 2027','Скільки коштують додаткові модулі',render2027ModuleCatalog(),'module-pricing'),
     section('ІНТЕГРАЦІЇ','Перевіряйте сумісність окремо', `${p('Підтримка OTA, платіжного провайдера чи пристрою залежить від способу інтеграції. Перегляньте <a href="/hotel-channel-manager">канали бронювання</a> та <a href="/integrations">загальні умови підключень</a>.')}`)
   ]),
   basic('/hotel-ai-assistant', {

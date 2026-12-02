@@ -86,7 +86,7 @@ export const bookingIntegrationPages = {
         <div class="product-release-faq">
           <details><summary>Підключення працює через Channel Manager VDALO?</summary><p>Так. Для Hotels24.ua перевірено передавання цін і доступності та надходження нових бронювань у VDALO. Категорії й тарифи звіряємо для вашого об’єкта.</p></details>
           <details><summary>Де звірити змінене або скасоване бронювання?</summary><p>Почніть із того самого запису в кабінеті Hotels24.ua і календарі VDALO. Перевірте ці операції під час приймання підключення свого готелю.</p></details>
-          <details><summary>Де перевірити умови підключення модуля?</summary><p>Channel Manager можна додати окремим модулем до базового платного тарифу. <a href="/pricing">Перегляньте тарифи VDALO</a> й погодьте підключення з командою.</p></details>
+          <details><summary>Де перевірити умови підключення модуля?</summary><p>Channel Manager можна додати окремим модулем до базової PMS, зокрема до VDALO Free. <a href="/pricing">Перегляньте тарифи VDALO</a> й погодьте підключення з командою.</p></details>
         </div>
       `]
     ]

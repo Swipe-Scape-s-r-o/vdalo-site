@@ -1,7 +1,12 @@
 (() => {
  const offer=document.querySelector('#home-trial-offer');
  if(!offer||typeof offer.showModal!=='function')return;
- const calendar=document.querySelector('.calendar-shell');
+ const interactive=[document.querySelector('.calendar-shell'),document.querySelector('[data-price-selection]'),document.querySelector('#pricing-modules')].filter(Boolean);
+ const hash=window.location?.hash;
+ const entryTarget=hash ? document.getElementById(hash.slice(1)) : null;
+ const entersInteractive=entryTarget && interactive.some(element=>element.contains(entryTarget)||entryTarget.contains(element));
+ // An expired timer can run before the browser finishes scrolling to the entry anchor.
+ const entryUntil=entersInteractive ? performance.now()+2500 : 0;
  const sessionKey='vdalo-home-trial-offer-v1',elapsedKey='vdalo-site-trial-active-ms-v1',delay=50000;
  const seen=()=>{try{return sessionStorage.getItem(sessionKey)==='seen';}catch{return false;}};
  const savedTime=()=>{try{const n=Number(sessionStorage.getItem(elapsedKey));return Number.isFinite(n)?Math.max(0,Math.min(delay,n)):0;}catch{return 0;}};
@@ -18,9 +23,11 @@
   if(seen()){stop();return;}
   const editing=document.activeElement?.matches('input,textarea,select,[contenteditable="true"]');
   const blocked=document.querySelector('dialog[open],#navigation.open,#navigation details[open],.modal.open,.modal.is-open,.cookie-consent:not([hidden])');
-  const calendarRect=calendar?.getBoundingClientRect();
-  const calendarVisible=calendarRect&&calendarRect.height>0&&calendarRect.bottom>0&&calendarRect.top<window.innerHeight;
-  if(editing||blocked||calendarVisible){timer=setTimeout(attempt,1000);return;}
+  const interactiveVisible=interactive.some(element=>{
+   const rect=element.getBoundingClientRect();
+   return rect.height>0&&rect.bottom>0&&rect.top<window.innerHeight;
+  });
+  if(editing||blocked||interactiveVisible||performance.now()<entryUntil){timer=setTimeout(attempt,1000);return;}
   stop();offer.showModal();
   offer.querySelector('form')?.dispatchEvent(new Event('vdalo:lead-open'));
  };

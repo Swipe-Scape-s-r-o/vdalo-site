@@ -33,7 +33,7 @@ test('free route defaults to variant A and falls back to A for unknown values',(
 
 test('each variant presents the seven Free tools and the wider paid offering',()=>{
  const expectedModules = [
-  'Шахматка бронювань', 'Картки гостей', 'Віджет бронювання на сайт',
+  'Шахматка бронювань', 'Картки гостей', 'Сайт-вітрина VDALO',
   'Сезони й базові тарифи', 'Прибирання та підготовка номера',
   'Базові звіти й аналітика', 'Туристичний збір'
  ];
@@ -41,8 +41,8 @@ test('each variant presents the seven Free tools and the wider paid offering',()
   const html=renderFreeLanding(new URLSearchParams(`v=${variant}`));
   assert.equal((html.match(/class="free-module"/g)||[]).length,7);
   for(const title of expectedModules)assert.ok(html.includes(title),`${variant}: ${title}`);
-  assert.match(html,/до 10 номерів включно/);
-  assert.match(html,/Для об’єктів від 11 номерів діють платні тарифи/);
+  assert.match(html,/до 2 номерів або будиночків включно/);
+  assert.match(html,/З 3 одиниць база платна/);
   assert.match(html,/кемпінгів і глемпінгів/);
   assert.match(html,/додаткові модулі/i);
   assert.doesNotMatch(html,/Channex|\u2014/);

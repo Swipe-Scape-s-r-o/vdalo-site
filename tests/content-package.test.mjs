@@ -47,9 +47,9 @@ test('all 70 complete revisions render with one H1, matching metadata and preser
 test('every existing form preserves its action, fields, required constraints and submit controls',async()=>{
  for(const page of preparedPages){
   const {html}=await rendered(page.route);
-  // The shared invitation now contains its own contact form. Keep every
-  // original page form contract byte-for-byte outside this explicit addition.
-  const withoutOffer=withoutSiteOffer(html);
+  // The trial invitation and the new calculator are additive. Keep the
+  // original form contracts unchanged.
+  const withoutOffer=editElements(withoutSiteOffer(html),node=>node.tag==='form'&&Object.hasOwn(node.attrs,'data-price-selection'),()=>'');
   if(page.route==='/tourist-tax/'){
    const nodes=elements(withoutOffer);
    const form=nodes.find(node=>node.tag==='form'&&node.attrs.id==='tourist-tax-calculator');
