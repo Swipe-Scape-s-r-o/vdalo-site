@@ -92,8 +92,8 @@ test('homepage follows the requested section order and places its night demo und
   &&!collapsed.some(panel=>panel.start<node.start&&node.end<panel.end));
  assert.deepEqual(headings.map(node=>textOf(inner(html,node))),[
   'Канали бронювання в одному календарі','Більше можливостей заробляти',
-  'Для якого бізнесу ви обираєте VDALO?','Коли все працює разом',
-  'З чого почати впорядкування роботи','Одна система. Можливості для вашого бізнесу',
+  'Для якого бізнесу ви обираєте VDALO?','Одна система. Можливості для вашого бізнесу',
+  'З чого почати впорядкування роботи','Коли все працює разом',
   'Календар бронювань','Великі можливості. Доступний початок.',
   'Переходьте на VDALO','Усе почалося з одного будиночка','Реальний досвід готельєрів',
   'Відповідаємо на ваші запитання','Автоматизація готелю','Почніть роботу у VDALO',
@@ -114,6 +114,22 @@ test('homepage follows the requested section order and places its night demo und
  assert.equal(storyLinks.filter(node=>node.attrs.href.startsWith('/cases/')).length,2);
  assert.equal(storyLinks.filter(node=>node.attrs.href.startsWith('/blog/')).length,2);
  for(const {attrs:{href}} of storyLinks)assert.equal((await renderRouteForReview(href)).status,200,href);
+});
+
+test('homepage planner shows four sample rooms and exposes its date and status controls',async()=>{
+ const {html}=await renderRouteForReview('/');
+ const planner=html.match(/<section class="home-section home-calendar"[^>]+>[\s\S]*?<\/section>/)?.[0]??'';
+ const demo=JSON.parse(planner.match(/<script type="application\/json" id="calendar-data">([^<]+)<\/script>/)?.[1]);
+ assert.equal(demo.compact,true);
+ assert.equal(demo.rooms.length,4);
+ assert.equal((planner.match(/class="grid-room"/g)||[]).length,demo.rooms.length);
+ assert.ok(demo.weeks.every(week=>week.every(item=>item.room<demo.rooms.length)));
+ assert.match(planner,/data-week="today">Сьогодні/);
+ assert.match(planner,/data-calendar-status/);
+ assert.match(planner,/Демо з вигаданими бронюваннями/);
+ const full=(await renderRouteForReview('/hotel-booking-calendar')).html;
+ assert.match(full,/data-filter="direct"/);
+ assert.doesNotMatch(full,/data-calendar-status/);
 });
 
 test('homepage shows how a shared booking link reaches the VDALO calendar',async()=>{

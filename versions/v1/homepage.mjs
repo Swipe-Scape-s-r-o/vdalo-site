@@ -1,9 +1,10 @@
-import {calendar,homepageSections} from './experience.mjs';
+import {renderCalendarPlanner,homepageSections} from './experience.mjs';
 import {renderPricing} from './pricing.mjs';
 import {icon} from './ui.mjs';
 import {assetUrl} from './assets.mjs';
 import {designIcon} from './page-design.mjs';
 import {renderHomepageGuide} from './homepage-guide.mjs';
+import {renderDemoNextStep} from './demo-next-step.mjs';
 import {elements,hasClass,replaceInner,editElements} from './content-revisions/html-fragments.mjs';
 import {signupHref} from './signup-links.mjs';
 
@@ -24,11 +25,25 @@ const questions=[
 ];
 
 function homeCalendar(){
- let html=calendar({signupSource:'home_calendar_demo'});
- const intro=elements(html).find(n=>hasClass(n,'pms-intro'));
- html=replaceInner(html,intro,`<div><h2>Календар бронювань</h2></div><div><p>Оберіть бронь, змініть тиждень або відфільтруйте канал. Спробуйте календар просто тут.</p><p class="home-note">Демонстраційні дані. Ваші бронювання не змінюються.</p></div>`);
- html=editElements(html,n=>hasClass(n,'pms-benefits'),()=> '');
- return html.replace('section pms-section','home-section home-calendar').replace('calendar-shell" data-reveal','calendar-shell" data-ui');
+ return `<section class="home-section home-calendar" id="pms" aria-labelledby="home-calendar-title" tabindex="-1">
+  <div class="home-wrap home-calendar-layout">
+   <div class="home-calendar-copy">
+    <h2 id="home-calendar-title">Календар бронювань</h2>
+    <p>Плануйте вдало. Коли гість запитує про вільний номер, відповідь уже в календарі.</p>
+    <ul class="home-calendar-benefits">
+     <li>${icon('calendar')}<span><strong>Перевіряйте вільні дати.</strong> Прямі бронювання та записи з підключених каналів в одному календарі.</span></li>
+     <li>${icon('key')}<span><strong>Готуйтеся до заїздів.</strong> Відкрийте бронювання, щоб звірити номер, дати й статус гостя.</span></li>
+    </ul>
+    <a class="home-text-link" href="/hotel-booking-calendar#pms">Як працює шахматка ${icon('arrow')}</a>
+    ${renderDemoNextStep('home_calendar_demo','Створіть своє тестове бронювання','Додайте номер або будиночок у тестовому кабінеті й перевірте свою бронь у календарі.')}
+   </div>
+   <div class="home-calendar-demo">
+    <p class="home-calendar-instruction">Натисніть на бронювання, змініть тиждень або оберіть статус.</p>
+    ${renderCalendarPlanner({compact:true})}
+    <p class="home-calendar-sample">Демо з вигаданими бронюваннями</p>
+   </div>
+  </div>
+ </section>`;
 }
 
 function start(){
@@ -243,9 +258,9 @@ export function renderHomepage({featureVisual,night}){
  ${renderHomeChannels()}
  ${homeDirectBooking()}
  ${homePropertyDirectory()}
- ${restoreSection(blocks.roles,'Коли все працює разом')}
- ${problems(blocks.problems)}
  ${renderHomeSystems(night)}
+ ${problems(blocks.problems)}
+ ${restoreSection(blocks.roles,'Коли все працює разом')}
  ${homeCalendar()}
  ${pricing()}
  ${start()}
