@@ -36,7 +36,7 @@ export function renderPricingSelection({home=false}={}) {
  const title=home?'Великі можливості. Доступний початок.':'Розрахуйте вартість VDALO';
  const heading=home?'h2':'h1';
  return `<${heading} id="price-selection-title">${title}</${heading}>
-  <p class="price-selection-intro">${e(pricing2027FreeCopy)}</p>
+  <p class="price-selection-intro">${e(home ? 'Оберіть тип об’єкта й кількість, щоб побачити базову ціну. Для 1–2 одиниць розміщення базова PMS безкоштовна. Потрібні платні модулі можна вибрати далі.' : pricing2027FreeCopy)}</p>
   <form class="price-selection" action="/pricing#pricing-modules" method="get" data-price-selection>
    <fieldset class="price-property-picker">
     <legend>Яким об’єктом ви керуєте?</legend>

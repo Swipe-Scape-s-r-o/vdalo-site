@@ -14,6 +14,28 @@
   nightDemo.addEventListener('close',()=>nightLauncher.focus({preventScroll:true}));
   nightLauncher.hidden=false;
  }
+ const guide=page.querySelector('.home-guide-disclosure');
+ if(guide){
+  const summary=guide.querySelector('summary');
+  const close=guide.querySelector('[data-home-guide-collapse]');
+  close.addEventListener('click',()=>{
+   guide.open=false;
+   summary.focus({preventScroll:true});
+   summary.scrollIntoView({block:'center',behavior:'instant'});
+  });
+  close.hidden=false;
+
+  const revealGuideTopic=()=>{
+   if(guide.open||!location.hash.startsWith('#home-guide-'))return;
+   const topic=document.getElementById(location.hash.slice(1));
+   if(topic&&guide.contains(topic)){
+    guide.open=true;
+    topic.scrollIntoView({behavior:'instant'});
+   }
+  };
+  revealGuideTopic();
+  window.addEventListener('hashchange',revealGuideTopic);
+ }
  const slider=page.querySelector('[data-home-properties]');
  if(slider){
   const slides=JSON.parse(slider.querySelector('[data-property-slides]').textContent);

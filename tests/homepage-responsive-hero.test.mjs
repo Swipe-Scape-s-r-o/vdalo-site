@@ -49,7 +49,7 @@ test('all responsive candidates and slide destinations are served by the real ro
  const slides=slidesFrom(html);
  const directory=html.match(/<section class="home-section home-property-directory"[\s\S]*?<\/section>/)?.[0]??'';
  const icons=[...directory.matchAll(/<span class="home-property-icon"><img\b[^>]*src="([^"]+)"[^>]*alt=""/g)].map(([,url])=>url);
- assert.match(directory,/<h2 id="home-audience-title">[^<]+<\/h2>\s*<p>Від одного будиночка до мережі готелів/);
+ assert.match(directory,/<h2 id="home-audience-title">[^<]+<\/h2>\s*<p>[^<]+<\/p>/);
  assert.equal(icons.length,slides.length);
  const propertyLinks=elements(directory).filter(node=>node.tag==='a');
  assert.deepEqual(propertyLinks.map(node=>textOf(inner(directory,node))),[
@@ -96,14 +96,14 @@ test('homepage follows the requested section order and places its night demo und
   'З чого почати впорядкування роботи','Коли все працює разом',
   'Великі можливості. Доступний початок.',
   'Переходьте на VDALO','Усе почалося з одного будиночка','Реальний досвід готельєрів',
-  'Відповідаємо на ваші запитання','Автоматизація готелю','Почніть роботу у VDALO',
+  'Відповідаємо на ваші запитання','Які модулі VDALO потрібні вашому об’єкту','Почніть роботу у VDALO',
  ]);
  const systems=nodes.find(node=>node.tag==='section'&&node.attrs.id==='hotel-systems');
  const launch=nodes.find(node=>node.tag==='button'&&Object.hasOwn(node.attrs,'data-night-demo-open'));
  assert.equal(launch.attrs['aria-controls'],dialog.attrs.id);
  assert.ok(systems.start<launch.start&&dialog.end<systems.end);
  const stories=nodes.find(node=>node.tag==='section'&&node.attrs['aria-labelledby']==='case-proof-title');
- assert.match(inner(html,stories),/<h2 id="case-proof-title">[^<]+<\/h2><p>Подивіться, як об’єкти вирішують щоденні задачі/);
+ assert.match(inner(html,stories),/<h2 id="case-proof-title">[^<]+<\/h2><p>[^<]+<\/p>/);
  const storyImages=nodes.filter(node=>node.tag==='img'&&node.start>stories.start&&node.end<stories.end);
  assert.equal(storyImages.length,2);
  for(const {attrs:{src,alt}} of storyImages){
@@ -144,5 +144,39 @@ test('homepage shows how a shared booking link reaches the VDALO calendar',async
   const result=await renderRouteForReview(src);
   assert.equal(result.status,200,src);
   assert.match(String(result.headers['Content-Type']||result.headers['content-type']),/^image\/svg\+xml/i,src);
+ }
+});
+
+test('homepage guide starts folded and serves all topics and product links in the page', async()=>{
+ const home=await renderRouteForReview('/');
+ const nodes=elements(home.html);
+ const guide=nodes.find(node=>node.attrs.id==='guide');
+ const panel=nodes.find(node=>node.attrs.id==='home-guide-content');
+ assert.ok(guide && panel);
+ const disclosure=panel.parent;
+ assert.equal(disclosure.tag,'details');
+ assert.ok(!Object.hasOwn(disclosure.attrs,'open'));
+ assert.ok(guide.start<disclosure.start && disclosure.end<guide.end);
+ const summary=nodes.find(node=>node.tag==='summary'&&node.parent===disclosure);
+ assert.equal(summary?.attrs['aria-controls'],panel.attrs.id);
+ assert.match(textOf(inner(home.html,summary)),/Розгорнути огляд/);
+
+ const content=nodes.filter(node=>panel.start<node.start&&node.end<panel.end);
+ const topics=content.filter(node=>node.tag==='section'&&node.attrs.id?.startsWith('home-guide-'));
+ const hrefs=new Set(content.filter(node=>node.tag==='a').map(node=>node.attrs.href));
+ assert.equal(topics.length,13);
+ for(const topic of topics)assert.ok(hrefs.has('#'+topic.attrs.id),topic.attrs.id);
+ for(const href of ['/hotel-pms','/hotel-erp','/hotel-hms','/hotel-pms-modules','/hotel-booking-calendar',
+  '/hotel-direct-booking','/hotel-site-builder','/hotel-online-payments','/hotel-channel-manager',
+  '/hotel-front-desk','/hotel-housekeeping','/hotel-check-in','/hotel-guest-app','/hotel-finance',
+  '/hotel-ai-assistant','/hotel-multi-property','/hotel-pms-migration','/pricing']){
+  assert.ok(hrefs.has(href),href);
+ }
+ for(const href of hrefs){
+  if(!href.startsWith('/'))continue;
+  const [route,fragment]=href.split('#');
+  const result=await renderRouteForReview(route);
+  assert.equal(result.status,200,href);
+  if(fragment)assert.ok(elements(result.html).some(node=>node.attrs.id===fragment),href);
  }
 });

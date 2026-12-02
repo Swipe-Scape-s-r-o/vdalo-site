@@ -66,7 +66,7 @@ test('404 recovery offers help and the article guide stylesheet is publicly serv
 
 test('shared footer copy follows the page type for normal and compressed routes',async()=>{
  const labels=[
-  ['/','щоденну роботу команди'],
+  ['/','Керуйте вдало з інструментами для вашого формату гостинності'],
   ['/solutions/apartments','Керуйте апартаментами вдало'],
   ['/solutions/glamping','Почніть сезон вдало'],
   ['/hotel-pms','Плануйте заїзди вдало'],
