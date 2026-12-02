@@ -1,21 +1,26 @@
+import {pricing2027Modules,pricingModuleListRate,pricing2027FreeCopy} from '../versions/v1/public/pricing-2027-model.js';
+
 const moduleInfo = {
   calendar: ['Шахматка бронювань', 'Бачте зайняті й вільні номери на потрібні дати та ведіть бронювання в одному календарі.'],
   guests: ['Картки гостей', 'Зберігайте контакти, побажання та історію проживання гостей.'],
   tax: ['Туристичний збір', 'Налаштовуйте ставку громади та враховуйте пільги під час розрахунку збору.'],
   housekeeping: ['Прибирання та підготовка номера', 'Переглядайте стан номерів і черговість їх підготовки.'],
   rates: ['Сезони й базові тарифи', 'Налаштовуйте базові ціни на дати, вихідні та сезони.'],
-  booking: ['Віджет бронювання на сайт', 'Дайте гостям можливість обрати доступний варіант і надіслати бронювання з вашого сайту.'],
+  booking: ['Сайт-вітрина VDALO', 'Розмістіть інформацію та фото об’єкта на домені VDALO. Онлайн-бронювання підключається як платний модуль.'],
   reports: ['Базові звіти й аналітика', 'Переглядайте дані про завантаження, дохід і гостей.']
 };
 
 const paidModules = [
-  ['Керування каналами продажу', 'Синхронізація з підключеними платформами бронювання.', '590 грн/місяць'],
-  ['Онлайн-заселення', 'Збір даних гостя перед заїздом.', '490 грн/місяць'],
-  ['Фінансовий облік', 'Облік оплат, витрат і боргів гостей.', '390 грн/місяць'],
-  ['Розширені звіти', 'Детальніша аналітика за каналами й періодами.', '290 грн/місяць'],
-  ['Завдання команди', 'Доручення для адміністраторів і працівників.', '290 грн/місяць'],
-  ['Кіоск для гостей', 'Екран самообслуговування на рецепції.', '990 грн/місяць']
-];
+ ['channels','Синхронізація з підключеними платформами бронювання.'],
+ ['booking','Приймайте прямі бронювання зі свого сайту.'],
+ ['guest-page','Надішліть гостю інструкції до заїзду в одному посиланні.'],
+ ['finance','Облік оплат, витрат і боргів гостей.'],
+ ['tasks','Доручення для адміністраторів і працівників.'],
+ ['kiosk','Екран самообслуговування на рецепції.']
+].map(([id,copy])=>{
+ const module=pricing2027Modules.find(item=>item.id===id);
+ return [module.name,copy,pricingModuleListRate(module)];
+});
 
 const icons = {
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 14h3m4 0h3m-10 4h3"/>',
@@ -44,7 +49,7 @@ function renderPreview(key) {
   const [title, subtitle] = previewCopy[key];
   let body;
   if (key === 'b') {
-    body = `<div class="free-preview-plan"><span>БАЗОВИЙ ПЛАН</span><strong>0 <small>грн</small></strong><p>для об’єктів до 10 номерів</p></div><div class="free-preview-chips"><span>Календар</span><span>Гості</span><span>Звіти</span></div>`;
+    body = `<div class="free-preview-plan"><span>БАЗОВИЙ ПЛАН</span><strong>0 <small>грн</small></strong><p>для об’єктів до 2 номерів або будиночків</p></div><div class="free-preview-chips"><span>Календар</span><span>Гості</span><span>Звіти</span></div>`;
   } else if (key === 'c') {
     body = `<div class="free-preview-rows"><div><span class="free-preview-symbol">${icon('tax')}</span><span><strong>Правила збору</strong><small>Ставка вашої громади</small></span></div><div><span class="free-preview-symbol">${icon('guests')}</span><span><strong>Дані проживання</strong><small>Гості й ночі в бронюванні</small></span></div><div><span class="free-preview-symbol">${icon('reports')}</span><span><strong>Підсумки</strong><small>Для подальшої звірки</small></span></div></div>`;
   } else if (key === 'd') {
@@ -58,9 +63,9 @@ function renderPreview(key) {
 export function renderFreePage(v, key, indexable, offerId, ready) {
   const modules = v.modules.map(id => `<article class="free-module"><span class="free-module-icon">${icon(id)}</span><div><h3>${esc(moduleInfo[id][0])}</h3><p>${esc(moduleInfo[id][1])}</p></div></article>`).join('');
   const faqs = [
-    ['Що коштує 0 грн?', 'Базовий план VDALO Free коштує 0 грн для об’єктів до 10 номерів включно. Додаткові модулі оплачуються окремо, якщо ви їх оберете.'],
+    ['Що коштує 0 грн?', 'Базовий план VDALO Free коштує 0 грн для об’єктів до 2 номерів або будиночків включно. Додаткові модулі оплачуються окремо, якщо ви їх оберете.'],
     ['Як підключити канали бронювання?', 'Для синхронізації каналів продажу є окремий платний модуль. Без нього бронювання з різних джерел можна вносити в календар вручну.'],
-    ['Чи підійде VDALO для великого готелю або кемпінгу?', 'Так. VDALO підходить для готелів, апартаментів, садиб, кемпінгів і глемпінгів. Для об’єктів від 11 номерів діють платні тарифи; додаткові модулі обираються окремо.'],
+    ['Чи підійде VDALO для великого готелю або кемпінгу?', 'Так. VDALO підходить для готелів, апартаментів, садиб, кемпінгів і глемпінгів. Для об’єктів від 3 одиниць розміщення діють платні тарифи; додаткові модулі обираються окремо.'],
     ['Як отримати доступ?', 'Залиште заявку. Команда VDALO уточнить дані об’єкта та розповість про наступні кроки підключення.'],
     ...v.faq
   ];
@@ -84,7 +89,7 @@ export function renderFreePage(v, key, indexable, offerId, ready) {
 <section class="free-hero"><div class="free-wrap free-hero-grid">
 <div class="free-hero-copy">
 <p class="free-eyebrow">${esc(v.eyebrow)}</p>
-<p class="free-badge"><span aria-hidden="true">✦</span> 0 грн · до 10 номерів включно</p>
+<p class="free-badge"><span aria-hidden="true">✦</span> 0 грн · до 2 номерів або будиночків включно</p>
 <h1>${esc(v.h1)}</h1><p class="free-lead">${esc(v.lead)}</p>
 ${key === 'c' ? `${points}\n${actions}` : actions}
 <p class="free-note">${key === 'c' ? 'Додаткові модулі підключаються окремо.' : 'Після заявки команда зв’яжеться з вами й допоможе підключити базовий план.'}</p>
@@ -102,22 +107,22 @@ ${renderPreview(key)}
 <div class="free-process-action">${cta('Обговорити підключення','process')}</div>
 </div></section>
 <section class="free-section free-modules"><div class="free-wrap">
-<div class="free-section-head"><p class="free-eyebrow">VDALO FREE · ДО 10 НОМЕРІВ ВКЛЮЧНО</p><h2>Сім інструментів для щоденної роботи</h2><p>Базові можливості плану Free коштують 0 грн для об’єктів до 10 номерів включно.</p></div>
+<div class="free-section-head"><p class="free-eyebrow">VDALO FREE · ДО 2 НОМЕРІВ АБО БУДИНОЧКІВ ВКЛЮЧНО</p><h2>Сім інструментів для щоденної роботи</h2><p>Базові можливості плану Free коштують 0 грн для об’єктів до 2 номерів або будиночків включно.</p></div>
 <div class="free-modules-grid">${modules}</div>
 </div></section>
 <section class="free-section free-pricing"><div class="free-wrap">
 <div class="free-section-head"><p class="free-eyebrow">БІЛЬШЕ МОЖЛИВОСТЕЙ</p><h2>Додавайте модулі, коли вони потрібні</h2><p>Free дає базові інструменти. Додаткові модулі оплачуються окремо та допомагають розширити роботу з VDALO.</p></div>
 <div class="free-price-list">${paidModules.map(([name,copy,price]) => `<article><div><h3>${esc(name)}</h3><p>${esc(copy)}</p></div><strong>${esc(price)}</strong></article>`).join('')}</div>
-<p class="free-pricing-note">Для об’єктів від 11 номерів діють платні тарифи. Платні тарифи й додаткові модулі також можна обрати окремо. <a href="/pricing">Переглянути тарифи VDALO</a>.</p>
+<p class="free-pricing-note">${esc(pricing2027FreeCopy)} <a href="/pricing">Переглянути тарифи VDALO</a>.</p>
 </div></section>
 <section class="free-section free-story"><div class="free-wrap free-story-card">
-<div class="free-story-mark" aria-hidden="true">V</div><div><p class="free-eyebrow">ВДАЛО ДЛЯ ВАШОГО МАСШТАБУ</p><h2>Система для різних об’єктів гостинності</h2><p>VDALO підходить для готелів, садиб, апартаментів, кемпінгів і глемпінгів. Об’єкти до 10 номерів включно можуть почати з безкоштовного базового плану. Для більших об’єктів є платні тарифи й додаткові модулі.</p><p class="free-story-caption">Почніть із потрібного сьогодні та розширюйте можливості за потреби.</p></div>
+<div class="free-story-mark" aria-hidden="true">V</div><div><p class="free-eyebrow">ВДАЛО ДЛЯ ВАШОГО МАСШТАБУ</p><h2>Система для різних об’єктів гостинності</h2><p>VDALO підходить для готелів, садиб, апартаментів, кемпінгів і глемпінгів. Об’єкти до 2 номерів або будиночків включно можуть почати з безкоштовного базового плану. Для більших об’єктів є платні тарифи й додаткові модулі.</p><p class="free-story-caption">Почніть із потрібного сьогодні та розширюйте можливості за потреби.</p></div>
 </div></section>
 <section class="free-section free-faq"><div class="free-wrap free-faq-layout">
 <div class="free-section-head"><p class="free-eyebrow">ПОШИРЕНІ ПИТАННЯ</p><h2>Перед тим як залишити заявку</h2></div><div>${faqHtml}</div>
 </div></section>
 <section class="free-section free-form-section" id="free-form"><div class="free-wrap free-form-grid">
-<div class="free-form-intro"><p class="free-eyebrow">НАСТУПНИЙ КРОК</p><h2>${esc(v.final)}</h2><p>Залиште заявку й розкажіть, як зараз ведете бронювання. Команда уточнить деталі об’єкта і допоможе почати з базових можливостей VDALO.</p><p class="free-form-reassurance">Для об’єктів до 10 номерів включно базовий план Free коштує 0 грн. Платні можливості обговорюються окремо.</p><p class="free-intent-note" id="free-intent" role="status" hidden>Ви обрали допомогу з налаштуванням. Розповімо про неї під час зв’язку.</p></div>
+<div class="free-form-intro"><p class="free-eyebrow">НАСТУПНИЙ КРОК</p><h2>${esc(v.final)}</h2><p>Залиште заявку й розкажіть, як зараз ведете бронювання. Команда уточнить деталі об’єкта і допоможе почати з базових можливостей VDALO.</p><p class="free-form-reassurance">Для об’єктів до 2 номерів або будиночків включно базовий план Free коштує 0 грн. Платні можливості обговорюються окремо.</p><p class="free-intent-note" id="free-intent" role="status" hidden>Ви обрали допомогу з налаштуванням. Розповімо про неї під час зв’язку.</p></div>
 <div class="free-form-card">
 ${ready ? '' : '<div class="free-availability" role="status"><strong>Приймання заявок зараз не налаштоване.</strong><p>Щоб зв’язатися з командою, скористайтеся <a href="/contact">сторінкою контактів</a>.</p></div>'}
 <form id="free-lead-form" method="post" action="/api/funnel/leads" data-offer="free" novalidate>
@@ -127,7 +132,7 @@ ${ready ? '' : '<div class="free-availability" role="status"><strong>Прийм�
 <div class="free-field"><label for="free-name">Ваше ім’я</label><input id="free-name" name="name" autocomplete="name" minlength="2" maxlength="100" aria-describedby="free-name-error" required><p class="free-field-error" id="free-name-error"></p></div>
 <div class="free-field"><label for="free-property">Назва об’єкта</label><input id="free-property" name="property" autocomplete="organization" minlength="2" maxlength="150" aria-describedby="free-property-error" required><p class="free-field-error" id="free-property-error"></p></div>
 <div class="free-field"><label for="free-type">Тип об’єкта</label><select id="free-type" name="property_type" aria-describedby="free-type-error" required><option value="">Оберіть тип</option><option value="guesthouse">Садиба або гостьовий будинок</option><option value="hotel">Готель або мініготель</option><option value="apartments">Апартаменти</option><option value="resort">Котеджі, глемпінг або кемпінг</option><option value="hostel">Хостел</option><option value="other">Інше</option></select><p class="free-field-error" id="free-type-error"></p></div>
-<div class="free-field"><label for="free-rooms">Кількість номерів або юнітів</label><input id="free-rooms" name="rooms" type="number" min="1" max="99999" inputmode="numeric" aria-describedby="free-rooms-error free-big-note" required><p class="free-field-error" id="free-rooms-error"></p><p class="free-big-note" id="free-big-note" role="status" hidden>Для об’єктів від 11 номерів діють платні тарифи. Команда допоможе з вибором. <a href="/pricing">Тарифи VDALO</a>.</p></div>
+<div class="free-field"><label for="free-rooms">Кількість номерів або юнітів</label><input id="free-rooms" name="rooms" type="number" min="1" max="99999" inputmode="numeric" aria-describedby="free-rooms-error free-big-note" required><p class="free-field-error" id="free-rooms-error"></p><p class="free-big-note" id="free-big-note" role="status" hidden>Для об’єктів від 3 одиниць розміщення діють платні тарифи. Команда допоможе з вибором. <a href="/pricing">Тарифи VDALO</a>.</p></div>
 <div class="free-field"><label for="free-phone">Телефон</label><input id="free-phone" name="contact" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" placeholder="+380 __ ___ __ __" aria-describedby="free-phone-error" required><p class="free-field-error" id="free-phone-error"></p></div>
 <div class="free-field"><label for="free-callback-time">Коли зручно поговорити? <span>необов’язково</span></label><select id="free-callback-time" name="callback_time"><option value="any">У зручний час</option><option value="today">Сьогодні</option><option value="evening">Сьогодні ввечері</option><option value="tomorrow">Завтра зранку</option></select></div>
 </div>
