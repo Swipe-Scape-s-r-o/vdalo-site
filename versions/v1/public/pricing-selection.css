@@ -29,16 +29,13 @@
  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
  font-weight: 720;
 }
-.price-properties-primary, .price-properties-compact { display: grid; gap: 12px; }
-.price-properties-primary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.price-properties-compact { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 7px; }
+.price-properties-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; }
 .price-property-card {
  position: relative;
  display: grid;
- grid-template-columns: minmax(0, 1fr) auto;
- align-items: center;
+ grid-template-columns: minmax(0, 1fr);
  align-content: start;
- gap: 10px 8px;
+ gap: 8px;
  padding: 7px;
  min-inline-size: 0;
  min-block-size: 44px;
@@ -56,21 +53,18 @@
  display: grid;
  place-items: center;
  min-width: 0;
- aspect-ratio: 2 / 1;
- grid-column: 1 / -1;
+ aspect-ratio: 5 / 3;
  padding: 4px 8px 6px;
  border-radius: 9px;
  overflow: clip;
  background: radial-gradient(ellipse at 50% 70%, #f6e1ea, #faf4f5 75%);
 }
 .price-property-media img { display: block; width: 100%; height: 100%; object-fit: contain; min-width: 0; min-height: 0; }
-.price-properties-primary input[value="glamping"] + .price-property-media img { scale: 1.24; }
-.price-properties-primary input[value="apartments"] + .price-property-media img { scale: 1.13; }
-.price-property-name { padding: 0 0 4px 4px; font-size: 1rem; line-height: 1.3; font-weight: 660; }
-.price-property-indicator { border: 1px solid #947990; margin: 0 4px 4px 0; border-radius: 50%; width: 18px; height: 18px; }
-input:checked ~ .price-property-indicator { border: 5px solid var(--plum); background: #fff; }
-.price-properties-more { margin-top: 12px; }
-.price-properties-more summary, .pricing-current-disclosure > summary {
+.price-property-card :is(input[value="glamping"], input[value="holiday-park"], input[value="resort"], input[value="camping"], input[value="apartments"]) + .price-property-media img { scale: 1.12; }
+.price-property-name { padding: 0 3px 4px; font-size: .9375rem; line-height: 1.3; font-weight: 660; overflow-wrap: anywhere; }
+.price-property-indicator { position: absolute; inset: 12px 12px auto auto; width: 18px; height: 18px; border: 1px solid #947990; border-radius: 50%; background: #fff; }
+.price-property-card input:checked ~ .price-property-indicator { border: 5px solid var(--plum); }
+.pricing-current-disclosure > summary {
  display: inline-flex;
  min-height: 44px;
  align-items: center;
@@ -81,14 +75,6 @@ input:checked ~ .price-property-indicator { border: 5px solid var(--plum); backg
  cursor: pointer;
  border-radius: 8px;
 }
-.price-properties-more summary::-webkit-details-marker { display: none; }
-.price-chevron { width: 8px; height: 8px; margin-top: -3px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
-.price-properties-more[open] .price-chevron { transform: rotate(225deg); margin-top: 5px; }
-.price-properties-more[open] .price-more-open, .price-properties-more:not([open]) .price-more-close { display: none; }
-.price-properties-compact .price-property-card { grid-template-columns: clamp(62px, 8vw, 102px) minmax(0, 1fr) auto; align-content: center; }
-.price-properties-compact .price-property-media { grid-column: auto; aspect-ratio: 3 / 2; padding: 3px; }
-.price-properties-compact .price-property-name { font-size: .875rem; padding: 0; }
-.price-properties-compact .price-property-indicator { margin-block: 0; }
 .price-selection-footer {
  display: grid;
  grid-template-columns: minmax(0, 1.3fr) minmax(0, .8fr) minmax(0, auto);
@@ -136,19 +122,19 @@ input:checked ~ .price-property-indicator { border: 5px solid var(--plum); backg
 .price-module-handoff ul { display: flex; flex-wrap: wrap; gap: 0 22px; list-style: none; padding: 0; margin: 10px 0; }
 .price-module-handoff li a { display: inline-flex; min-height: 44px; align-items: center; }
 .pricing-current-disclosure > summary { display: list-item; padding-top: 10px; }
+@media (max-width: 999px) {
+ .price-properties-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (max-width: 850px) {
- .price-properties-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
  .price-selection-footer { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
  .price-selection-actions { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
 }
 @media (max-width: 640px) {
  .pricing-selection-hero .seo-wrap { width: calc(100% - 32px); }
- .price-properties-primary, .price-properties-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
- .price-property-card, .price-properties-compact .price-property-card { grid-template-columns: minmax(0, 1fr); gap: 6px; align-content: start; }
- .price-properties-compact .price-property-media { grid-column: 1 / -1; aspect-ratio: 2 / 1; }
- .price-properties-compact :is(input[value="holiday-park"], input[value="resort"], input[value="camping"]) + .price-property-media img { scale: 1.16; }
- .price-property-name, .price-properties-compact .price-property-name { font-size: .875rem; padding-inline-start: 2px; overflow-wrap: anywhere; }
- .price-property-indicator, .price-properties-compact .price-property-indicator { position: absolute; inset: 9px 9px auto auto; margin: 0; background: #fff; }
+ .price-properties-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+ .price-property-card { gap: 6px; }
+ .price-property-name { font-size: .875rem; padding-inline: 2px; }
+ .price-property-indicator { inset: 9px 9px auto auto; }
  .price-selection-footer, .price-selection-actions { grid-template-columns: minmax(0, 1fr); }
  .price-base { padding: 12px 0 0; border: 0; border-top: 1px solid #e7d6e0; }
 }

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {basePmsMonthly, pricingEstimate, pricingPropertyTypes, readPricingQuantity, pricing2027Quote} from '../versions/v1/public/pricing-2027-model.js';
-import {elements} from '../versions/v1/content-revisions/html-fragments.mjs';
+import {propertyTypes} from '../versions/v1/property-types.mjs';
+import {elements,hasClass} from '../versions/v1/content-revisions/html-fragments.mjs';
 import {renderRouteForReview} from '../scripts/review-render.mjs';
 
 test('2027 base PMS uses the free threshold and applies progressive pricing at each tier', ()=>{
@@ -34,7 +35,13 @@ test('home and pricing expose one photo-based selector and keep the live checkou
   assert.equal(duplicates.length,0);
   assert.equal(form.attrs.action,'/pricing#pricing-modules');
   const types=nodes.filter(node=>node.start>form.start&&node.end<form.end&&node.attrs.type==='radio').map(node=>node.attrs.value);
-  assert.deepEqual(types,pricingPropertyTypes.map(type=>type.id));
+  assert.deepEqual(types,propertyTypes.map(property=>pricingPropertyTypes.find(type=>type.key===property.key)?.id),route);
+  const grid=nodes.find(node=>hasClass(node,'price-properties-grid'));
+  assert.ok(grid,route);
+  const cards=nodes.filter(node=>hasClass(node,'price-property-card'));
+  assert.equal(cards.length,10,route);
+  assert.ok(cards.every(card=>card.parent===grid),route);
+  assert.ok(!nodes.some(node=>node.tag==='details'&&node.start>form.start&&node.end<form.end),route);
   const checkout=nodes.find(node=>node.tag==='form'&&node.attrs.id==='checkout-form');
   assert.ok(checkout.start>form.end,route);
   assert.match(checkout.attrs.action,/^\/(?:v1\/)?api\/payments\/checkout$/);
