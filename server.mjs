@@ -42,6 +42,7 @@ import {renderResourceLibrary,getPublicResource} from './versions/v1/resource-li
 import {renderAdminTimeCalculator,renderWebsiteChecklist,renderGuestMessageBuilder,renderHousekeepingWorkloadCalculator,renderCancellationCalculator,renderReviewReplyTemplates} from './versions/v1/advanced-tools.mjs';
 import {renderTouristTaxHub,renderTouristTaxCity,renderTouristTaxBatch004Place,renderTouristTaxBatch24_25Preview,touristTaxBatch24_25PreviewSlugs,renderTouristTaxRates,handleTouristTaxCalculation,sanitizePublicTouristTaxHtml} from './versions/v1/tourist-tax.mjs';
 import {normalizeNonproductMetadata} from './versions/v1/nonproduct-seo.mjs';
+import {withFooterCopy} from './versions/v1/footer-copy.mjs';
 import {applyPreparedContent,revisionRoutes,getRevisionDate} from './versions/v1/content-revisions/content.mjs';
 import {applyEditorialPackageLinks} from './versions/v1/editorial-package-links.mjs';
 import {renderTouristTaxFunnel} from './microlandings/tourist-tax-funnel.mjs';
@@ -150,6 +151,7 @@ function send(res,status,text,type='text/html; charset=utf-8',method='GET'){
  let body=isHtml?withSiteTrialOffer(withTagManager(applySitewideSchema(normalizeNonproductMetadata(applyEditorialPackageLinks(applyPreparedContent(text,res._schemaPath||''),res._schemaPath||''),res._schemaPath||''),res._schemaPath||'',indexableSchemaRoutes)),status===200&&trialOfferRoutes.has(res._schemaPath),res._schemaPath):text;
  if(isHtml&&status===200)body=withCanonicalFonts(consolidateReadingGuide(body,res._schemaPath||''),res._schemaPath||'');
  if(isHtml&&status===200)body=withCurrentNavigation(withoutUnusedHomeImagePreload(body,res._schemaPath||''),res._schemaPath||'');
+ if(isHtml&&status===200)body=withFooterCopy(body,res._schemaPath||'');
  const restrictIndex=isHtml&&(res._isStagingHost||res._isContentPreview);
  if(restrictIndex)body=withNoindexRobots(body);
  const publicHtml=isHtml&&res._allowPublicCache&&indexableSchemaRoutes.has(res._schemaPath)&&!restrictIndex;
@@ -160,6 +162,7 @@ function sendCompressed(req,res,status,data,type,cache='no-store'){
  let source=isHtml?withSiteTrialOffer(withTagManager(applySitewideSchema(normalizeNonproductMetadata(applyPreparedContent(Buffer.isBuffer(data)?data.toString('utf8'):data,res._schemaPath||''),res._schemaPath||''),res._schemaPath||'',indexableSchemaRoutes)),status===200&&trialOfferRoutes.has(res._schemaPath),res._schemaPath):data;
  if(isHtml&&status===200)source=withCanonicalFonts(consolidateReadingGuide(source,res._schemaPath||''),res._schemaPath||'');
  if(isHtml&&status===200)source=withCurrentNavigation(withoutUnusedHomeImagePreload(source,res._schemaPath||''),res._schemaPath||'');
+ if(isHtml&&status===200)source=withFooterCopy(source,res._schemaPath||'');
  if(isHtml&&res._isStagingHost)source=withNoindexRobots(source);
  if(isHtml&&res._allowPublicCache&&indexableSchemaRoutes.has(res._schemaPath)&&!res._isStagingHost)cache='public, max-age=0, s-maxage=300, stale-while-revalidate=86400';
  const body=Buffer.isBuffer(source)?source:Buffer.from(source);

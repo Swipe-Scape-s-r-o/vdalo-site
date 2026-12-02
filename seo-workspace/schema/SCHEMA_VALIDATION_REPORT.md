@@ -1,6 +1,6 @@
 # JSON-LD local validation report
 
-- Date: 2026-11-30
+- Date: 2026-12-02
 - Rendered indexable routes: 1358
 - Passed routes: 1358
 - Errors: 0

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { statSync } from 'node:fs';
 import { renderPage } from '../versions/v1/render.mjs';
 import { renderRouteForReview } from '../scripts/review-render.mjs';
+import { elements, inner, textOf } from '../versions/v1/content-revisions/html-fragments.mjs';
 
 const staticHero = html => html.match(/data-property-frame>\s*(<img\b[^>]*>)/)?.[1];
 const slidesFrom = html => JSON.parse(html.match(/<script type="application\/json" data-property-slides>([\s\S]*?)<\/script>/)?.[1]);
@@ -72,4 +73,32 @@ test('unrelated editorial and product routes keep homepage imagery out of their 
   const preloads=[...html.matchAll(/<link\b[^>]*rel="preload"[^>]*>/g)].map(match=>match[0]);
   assert.ok(!preloads.some(tag=>/hero-hotel\.webp|\/home-property-/.test(tag)),route);
  }
+});
+
+test('homepage follows the requested section order and places its night demo under the systems section',async()=>{
+ const {html}=await renderRouteForReview('/');
+ const nodes=elements(html);
+ const main=nodes.find(node=>node.tag==='main');
+ const dialog=nodes.find(node=>node.tag==='dialog'&&node.attrs.id==='home-night-dialog');
+ assert.ok(dialog&&!Object.hasOwn(dialog.attrs,'open'));
+ const collapsed=nodes.filter(node=>['details','dialog'].includes(node.tag)&&!Object.hasOwn(node.attrs,'open'));
+ const headings=nodes.filter(node=>node.tag==='h2'&&node.start>main.start&&node.end<main.end
+  &&!collapsed.some(panel=>panel.start<node.start&&node.end<panel.end));
+ assert.deepEqual(headings.map(node=>textOf(inner(html,node))),[
+  'Канали бронювання в одному календарі','Більше можливостей заробляти',
+  'Для якого бізнесу ви обираєте VDALO?','Коли все працює разом',
+  'З чого почати впорядкування роботи','Одна система. Можливості для вашого бізнесу',
+  'Календар бронювань','Великі можливості. Доступний початок.',
+  'Переходьте на VDALO','Усе почалося з одного будиночка','Реальний досвід готельєрів',
+  'Відповідаємо на ваші запитання','Автоматизація готелю','Почніть роботу у VDALO',
+ ]);
+ const systems=nodes.find(node=>node.tag==='section'&&node.attrs.id==='hotel-systems');
+ const launch=nodes.find(node=>node.tag==='button'&&Object.hasOwn(node.attrs,'data-night-demo-open'));
+ assert.equal(launch.attrs['aria-controls'],dialog.attrs.id);
+ assert.ok(systems.start<launch.start&&dialog.end<systems.end);
+ const stories=nodes.find(node=>node.tag==='section'&&node.attrs['aria-labelledby']==='case-proof-title');
+ const storyLinks=nodes.filter(node=>node.tag==='a'&&node.start>stories.start&&node.end<stories.end);
+ assert.equal(storyLinks.filter(node=>node.attrs.href.startsWith('/cases/')).length,2);
+ assert.equal(storyLinks.filter(node=>node.attrs.href.startsWith('/blog/')).length,2);
+ for(const {attrs:{href}} of storyLinks)assert.equal((await renderRouteForReview(href)).status,200,href);
 });
