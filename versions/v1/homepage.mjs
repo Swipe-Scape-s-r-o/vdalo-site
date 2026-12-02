@@ -259,11 +259,11 @@ export function renderHomepage({featureVisual,night}){
  <div class="home-cookie-slot" data-home-cookie-banner></div>
  ${renderHomeChannels()}
  ${homeDirectBooking()}
+ ${homeCalendar()}
  ${homePropertyDirectory()}
  ${renderHomeSystems(night)}
  ${problems(blocks.problems)}
  ${restoreSection(blocks.roles,'Коли все працює разом')}
- ${homeCalendar()}
  ${pricing()}
  ${start()}
  ${restoreSection(blocks.founder,'Усе почалося з одного будиночка')}

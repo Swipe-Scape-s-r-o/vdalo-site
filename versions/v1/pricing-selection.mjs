@@ -7,13 +7,15 @@ import {signupHref} from './signup-links.mjs';
 export const pricingSelectionStyles = `<link rel="stylesheet" href="/v1/pricing-selection.css?v=${assetVersion('pricing-selection.css')}">`;
 export const pricingSelectionAssets = `${pricingSelectionStyles}<script type="module" src="/v1/pricing-selection.js?v=${assetVersion('pricing-selection.js')}"></script>`;
 
-function renderPropertyOptions(types, sizes) {
- return types.map(type=>{
-  const {label}=propertyTypes.find(property=>property.key===type.key);
-  const image=width=>`/v1${assetUrl(`home-property-${type.key}-${width}.webp`)}`;
+const pricingTypesByKey = new Map(pricingPropertyTypes.map(type=>[type.key,type]));
+
+function renderPropertyOptions() {
+ return propertyTypes.filter(({key})=>pricingTypesByKey.has(key)).map(({key,label})=>{
+  const {id}=pricingTypesByKey.get(key);
+  const image=width=>`/v1${assetUrl(`home-property-${key}-${width}.webp`)}`;
   return `<label class="price-property-card">
-    <input type="radio" name="property" value="${type.id}" required>
-    <span class="price-property-media"><img src="${image(480)}" srcset="${image(480)} 480w, ${image(768)} 768w" sizes="${sizes}" width="768" height="512" alt="" loading="lazy" decoding="async"></span>
+    <input type="radio" name="property" value="${id}" required>
+    <span class="price-property-media"><img src="${image(480)}" srcset="${image(480)} 480w, ${image(768)} 768w" sizes="(max-width: 640px) 44vw, (max-width: 999px) 30vw, 238px" width="768" height="512" alt="" loading="lazy" decoding="async"></span>
     <span class="price-property-name">${e(label)}</span><span class="price-property-indicator" aria-hidden="true"></span>
    </label>`;
  }).join('');
@@ -38,11 +40,7 @@ export function renderPricingSelection({home=false}={}) {
   <form class="price-selection" action="/pricing#pricing-modules" method="get" data-price-selection>
    <fieldset class="price-property-picker">
     <legend>Яким об’єктом ви керуєте?</legend>
-    <div class="price-properties-primary">${renderPropertyOptions(pricingPropertyTypes.slice(0,4),'(max-width: 640px) 42vw, 260px')}</div>
-    <details class="price-properties-more">
-     <summary><span class="price-more-open">Ще 6 типів</span><span class="price-more-close">Згорнути додаткові типи</span><span class="price-chevron" aria-hidden="true"></span></summary>
-     <div class="price-properties-compact">${renderPropertyOptions(pricingPropertyTypes.slice(4),'(max-width: 640px) 42vw, 126px')}</div>
-    </details>
+    <div class="price-properties-grid">${renderPropertyOptions()}</div>
    </fieldset>
    <div class="price-selection-footer">
     <div class="price-quantities">

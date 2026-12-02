@@ -7,7 +7,6 @@ function initPricingSelection(form) {
  const primary = form.elements.namedItem('quantity');
  const extra = form.elements.namedItem('extraQuantity');
  const mixed = form.querySelector('[data-price-mixed]');
- const more = form.querySelector('.price-properties-more');
  const note = form.querySelector('#price-quantity-note');
  const selected = form.querySelector('[data-price-selected]');
  const price = form.querySelector('[data-price-base]');
@@ -111,12 +110,6 @@ function initPricingSelection(form) {
  });
  form.addEventListener('input', event=>{
   if (event.target === primary || event.target === extra) update();
- });
- more.addEventListener('click', event=>{
-  if (event.detail > 0 && event.target.matches('input[name="property"]')) {
-   more.open = false;
-   more.querySelector('summary').focus();
-  }
  });
  mixed.addEventListener('click', ()=>{
   addExtra = !addExtra;
