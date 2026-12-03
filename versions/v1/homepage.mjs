@@ -222,8 +222,8 @@ const propertyDirectoryOrder=[
 ];
 
 function homePropertyDirectory(){
- const links=propertyDirectoryOrder.map(key=>propertyTypes.find(property=>property.key===key)).map(({label,href,icon:propertyIcon})=>`
-  <li><a href="${href}"><span class="home-property-icon">${designIcon(propertyIcon,{lazy:true})}</span><span>${label}</span></a></li>`).join('');
+ const links=propertyDirectoryOrder.map(key=>propertyTypes.find(property=>property.key===key)).map(({singularLabel,href,icon:propertyIcon})=>`
+  <li><a href="${href}"><span class="home-property-icon">${designIcon(propertyIcon,{lazy:true})}</span><span>${singularLabel}</span></a></li>`).join('');
  return `<section class="home-section home-property-directory" id="audience" aria-labelledby="home-audience-title">
   <div class="home-wrap">
    <div class="home-section-head">

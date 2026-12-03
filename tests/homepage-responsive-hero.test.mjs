@@ -22,7 +22,7 @@ test('homepage preloads only the displayed responsive property illustration',()=
  assert.ok(srcset&&sizes);
  assert.ok(preloads[0].includes(`imagesrcset="${srcset}"`));
  assert.ok(preloads[0].includes(`imagesizes="${sizes}"`));
- assert.match(image,/src="\/v1\/assets\/home-property-aparthotels-768\.webp\?/);
+ assert.match(image,/src="\/v1\/assets\/home-property-aparthotels-vdalo-768\.webp\?/);
  assert.match(image,/width="1200" height="800"/);
  assert.match(image,/fetchpriority="high"/);
  assert.doesNotMatch(image,/loading="lazy"/);
@@ -30,10 +30,12 @@ test('homepage preloads only the displayed responsive property illustration',()=
 
  const slides=slidesFrom(html);
  assert.deepEqual(slides.map(slide=>slide.label),[
-  'Апарт-готелі','Готелі','Бази відпочинку','Котеджі й будиночки','Садиби й гостьові будинки',
-  'Апартаменти','Глемпінги','Кемпінги','Курортні комплекси','Хостели'
+  'Апарт-готель','Готель','База відпочинку','Котедж або будиночок','Садиба',
+  'Апартамент','Глемпінг','Кемпінг','Курортний комплекс','Хостел'
  ]);
  assert.equal(new Set(slides.map(slide=>slide.label)).size,10);
+ assert.equal(slides.find(slide=>slide.label==='Садиба').href,'/solutions#guesthouses');
+ assert.match(slides.find(slide=>slide.label==='База відпочинку').src,/home-property-holiday-park-forest-768\.webp\?/);
  assert.equal(new Set(slides.map(slide=>slide.alt)).size,10);
  for(const slide of slides){
   const sizes=sources(slide.srcset).map(url=>statSync(new URL(`../versions/v1/public${url.slice('/v1'.length).split('?')[0]}`,import.meta.url)).size);
@@ -53,8 +55,8 @@ test('all responsive candidates and slide destinations are served by the real ro
  assert.equal(icons.length,slides.length);
  const propertyLinks=elements(directory).filter(node=>node.tag==='a');
  assert.deepEqual(propertyLinks.map(node=>textOf(inner(directory,node))),[
-  'Готелі','Апарт-готелі','Апартаменти','Хостели','Садиби й гостьові будинки',
-  'Бази відпочинку','Курортні комплекси','Котеджі й будиночки','Глемпінги','Кемпінги',
+  'Готель','Апарт-готель','Апартамент','Хостел','Садиба',
+  'База відпочинку','Курортний комплекс','Котедж або будиночок','Глемпінг','Кемпінг',
  ]);
  assert.doesNotMatch(directory,/<svg\b/);
  for(const url of new Set(icons))assert.equal((await renderRouteForReview(url)).status,200,url);
