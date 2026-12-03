@@ -53,7 +53,7 @@ export function validateLead(kind, raw) {
  return { data:{ ...data, ...(quiz_answers?{quiz_answers}:{}), kind, ...(isCallback?{form_kind:'contact'}:{}), utm, source:'vdalo-website', ...(kind==='trial'?{trial_days:14,requires_card:false}:{}) }, errors };
 }
 const limits = new Map();
-function limited(req) {
+export function limited(req) {
  const key=req.socket.remoteAddress;
  const now=Date.now();
  if(limits.size>10000) for (const [ip,v] of limits) if (v.until<now) limits.delete(ip);

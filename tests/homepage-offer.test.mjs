@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {renderTrialOffer} from '../versions/v1/trial-offer.mjs';
 
 const source=readFileSync(new URL('../versions/v1/public/trial-offer.js',import.meta.url),'utf8');
-const markup=readFileSync(new URL('../versions/v1/trial-offer.mjs',import.meta.url),'utf8');
+const markup=renderTrialOffer();
 function setup({values=new Map(),blockedStorage=false,withCalendar=false,anchor=false}={}){
  let now=0,nextId=0,editing=false,blocked=false,calendarRect;
  const jobs=new Map(),listeners={};

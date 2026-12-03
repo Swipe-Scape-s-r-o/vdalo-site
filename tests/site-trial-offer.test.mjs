@@ -64,7 +64,35 @@ test('standalone pages add one inline contact form without changing their own fo
  assert.equal(withSiteTrialOffer(after,true),after,'idempotent decoration');
  assert.equal(withSiteTrialOffer(before,false),before,'disabled renderer unchanged');
  assert.match(withSiteTrialOffer(before,true,'/tourist-tax/'),/Команда погодить початок тесту/);
- assert.match(withSiteTrialOffer(before,true,'/pricing'),/Тест починається автоматично після підтвердження email/);
+ assert.match(withSiteTrialOffer(before,true,'/pricing'),/Картка не потрібна. Зателефонуємо й допоможемо почати/);
+});
+
+test('ordinary pages share one contact widget and only the homepage enables its gift reminder',async()=>{
+ for(const route of ['/','/pricing','/blog','/contact']){
+  const {html}=await renderRouteForReview(route);
+  assert.equal((html.match(/\bdata-site-contact\b/g)||[]).length,1,route);
+  assert.doesNotMatch(html,/data-floating-contact/,route);
+  assert.equal(html.includes('data-gift-teaser'),route==='/');
+  assert.match(html,/href="https:\/\/t\.me\/vdalo_support"[^>]*>Написати в Telegram/);
+ }
+ for(const route of ['/tourist-tax/','/hotel-tourist-tax','/sign-up','/tourist-tax/start']){
+  const {html}=await renderRouteForReview(route);
+  assert.doesNotMatch(html,/data-site-contact|site-gift-wheel/,route);
+ }
+});
+
+test('gift form renders six named prize sectors and links to the rules',async()=>{
+ const {html}=await renderRouteForReview('/');
+ const wheel=html.match(/<dialog id="site-gift-wheel"[\s\S]*?<\/dialog>/)?.[0]??'';
+ const prizes=[...wheel.matchAll(/data-gift-id="([^"]+)"/g)];
+ assert.equal(prizes.length,6);
+ assert.equal(new Set(prizes.map(([,id])=>id)).size,6);
+ assert.match(wheel,/data-kind="contact" data-form-variant="gift-wheel"[^>]*action="\/api\/gifts\/claim"/);
+ assert.match(wheel,/name="consent" required/);
+ assert.match(wheel,/Знижка 16% на базову PMS/);
+ assert.match(wheel,/Персональна гостьова сторінка/);
+ assert.match(wheel,/href="\/gift-rules"/);
+ assert.equal((await renderRouteForReview('/gift-rules')).status,200);
 });
 
 test('self-registration does not interrupt the signup path with another trial invitation',async()=>{

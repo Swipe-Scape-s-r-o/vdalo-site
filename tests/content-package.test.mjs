@@ -11,7 +11,7 @@ const unchanged=JSON.parse(readFileSync(new URL('../docs/content-package-2026-10
 const cache=new Map();
 const rendered=async route=>{if(!cache.has(route))cache.set(route,await renderRouteForReview(route));return cache.get(route);};
 const meta=(html,key)=>elements(html).filter(n=>n.tag==='meta'&&(n.attrs.name===key||n.attrs.property===key)).map(n=>n.attrs.content);
-const withoutSiteOffer=html=>editElements(html,node=>node.tag==='dialog'&&node.attrs.id==='home-trial-offer',()=>'');
+const withoutSiteOffer=html=>editElements(html,node=>node.tag==='dialog'&&['home-trial-offer','site-gift-wheel'].includes(node.attrs.id),()=>'');
 
 test('mobile contents are available in the article and case headers before the cover',async()=>{
  for(const route of ['/blog/shcho-take-pms-dlya-gotelyu','/blog/qr-kody-dlya-goteliv','/cases/direct-bookings-calendar']){
@@ -47,7 +47,7 @@ test('all 70 complete revisions render with one H1, matching metadata and preser
 test('every existing form preserves its action, fields, required constraints and submit controls',async()=>{
  for(const page of preparedPages){
   const {html}=await rendered(page.route);
-  // The trial invitation and the new calculator are additive. Keep the
+  // The trial invitation, gift wheel and new calculator are additive. Keep the
   // original form contracts unchanged.
   const addedPricingForms=['data-price-selection','data-price-request'];
   const withoutOffer=editElements(withoutSiteOffer(html),node=>node.tag==='form'&&addedPricingForms.some(attribute=>Object.hasOwn(node.attrs,attribute)),()=>'');
