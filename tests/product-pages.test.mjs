@@ -109,7 +109,7 @@ test('the website builder is discoverable as a released feature for different pr
  assert.match(html,/<h1>Створіть сайт для готелю, апартаментів чи будиночка<\/h1>/);
  assert.doesNotMatch(html,/class="seo-status-pill"/);
  const hero=html.match(/<section class="seo-hero">[\s\S]*?<\/section>/)[0];
- assert.match(hero,/До сайту VDALO можна додати модуль бронювання[\s\S]*?автоматично потрапляють у календар VDALO/);
+ assert.match(hero,/Додайте модуль бронювання[\s\S]*?бронювання автоматично потрапить у календар VDALO/);
  assert.match(html,/Що дає власний сайт об’єкту розміщення/);
  assert.doesNotMatch(html,/Кроки запуску|Як запустити сайт у VDALO|Матеріали для першої публікації/);
  for(const id of ['website-property-types','workflow-example','site-widget-example','booking-journey-demo']){

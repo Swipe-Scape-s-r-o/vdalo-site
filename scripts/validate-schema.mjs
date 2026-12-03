@@ -114,7 +114,7 @@ for (const [path, renderHtml] of routes) {
   for (const node of graph) {
     const nodeTypes = typesOf(node);
     if ((nodeTypes.has('SoftwareApplication') && path !== '/tools/qr-studio/') || ['FAQPage','AggregateRating','Review','Offer'].some(type => nodeTypes.has(type))) errors.push(`${path}: unsupported/unsubstantiated schema type ${[...nodeTypes].join(',')}`);
-    for (const key of ['isPartOf','publisher','provider','mainEntity','mainEntityOfPage']) {
+    for (const key of ['isPartOf','publisher','provider','mainEntity','mainEntityOfPage','breadcrumb']) {
       const ref = node[key]?.['@id'];
       if (ref && ref.startsWith(`${origin}/`) && !byId.has(ref) && !ref.endsWith('#organization')) errors.push(`${path}: dangling ${key} reference ${ref}`);
     }
@@ -173,11 +173,13 @@ for (const [path, renderHtml] of routes) {
 if (new Set(routes.map(([path]) => path)).size !== routes.length) errors.push('Route matrix includes duplicates.');
 const appIcon = await readFile(new URL('../versions/v1/public/assets/vdalo-app-icon.svg', import.meta.url), 'utf8');
 if (!/viewBox=["']0 0 512 512["']/.test(appIcon)) errors.push('Organization logo app icon is missing its square 512 by 512 viewBox.');
-const outputDir = new URL('../seo-workspace/schema/', import.meta.url);
-await mkdir(outputDir, { recursive: true });
-const csv = ['path,page_type,canonical,graph_nodes,article,service,software,breadcrumb', ...rows.map(row => [row.path,row.type,row.canonical,row.graphNodes,row.hasArticle,row.hasService,row.hasSoftware,row.hasBreadcrumb].map(value => `"${String(value).replace(/"/g,'""')}"`).join(','))].join('\n') + '\n';
-await writeFile(new URL('SCHEMA_PAGE_MATRIX.csv', outputDir), csv, 'utf8');
-const report = `# JSON-LD local validation report\n\n- Date: ${new Date().toISOString().slice(0,10)}\n- Rendered indexable routes: ${routes.length}\n- Passed routes: ${rows.length}\n- Errors: ${errors.length}\n- Method: direct server-template rendering, centralized schema transformation, JSON parsing, node-ID/reference checks, page-type checks, and content-policy checks.\n- External Google Rich Results Test and Schema.org Validator: not run; local changes are not deployed and those validators need public URLs.\n\n## Results\n\n${errors.length ? errors.map(error => `- FAIL: ${error}`).join('\n') : 'All local assertions passed.'}\n`;
-await writeFile(new URL('SCHEMA_VALIDATION_REPORT.md', outputDir), report, 'utf8');
+if (!process.argv.includes('--check')) {
+  const outputDir = new URL('../seo-workspace/schema/', import.meta.url);
+  await mkdir(outputDir, { recursive: true });
+  const csv = ['path,page_type,canonical,graph_nodes,article,service,software,breadcrumb', ...rows.map(row => [row.path,row.type,row.canonical,row.graphNodes,row.hasArticle,row.hasService,row.hasSoftware,row.hasBreadcrumb].map(value => `"${String(value).replace(/"/g,'""')}"`).join(','))].join('\n') + '\n';
+  await writeFile(new URL('SCHEMA_PAGE_MATRIX.csv', outputDir), csv, 'utf8');
+  const report = `# JSON-LD local validation report\n\n- Date: ${new Date().toISOString().slice(0,10)}\n- Rendered indexable routes: ${routes.length}\n- Passed routes: ${rows.length}\n- Errors: ${errors.length}\n- Method: direct server-template rendering, centralized schema transformation, JSON parsing, node-ID/reference checks, page-type checks, and content-policy checks.\n- External Google Rich Results Test and Schema.org Validator: not run; local changes are not deployed and those validators need public URLs.\n\n## Results\n\n${errors.length ? errors.map(error => `- FAIL: ${error}`).join('\n') : 'All local assertions passed.'}\n`;
+  await writeFile(new URL('SCHEMA_VALIDATION_REPORT.md', outputDir), report, 'utf8');
+}
 console.log(`Validated ${rows.length}/${routes.length} routes; ${errors.length} errors.`);
 if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }

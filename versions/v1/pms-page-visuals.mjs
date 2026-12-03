@@ -20,14 +20,12 @@ export const pmsPageVisuals = new Map([
  }],
  ['/hotel-revenue-management', {
   heading: 'Як звіряти ціни за категорією та датою',
-  figure: illustration('revenue', 'Календар цін на ноутбуці для категорії «Стандарт» за дві дати',
-   'Умовні ціни за ніч для категорії «Стандарт»: 12 грудня – 1 800 грн, 13 грудня – 2 100 грн.'),
+  figure: pmsScreens.revenueDateGrid,
   note: 'Звірте тариф і валюту на ті самі дати у PMS та в каналі продажу.'
  }],
  ['/hotel-guest-profile', {
-  heading: 'Як знайти попереднє проживання гостя',
-  figure: illustration('guest-profile', 'Картка гостя в умовному інтерфейсі з двома попередніми заїздами',
-   'Профіль «Марія Лісова» і дати проживання вигадані.'),
+  heading: 'Де знайти історію бронювань гостя',
+  figure: pmsScreens.guestHistory,
   note: 'Коли гість повертається, звірте потрібний запис у картці перед створенням нового профілю.'
  }],
  ['/hotel-access-control', {
@@ -38,8 +36,8 @@ export const pmsPageVisuals = new Map([
  }],
  ['/hotel-guest-app', {
   heading: 'Як виглядає гостьова сторінка на телефоні',
-  figure: illustration('guest-page', 'Гостьова сторінка на смартфоні з фото номера, датами проживання й розділами для інструкцій і зв’язку з рецепцією',
-   'Умовне проживання 12–14 грудня. На сторінці гість бачить інструкції до заїзду й контакт рецепції.'),
+  figure: pmsScreens.guestArrival,
+  secondaryFigure: pmsScreens.guestPageEditor,
   note: 'Перевірте на телефоні, чи знаходить гість інструкцію й контакт, коли відкриває сторінку за посиланням.'
  }],
  ['/hotel-pms-migration', {

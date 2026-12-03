@@ -116,7 +116,8 @@ test('product releases keep pages discoverable through their intended entry poin
     const image = await renderRouteForReview(visual);
     assert.equal(image.status, 200, visual);
     assert.equal(image.headers['Content-Type'], 'image/webp', visual);
-    assert.ok(html.includes(`class="button" href="${cta}" data-location="product-page" data-cta-placement="hero"`), route);
+    const heroHref = route === '/hotel-front-desk' ? '/hotel-booking-calendar#pms' : cta;
+    assert.ok(html.includes(`class="button" href="${heroHref}" data-location="product-page" data-cta-placement="hero"`), route);
     assert.ok(html.includes(`class="button" href="${cta}" data-location="product-page" data-cta-placement="final"`), route);
     const contextualActions=[...html.matchAll(/<a\b[^>]+data-form-context="property-workflow"[^>]*>/g)];
     const contactInterest={
@@ -196,7 +197,9 @@ test('integration and hotel operations pages keep their catalog and handoff path
   const {html: partners} = await renderRouteForReview('/partners');
   const {html: modules} = await renderRouteForReview('/hotel-pms-modules');
   const {html: company} = await renderRouteForReview('/about');
-  const availableChannels = integrations.match(/<section class="seo-section" id="integration-platforms">([\s\S]*?)<\/section>/)?.[1] ?? '';
+  assert.match(integrations, /class="button" href="#integration-platforms"[^>]*>Знайти свій канал/);
+  assert.match(integrations, /href="#integration-request"[^>]*>Уточнити сумісність/);
+  const availableChannels = integrations.match(/<section class="seo-section" id="integration-platforms"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
   for (const route of ['booking-com', 'airbnb', 'vrbo', 'google-hotels', 'hotels24']) {
     assert.ok(availableChannels.includes(`href="/integrations/${route}"`), route);
   }
@@ -231,6 +234,33 @@ test('integration and hotel operations pages keep their catalog and handoff path
   assert.match(housekeeping, /href="\/?hotel-operations#operations-handoff">Побачити, як команда передає номер/);
   assert.match(housekeeping, /VDALO оновлює статус номера на «брудно»/);
   assert.match(housekeeping, /Задачі доступні в окремому платному модулі/);
+});
+
+test('mobile demo screenshot crops and their full-size links resolve to WebP assets', async () => {
+  const {html}=await renderRouteForReview('/hotel-revenue-management');
+  const mobile=html.match(/<source\b[^>]*srcset="([^"]*vdalo-pms-revenue-date-grid-detail\.webp\?[^"]+)"/)?.[1];
+  const full=html.match(/href="([^"]*vdalo-pms-revenue-date-grid\.webp\?[^"]+)"/)?.[1];
+  for(const url of [mobile,full]){
+    assert.ok(url?.startsWith('/v1/assets/'),String(url));
+    const image=await renderRouteForReview(url);
+    assert.equal(image.status,200,url);
+    assert.equal(image.headers['Content-Type'],'image/webp',url);
+  }
+});
+
+test('commercial breadcrumbs connect the visible parent and current page to JSON-LD', async () => {
+  for (const [route,parent] of [['/hotel-direct-booking','/solutions'],['/integrations/hotels24','/integrations'],['/integrations/airbnb','/integrations']]) {
+    const {html}=await renderRouteForReview(route);
+    const nav=html.match(/<nav\b[^>]*aria-label="Навігаційний ланцюжок"[^>]*>([\s\S]*?)<\/nav>/u)?.[1];
+    assert.ok(nav?.includes(`href="${parent}"`),route);
+    const title=nav.match(/aria-current="page">([^<]+)</)?.[1];
+    const graph=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1])['@graph'];
+    const page=graph.find(node=>node['@type']==='WebPage');
+    const breadcrumb=graph.find(node=>node['@type']==='BreadcrumbList');
+    assert.equal(page.breadcrumb['@id'],breadcrumb['@id'],route);
+    assert.equal(breadcrumb.itemListElement[1].item,'https://www.vdalo.tech'+parent,route);
+    assert.equal(breadcrumb.itemListElement.at(-1).name,title,route);
+  }
 });
 
 test('the channel manager explains all channels with local logos and reachable homepage links', async () => {
