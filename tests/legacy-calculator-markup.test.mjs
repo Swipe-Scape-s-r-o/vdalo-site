@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
-import {renderCalculator} from '../microlandings/top5.mjs';
+import {renderCalculator,renderVideoLanding} from '../microlandings/top5.mjs';
 
 test('all five calculator lead forms keep balanced wrappers and all controls inside the dialog',async()=>{
  for(let i=1;i<=5;i++){
@@ -15,10 +14,13 @@ test('all five calculator lead forms keep balanced wrappers and all controls ins
  }
 });
 
-test('delayed autofocus in both old form templates preserves focus when the visitor already started typing',async()=>{
- for(const name of ['video-template.html','calculator-template.html']){
-  const html=await readFile(new URL(`../microlandings/top5/${name}`,import.meta.url),'utf8');
+test('campaign forms preserve existing focus and send fields using POST',async()=>{
+ const pages=await Promise.all([
+  renderCalculator(new URLSearchParams(),'/k1'),
+  renderVideoLanding(new URLSearchParams(),'/1')
+ ]);
+ for(const html of pages){
   assert.ok(html.includes('if (!sheet.contains(document.activeElement))'));
-  assert.match(html,/<form id="go-form" data-clarity-mask="true" novalidate>/);
+  assert.match(html,/<form id="go-form" method="post" action="\/api\/funnels\/top5" data-clarity-mask="true" novalidate>/);
  }
 });

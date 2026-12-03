@@ -67,6 +67,11 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 .k-steps b{display:block;margin-bottom:2px}
 .k-steps span{color:var(--muted);font-size:14px}
 .k-video{display:grid;justify-items:center}
+.k-hero-action{margin:18px 0 0}
+.k-hero-action .k-btn{width:auto;max-width:100%}
+.k-hero-action .k-note{margin:8px 0 0}
+.k-sticky:not(.show){visibility:hidden}
+@media(max-width:860px){.k-hero-text .k-visual{display:none}.k-hero-action .k-btn{width:100%}}
 .k-video .vdv{width:min(100%,340px);border-radius:24px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
 .k-after{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px}
 .k-after li::before{content:"✓";color:var(--ok);font-weight:800;margin-right:10px}
@@ -86,6 +91,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 .go-sheet.open{opacity:1;visibility:visible}
 .go-panel{width:min(100%,480px);background:#21132A;border:1px solid var(--line);border-radius:26px 26px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(30px);transition:transform .3s;max-height:92svh;overflow:auto}
 .go-sheet.open .go-panel{transform:none}
+@media(prefers-reduced-motion:reduce){.go-sheet,.go-panel{transition:none}}
+.go-close{float:right;position:sticky;top:0;margin:0 0 8px 12px;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--plum);color:var(--text);font-size:24px;cursor:pointer;z-index:2}
 .go-grip{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);margin:0 auto 12px}
 .go-panel h2{margin:0 0 4px;font:800 23px/1.1 var(--display);letter-spacing:-.03em}
 .go-panel p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.45}
@@ -130,6 +137,10 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
       <span class="k-eyebrow" id="k-eyebrow"></span>
       <h1 id="k-h1"></h1>
       <p class="k-sub" id="k-sub"></p>
+      <div class="k-hero-action">
+        <button type="button" class="k-btn" data-open>Запросити тест на 14 днів</button>
+        <p class="k-note">Команда погодить налаштування та дату старту.</p>
+      </div>
       <figure class="k-visual" aria-hidden="true"><img id="k-art-image" src="/sms-trial-assets/top5/art/staff-checkin.webp" alt="" width="640" height="960"><figcaption id="k-art-caption"><span>VDALO для готелю</span>Менше рутини. Більше часу гостям.</figcaption></figure>
     </div>
     <div class="k-grid">
@@ -140,7 +151,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
         <ul class="k-res-lines" id="k-res-lines"></ul>
         <p class="k-hint" id="k-hint"></p>
         <p class="k-est">Початкові значення умовні. Замініть їх на свої дані, щоб отримати орієнтир.</p>
-        <button type="button" class="k-btn" data-open id="k-cta"></button>
+        <button type="button" class="k-btn" data-open id="k-cta">Запросити тест на 14 днів</button>
         <p class="k-note">Запит на 14-денний тест · Старт узгодимо після звернення</p>
       </div>
     </div>
@@ -166,12 +177,13 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
   </section>
 </main>
 
-<div class="k-sticky" id="k-sticky"><button type="button" class="k-btn" data-open id="k-cta2"></button></div>
+<div class="k-sticky" id="k-sticky"><button type="button" class="k-btn" data-open id="k-cta2">Запросити тест на 14 днів</button></div>
 
 <div class="go-sheet" id="go-sheet" aria-hidden="true">
-  <div class="go-panel" role="dialog" aria-modal="true" aria-labelledby="go-sheet-title">
+  <div class="go-panel" role="dialog" aria-modal="true" aria-label="Запит на 14-денний тест">
+    <button class="go-close" id="go-close" type="button" aria-label="Закрити форму">×</button>
     <div class="go-grip" aria-hidden="true"></div>
-    <form id="go-form" data-clarity-mask="true" novalidate>
+    <form id="go-form" method="post" action="/api/funnels/top5" data-clarity-mask="true" novalidate>
       <h2 id="go-sheet-title">Запросити 14-денний тест</h2>
       <p id="go-sheet-sub">Заповніть дані про себе й об’єкт. Команда перевірить заявку та надішле на email інструкцію для доступу до тесту.</p>
       <label class="go-field"><span>Ваше ім’я та прізвище *</span><input class="go-input" id="go-name" name="name" autocomplete="name" minlength="2" maxlength="100" required></label>
@@ -206,7 +218,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
       <button type="submit" class="go-submit">Надіслати запит</button>
       <p class="go-small">Надсилаючи заявку, ви погоджуєтесь на використання даних для її перевірки та підготовки доступу до тесту. <a href="/privacy">Політика конфіденційності</a>.</p>
     </form>
-    <div class="go-thanks" aria-live="polite">
+    <div class="go-thanks" role="status" tabindex="-1">
       <b aria-hidden="true">✓</b>
       <h2>Запит надіслано</h2>
       <p>Дякуємо! Дані отримані. Перевіримо заявку й найближчим часом надішлемо на вказаний email інформацію для доступу до 14-денного тесту VDALO.</p>
@@ -299,8 +311,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
       hint: 'Оцініть витрати на пальне й закладіть їх у планування. Робочі дані доступні з телефона за наявності інтернету.',
       cta: 'Запросити тест: робота з телефона', start: 'Після заявки узгодимо налаштування та дату старту',
       steps: [['Доступ із телефона', 'переглядайте бронювання за наявності інтернету'], ['Інструкції для гостей', 'передайте посилання на Wi‑Fi, паркінг та правила заїзду'], ['Витрати на генератор', 'врахуйте пальне у власному розрахунку вартості проживання']],
-      faq: [['А якщо немає і мобільного зв\'язку?', 'Потрібен мобільний інтернет на телефоні. Без зв\'язку не працює жодна онлайн-система: тому важливо, що VDALO не прив\'язана до комп\'ютера рецепції.'],
-        ['Чи доступна система без інтернету?', 'Для роботи з онлайн-системою потрібне інтернет-з’єднання. Перевірте резервний мобільний зв’язок для вашого об’єкта.'],
+      faq: [['Чи можна працювати без мобільного зв’язку?', 'Для звичайної роботи з телефона потрібен інтернет. Якщо зв’язок зник, заздалегідь налаштований модуль «Незламність» дає рецепції доступ до збережених бронювань.'],
+        ['Що можна зробити в режимі «Незламність»?', 'Переглянути збережену шахматку, заселити чи виселити гостя та зафіксувати оплату готівкою. Після відновлення зв’язку записи синхронізуються.'],
         ['Як почати тест?', 'Подайте запит. Команда VDALO узгодить налаштування, дату старту та актуальні умови тарифу.']] }
   };
 
@@ -362,11 +374,34 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
   // sheet
   const sheet = $('go-sheet');
   const emit = (name, detail) => document.dispatchEvent(new CustomEvent(`k:${name}`, { detail }));
-  const open = () => { sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false'); setTimeout(() => { if (!sheet.contains(document.activeElement)) $('go-name').focus(); }, 250); emit('cta', { code: $('go-code').value, calc: $('go-calc').value }); };
-  const close = () => { sheet.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true'); };
-  document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', open));
+  let opener;
+  const background = [$('k'), sticky];
+  const open = event => {
+    opener = event.currentTarget;
+    sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false');
+    background.forEach(el => el.inert = true);
+    requestAnimationFrame(() => {
+      if (!sheet.classList.contains('open')) return;
+      if (!sheet.contains(document.activeElement)) (sheet.classList.contains('done') ? sheet.querySelector('.go-thanks') : $('go-name')).focus();
+    });
+    emit('cta', { code: $('go-code').value, calc: $('go-calc').value });
+  };
+  const close = () => {
+    sheet.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true');
+    background.forEach(el => el.inert = false);
+    opener?.focus();
+  };
+  document.querySelectorAll('[data-open]').forEach(button => button.addEventListener('click', open));
+  $('go-close').addEventListener('click', close);
   sheet.addEventListener('click', e => { if (e.target === sheet) close(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) close(); });
+  document.addEventListener('keydown', e => {
+    if (!sheet.classList.contains('open')) return;
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key !== 'Tab') return;
+    const items = [...sheet.querySelectorAll('button, input:not([type=hidden]), select, a[href]')].filter(el => el.tabIndex >= 0 && !el.disabled && el.getClientRects().length);
+    if (e.shiftKey && document.activeElement === items[0]) { e.preventDefault(); items.at(-1)?.focus(); }
+    else if (!e.shiftKey && document.activeElement === items.at(-1)) { e.preventDefault(); items[0]?.focus(); }
+  });
   document.querySelectorAll('.go-chips').forEach(group => group.addEventListener('click', e => {
     const b = e.target.closest('.go-chip'); if (!b) return;
     group.querySelectorAll('.go-chip').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -380,8 +415,11 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
     if ($('go-name').value.trim().length < 2) { err.textContent = 'Вкажіть ім’я та прізвище'; $('go-name').focus(); return; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = 'Вкажіть коректний email для доступу'; $('go-email').focus(); return; }
     if (phone.replace(/\D/g, '').length < 9 || phone.replace(/\D/g, '').length > 15) { err.textContent = 'Перевірте номер телефону'; $('go-phone').focus(); return; }
-    if ($('go-hotel').value.trim().length < 2 || $('go-location').value.trim().length < 2 || !$('go-property-type').value || !$('go-rooms').value) { err.textContent = 'Заповніть дані готелю та оберіть кількість номерів.'; return; }
-    if (!$('go-consent').checked) { err.textContent = 'Підтвердьте згоду на обробку даних.'; return; }
+    if ($('go-hotel').value.trim().length < 2) { err.textContent = 'Вкажіть назву об’єкта.'; $('go-hotel').focus(); return; }
+    if ($('go-location').value.trim().length < 2) { err.textContent = 'Вкажіть місто або громаду.'; $('go-location').focus(); return; }
+    if (!$('go-property-type').value) { err.textContent = 'Оберіть тип об’єкта.'; $('go-property-type').focus(); return; }
+    if (!$('go-rooms').value) { err.textContent = 'Оберіть кількість номерів або юнітів.'; sheet.querySelector('[data-name=rooms] button').focus(); return; }
+    if (!$('go-consent').checked) { err.textContent = 'Підтвердьте згоду на обробку даних.'; $('go-consent').focus(); return; }
     err.textContent = '';
     const data = Object.fromEntries(new FormData(e.target));
     data.phone = phone; data.location = $('go-location').value; data.hotel = $('go-hotel').value; data.property_type = $('go-property-type').value; data.pms = $('go-pms').value;
@@ -395,6 +433,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
       } catch {}
     }
     const button = e.submitter || $('go-form').querySelector('[type="submit"]');
+    if (button.disabled) return;
     button.disabled = true;
     button.textContent = 'Надсилаємо…';
     try {
@@ -404,8 +443,9 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
       emit('lead', { funnel: data.funnel, code: data.code });
       try { sessionStorage.removeItem('vdalo-quiz-context'); } catch {}
       sheet.classList.add('done');
+      sheet.querySelector('.go-thanks').focus();
     } catch (error) {
-      err.textContent = error.message || 'Не вдалося надіслати запит. Спробуйте ще раз.';
+      err.textContent = error instanceof TypeError || error instanceof SyntaxError ? 'Не вдалося надіслати запит. Перевірте з’єднання та спробуйте ще раз.' : error.message;
     } finally {
       button.disabled = false;
       button.textContent = 'Надіслати запит';

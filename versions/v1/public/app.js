@@ -27,53 +27,33 @@ if(floatingContacts){
 const siteNavigation=document.querySelector('#navigation');
 const menuToggle=document.querySelector('.menu-toggle');
 const desktopPointerMenu=window.matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)');
-const navDisclosures=[...(siteNavigation?.querySelectorAll('details.nav-disclosure')||[])];
-const closeDisclosureBranch=detail=>{
- detail.open=false;
- detail.querySelectorAll('details.nav-disclosure[open]').forEach(child=>child.open=false);
-};
-const openDisclosure=detail=>{
- const megaColumns=detail.closest('.nav-mega-columns');
- const siblings=megaColumns
-  ? megaColumns.querySelectorAll('.nav-mega-list > .nav-item > details.nav-disclosure[open]')
-  : detail.closest('ul')?.querySelectorAll(':scope > .nav-item > details.nav-disclosure[open]')||[];
- siblings.forEach(sibling=>{if(sibling!==detail)closeDisclosureBranch(sibling);});
- detail.open=true;
-};
-navDisclosures.forEach(detail=>{
+siteNavigation?.querySelectorAll('.nav-disclosure[data-nav-level="1"]').forEach(detail=>{
  let closeTimer;
  const summary=detail.querySelector(':scope > summary');
+ detail.addEventListener('toggle',()=>{
+  if(!detail.open)detail.querySelectorAll('details.nav-disclosure[open]').forEach(child=>child.open=false);
+ });
  detail.addEventListener('pointerenter',event=>{
   if(!desktopPointerMenu.matches||event.pointerType==='touch')return;
   clearTimeout(closeTimer);
-  openDisclosure(detail);
+  detail.open=true;
  });
  detail.addEventListener('pointerleave',event=>{
   if(!desktopPointerMenu.matches||event.pointerType==='touch')return;
-  // Keep expanded mega-menu groups in place while the pointer crosses the
-  // whitespace between categories. The next category closes its sibling
-  // when it is actually reached; leaving the whole panel closes the menu.
-  if(detail.closest('.nav-mega-columns'))return;
   clearTimeout(closeTimer);
   closeTimer=setTimeout(()=>{
-   if(!detail.matches(':hover')&&!detail.contains(document.activeElement))closeDisclosureBranch(detail);
+   if(!detail.matches(':hover')&&!detail.contains(document.activeElement))detail.open=false;
   },350);
  });
- detail.addEventListener('focusin',()=>{
-  clearTimeout(closeTimer);
-  if(!desktopPointerMenu.matches)return;
-  if(detail.dataset.suppressFocusOpen==='true'){delete detail.dataset.suppressFocusOpen;return;}
-  openDisclosure(detail);
- });
  detail.addEventListener('focusout',event=>{
-  if(detail.contains(event.relatedTarget))return;
+  if(!desktopPointerMenu.matches||detail.contains(event.relatedTarget))return;
   clearTimeout(closeTimer);
   closeTimer=setTimeout(()=>{
-   if(!detail.contains(document.activeElement)&&!detail.matches(':hover'))closeDisclosureBranch(detail);
+   if(!detail.contains(document.activeElement)&&!detail.matches(':hover'))detail.open=false;
   },0);
  });
  summary?.addEventListener('click',event=>{
-  if(desktopPointerMenu.matches&&event.detail>0){event.preventDefault();openDisclosure(detail);}
+  if(desktopPointerMenu.matches&&event.detail>0){event.preventDefault();detail.open=true;}
  });
 });
 const closeNavigation=()=>{
@@ -88,6 +68,9 @@ menuToggle?.addEventListener('click', event => {
  control.setAttribute('aria-expanded', String(expanded));
  control.setAttribute('aria-label', expanded ? 'Закрити меню' : 'Відкрити меню');
  siteNavigation?.classList.toggle('open', expanded);
+ if (expanded && event.detail === 0) {
+  siteNavigation?.querySelector('summary, a[href]')?.focus();
+ }
 });
 siteNavigation?.querySelectorAll('a').forEach(link => link.addEventListener('click', closeNavigation));
 document.addEventListener('keydown', event=>{
@@ -97,8 +80,7 @@ document.addEventListener('keydown', event=>{
   event.preventDefault();
   const last=openDetails.at(-1);
   last.open=false;
-  const summary=last.querySelector(':scope > summary');
-  if(summary){last.dataset.suppressFocusOpen='true';summary.focus();delete last.dataset.suppressFocusOpen;}
+  last.querySelector(':scope > summary')?.focus();
  }else if(siteNavigation.classList.contains('open')){
   event.preventDefault();
   closeNavigation();
@@ -119,9 +101,72 @@ const track = (event, properties={}) => {
 };
 track('page_view',{path:location.pathname});
 let opener=null;
-function openForm(kind,source,interest='',mode='start') {
+const auditDialog=document.getElementById('audit-dialog');
+const auditCopyFields=auditDialog ? [
+ auditDialog.querySelector('.dialog-body > .eyebrow'),
+ auditDialog.querySelector('#audit-title'),
+ auditDialog.querySelector('[data-dialog-intro]'),
+ auditDialog.querySelector('label[for="audit-pain"]'),
+ auditDialog.querySelector('.form-success > p:not(.eyebrow)')
+] : [];
+const defaultAuditCopy=auditCopyFields.map(field=>field.textContent);
+const auditNoteLimit=auditDialog?.querySelector('#audit-pain').maxLength;
+const auditContexts=new Map([
+ ['channels',{
+  copy:[
+   'VDALO / Канали бронювання',
+   'Обговорити підключення каналів',
+   'Вкажіть канал і формат об’єкта. Команда уточнить сумісність і дані, якими може обмінюватися ваш канал.',
+   'Назва каналу й тип об’єкта',
+   'Команда VDALO зв’яжеться з вами, щоб уточнити канал і погодити наступний крок підключення.'
+  ],
+  placeholder:'Наприклад, Hotels24.ua, мініготель на 12 номерів'
+ }],
+ ['direct-booking',{
+  copy:[
+   'VDALO / Прямі бронювання',
+   'Обговорити віджет бронювання',
+   'Якщо у вас уже є сайт, додайте його адресу. Команда допоможе звірити шлях від вибору житла до запису в календарі.',
+   'Адреса сайту й формат об’єкта',
+   'Команда VDALO зв’яжеться з вами, щоб обговорити підключення віджета для вашого сайту.'
+  ],
+  placeholder:'Наприклад, апарт-готель, адреса сайту'
+ }],
+ ['payments',{
+  copy:[
+   'VDALO / Онлайн-оплата',
+   'Обговорити підключення WayForPay',
+   'Вкажіть формат об’єкта та яку оплату хочете приймати у віджеті. Платіжні реквізити й дані карток у формі не потрібні.',
+   'Формат об’єкта й умови оплати',
+   'Команда VDALO зв’яжеться з вами, щоб обговорити підключення WayForPay до віджета.'
+  ],
+  placeholder:'Наприклад, апартаменти, часткова передоплата'
+ }],
+ ['site-builder',{
+  copy:[
+   'VDALO / Сайт для об’єкта',
+   'Обговорити сайт для об’єкта',
+   'Розкажіть, яке житло ви здаєте й чи потрібні на сайті прямі бронювання. Команда підкаже, як почати роботу у VDALO.',
+   'Формат об’єкта й задача для сайту',
+   'Команда VDALO зв’яжеться з вами, щоб обговорити сайт і модуль бронювання для вашого об’єкта.'
+  ],
+  placeholder:'Наприклад, чотири будиночки та пряме бронювання з сайту'
+ }],
+ ['property-workflow',{
+  copy:[
+   'VDALO / Рішення для об’єктів',
+   'Обговорити роботу вашого об’єкта',
+   'Ми вже знаємо, який сценарій вас зацікавив. Можете додати деталі, які допоможуть підготувати розмову.',
+   'Що ще варто знати про ваш об’єкт',
+   'Команда VDALO зв’яжеться з вами, щоб обговорити ваш сценарій і показати, як він працює у вашій конфігурації.'
+  ],
+  placeholder:'Наприклад, кількість місць, кімнат або каналів продажу'
+ }]
+]);
+
+function openForm(kind,source,interest='',mode='start',context='') {
  const dialog=document.querySelector(`#${kind}-dialog`);
- if(!dialog) return;
+ if(typeof dialog?.showModal!=='function') return false;
  opener=document.activeElement;
  const form=dialog.querySelector('form');
  form.hidden=false;form.reset();form.removeAttribute('aria-busy');form.dataset.autoInterest='';dialog.querySelector('.form-success').hidden=true;dialog.querySelector('.selected-interest').hidden=true;dialog.querySelector('.form-status').textContent='';
@@ -129,6 +174,15 @@ function openForm(kind,source,interest='',mode='start') {
  for(const field of form.querySelectorAll('[aria-invalid]'))field.removeAttribute('aria-invalid');
  const formMode=kind==='trial'&&mode==='implementation'?'implementation':'start';
  dialog.dataset.mode=formMode;form.dataset.mode=formMode;form.elements.mode.value=formMode;
+ const auditContext=kind==='audit'?auditContexts.get(context):undefined;
+ if(kind==='audit') {
+  form.dataset.formContext=auditContext?context:'';
+  const copy=auditContext?.copy??defaultAuditCopy;
+  auditCopyFields.forEach((field,index)=>{field.textContent=copy[index];});
+  form.querySelector('.form-optional').open=Boolean(auditContext);
+  form.elements.pain.placeholder=auditContext?.placeholder??'';
+  form.elements.pain.maxLength=auditNoteLimit;
+ }
  if(kind==='trial') {
   const implementation=formMode==='implementation';
   dialog.querySelector(`#${kind}-title`).textContent=implementation?'Обговорімо впровадження у вашому готелі.':'Почнімо з вашого готелю.';
@@ -143,16 +197,21 @@ function openForm(kind,source,interest='',mode='start') {
  }
  if(interest && (!form.elements.pain.value || form.elements.pain.value===form.dataset.autoInterest)) {
   const value=`Хочу перевірити сценарій: ${interest}`;
-  form.elements.pain.value=value;
+  if(auditContext)form.elements.pain.maxLength=auditNoteLimit-value.length-1;
+  else form.elements.pain.value=value;
   form.dataset.autoInterest=value;
-  const context=dialog.querySelector('.selected-interest');
-  if(context) {context.hidden=false;context.textContent=`Обраний сценарій: ${interest}`;}
+  const selectedInterest=dialog.querySelector('.selected-interest');
+  if(selectedInterest&&(!auditContext||context==='property-workflow')) {
+   selectedInterest.hidden=false;
+   selectedInterest.textContent=`Обраний сценарій: ${interest}`;
+  }
  }
  dialog.showModal();
  document.body.classList.add('dialog-open');
  track(`${kind}_form_open`,{location:source});
  if(source==='hero'||source==='final') track(`${source}_${kind}_click`);
- requestAnimationFrame(()=>dialog.querySelector('input:not([type=checkbox])').focus());
+ requestAnimationFrame(()=>{if(dialog.open)form.elements.name?.focus();});
+ return true;
 }
 function openContactDialog(control) {
  const dialog=document.querySelector('#contact-dialog');
@@ -171,7 +230,21 @@ function openContactDialog(control) {
  requestAnimationFrame(()=>dialog.querySelector('#contact-name').focus());
 }
 function closeForm(dialog) { dialog.close(); }
-document.querySelectorAll('[data-open]').forEach(control=>control.addEventListener('click',()=>openForm(control.dataset.open,control.dataset.location,control.dataset.interest,control.dataset.mode)));
+document.querySelectorAll('a[data-location="product-page"][data-cta-placement]').forEach(link=>link.addEventListener('click',()=>{
+ track('primary_cta_click',{path:location.pathname,location:link.dataset.ctaPlacement,label:link.dataset.ctaLabel});
+}));
+document.querySelectorAll('.reader-quick-guide > a').forEach(link=>link.addEventListener('click',()=>{
+ track('primary_cta_click',{path:location.pathname,location:'article-guide',target_path:link.pathname});
+}));
+document.querySelectorAll('[data-open]').forEach(control=>control.addEventListener('click',event=>{
+ const followsLink=control.matches('a[href]');
+ if(followsLink&&(event.defaultPrevented||event.button!==0||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey))return;
+ const {open,location,interest,mode,formContext}=control.dataset;
+ if(openForm(open,location,interest,mode,formContext)&&followsLink) {
+  event.preventDefault();
+  opener=control;
+ }
+}));
 document.querySelectorAll('[data-contact-dialog-trigger]').forEach(control=>control.addEventListener('click',event=>{if(!document.querySelector('#contact-dialog'))return;event.preventDefault();openContactDialog(control);}));
 document.querySelectorAll('a[href="#pricing-addons"]').forEach(link=>link.addEventListener('click',()=>{const disclosure=document.querySelector('#pricing-addons details');if(disclosure)disclosure.open=true;}));
 document.querySelectorAll('.addons-calc-link').forEach(link=>link.addEventListener('click',()=>{const modulePicker=document.querySelector('.calculator-modules');if(modulePicker)modulePicker.open=true;}));
@@ -207,7 +280,7 @@ function validate(kind,data) {
  return errors;
 }
 function showErrors(form,errors) {
- for(const name of ['name','property','contact','email','phone','city','property_type','units','consent']) {
+ for(const name of ['name','property','contact','email','phone','city','property_type','units','consent','pain']) {
   const field=form.elements[name],errorId=field?.getAttribute('aria-describedby')?.split(/\s+/).find(id=>id.endsWith('-error')),error=errorId?document.getElementById(errorId):null;
   if(field)field.setAttribute('aria-invalid',String(Boolean(errors[name])));
   if(error)error.textContent=errors[name]||'';
@@ -219,14 +292,14 @@ function showErrors(form,errors) {
   form.elements[first].focus();
  }
 }
-async function submitLead(kind,data) {
+async function submitLead(kind,data,endpoint) {
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),15000);
  try {
   const route=kind==='contact'?'audit':kind;
-  const response=await fetch(`/api/leads/${route}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,form_kind:kind}),signal:controller.signal});
+  const response=await fetch(endpoint||`/api/leads/${route}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,form_kind:kind}),signal:controller.signal});
   const result=await response.json();
-  if(!response.ok || result.ok!==true) { const error=new Error(result.message||'Не вдалося надіслати запит. Спробуйте ще раз.');error.fields=result.errors;throw error; }
+  if(!response.ok || result.ok!==true) { const error=new Error(result.message||'Не вдалося надіслати запит. Спробуйте ще раз.');error.fields=result.errors;error.code=result.code;throw error; }
   return result;
  } finally {clearTimeout(timer);}
 }
@@ -243,12 +316,21 @@ document.querySelectorAll('form[data-kind]').forEach(form=>{
   const submit=form.querySelector('[type=submit]');
   if(submit.disabled) return;
   const raw=Object.fromEntries(new FormData(form));
+  if(form.dataset.formContext){
+   const context=form.dataset.autoInterest;
+   if(context)raw.pain=[context,raw.pain?.trim()].filter(Boolean).join('\n');
+  }
   submissionId= submissionId||crypto.randomUUID();
   const data={...raw,submission_id:submissionId,name:(raw.name||'').trim(),property:(raw.property||'').trim(),contact:(raw.contact||'').trim(),email:(raw.email||'').trim(),phone:(raw.phone||'').trim(),city:(raw.city||'').trim(),property_type:(raw.property_type||'').trim(),units:raw.units||'',mode:kind==='trial'?(raw.mode==='implementation'?'implementation':'start'):'',estimate:raw.estimate||'',consent:raw.consent==='on',utm:{}};
   if(kind==='trial')try{const quiz=JSON.parse(sessionStorage.getItem('vdalo-quiz-context')||'null');if(quiz&&typeof quiz==='object')data.quiz_answers=quiz;}catch{}
   const params=new URLSearchParams(location.search);
   for(const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']) if(params.get(key)) data.utm[key]=params.get(key).slice(0,150);
   const errors=validate(kind,data);
+  if(form.dataset.formVariant==='homepage-faq'){
+   const question=raw.pain.trim();
+   if(!question)errors.pain='Напишіть ваше запитання.';
+   else data.pain=`Запитання з FAQ сайту\n${question}`;
+  }
   if(form.dataset.requireProperty==='true'&&data.property.length<2)errors.property='Вкажіть назву готелю або об’єкта.';
   showErrors(form,errors);
   const status=form.querySelector('.form-status');
@@ -256,7 +338,9 @@ document.querySelectorAll('form[data-kind]').forEach(form=>{
   if(Object.keys(errors).length) {track(`${kind}_form_submit_error`,{...eventContext,reason:'validation'});return;}
   submit.disabled=true;submit.textContent='Надсилаємо…';form.setAttribute('aria-busy','true');
   try {
-   const result=await(kind==='trial'?submitTrialLead(data):submitAuditLead(data,kind));
+   const gift=kind==='contact'&&form.dataset.formVariant==='gift-wheel';
+   const result=await(gift?submitLead(kind,data,'/api/gifts/claim'):kind==='trial'?submitTrialLead(data):submitAuditLead(data,kind));
+   if(gift&&result.confirmation!=='/gift-confirmation')throw new Error('Не вдалося підтвердити отримання заявки. Спробуйте ще раз.');
    track(`${kind}_form_submit_success`,{...eventContext,lead_id:result.leadId});
    if(kind==='trial')try{sessionStorage.removeItem('vdalo-quiz-context');}catch{}
    form.hidden=true;
@@ -266,6 +350,7 @@ document.querySelectorAll('form[data-kind]').forEach(form=>{
    success.focus();
   } catch(error) {
    if(error.fields) showErrors(form,error.fields);
+   if(error.code==='gift_draw_changed')form.dispatchEvent(new CustomEvent('vdalo:gift-refresh',{bubbles:true,detail:error.message}));
    status.textContent=error.name==='AbortError'?'Відповідь затримується. Не вдалося підтвердити отримання заявки. Спробуйте пізніше.':error.message==='Failed to fetch'?'Немає зв’язку із сервером. Перевірте інтернет і спробуйте ще раз.':error.message;
    track(`${kind}_form_submit_error`,{...eventContext,reason:error.fields?'validation':'delivery'});
   } finally {submit.disabled=false;submit.textContent=submit.dataset.label;form.removeAttribute('aria-busy');}
@@ -339,18 +424,17 @@ if(calendarNode) {
  const details=document.getElementById('reservation-detail');
  let week=0;
  let channel='all';
+ const statusFilter=document.querySelector('[data-calendar-status]');
  let selectedId=null;
  const monthNames=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
  const startDate=new Date();startDate.setHours(0,0,0,0);
- const baseline=new Date(2026,9,6);
+ const dateAt=(weekIndex,offset=0)=>{const date=new Date(startDate);date.setDate(date.getDate()+weekIndex*7+offset);return date;};
  const dateLabel=date=>`${date.getDate()} ${monthNames[date.getMonth()]}`;
  const dateRange=(from,to)=>from.getMonth()===to.getMonth()&&from.getFullYear()===to.getFullYear()?`${from.getDate()} до ${to.getDate()} ${monthNames[to.getMonth()]} ${to.getFullYear()}`:`${from.getDate()} ${monthNames[from.getMonth()]} до ${to.getDate()} ${monthNames[to.getMonth()]} ${to.getFullYear()}`;
- const shiftedReservation=(item,weekIndex)=>{
-  const parse=value=>{const [day,month]=value.split(' ');return new Date(2026,monthNames.indexOf(month),Number(day));};
-  const days=Math.round((startDate-baseline)/86400000)+weekIndex*7;
-  const arrival=parse(item.arrival),departure=parse(item.departure);arrival.setDate(arrival.getDate()+days);departure.setDate(departure.getDate()+days);
-  return {arrival:dateLabel(arrival),departure:dateLabel(departure)};
- };
+ const reservationDates=item=>({
+  arrival:dateLabel(dateAt(week,item.start)),
+  departure:dateLabel(dateAt(week,item.start+item.nights))
+ });
  const clearDetails=()=>{
   selectedId=null;
   details.replaceChildren();
@@ -366,20 +450,23 @@ if(calendarNode) {
   const copy=document.createElement('div');const title=document.createElement('strong');title.textContent=`${item.label} / ${item.status}`;
   const note=document.createElement('p');note.textContent=item.note;copy.append(title,note);
   const record=document.createElement('div');record.className='detail-record';
-  const dates=shiftedReservation(item,week);
+  const dates=reservationDates(item);
   for(const [label,value] of [['Заїзд',dates.arrival],['Виїзд',dates.departure]]) {const field=document.createElement('div');field.textContent=label;const strong=document.createElement('strong');strong.textContent=value;field.append(strong);record.append(field);}
   details.append(room,copy,record);
   track('calendar_reservation_view',{sample_id:item.id});
  };
  const applyFilter=()=>{
+  const status=statusFilter?.value;
   grid.querySelectorAll('[data-reservation]').forEach(button=>{
-   const hidden=channel!=='all'&&button.dataset.channel!==channel;
+   const hidden=(channel!=='all'&&button.dataset.channel!==channel)||(Boolean(status)&&button.dataset.status!==status);
    button.classList.toggle('is-filtered',hidden);
    button.setAttribute('aria-hidden',String(hidden));
    button.tabIndex=hidden?-1:0;
+   if(hidden&&button.dataset.reservation===selectedId){
+    button.setAttribute('aria-pressed','false');
+    clearDetails();
+   }
   });
-  const selected=calendar.weeks[week].find(item=>item.id===selectedId);
-  if(selected&&channel!=='all'&&selected.channel!==channel) clearDetails();
  };
  function bindReservations() {
   grid.querySelectorAll('[data-reservation]').forEach(button=>button.addEventListener('click',()=>{
@@ -394,15 +481,20 @@ if(calendarNode) {
    const button=document.createElement('button');button.type='button';button.className=`reservation ${item.channel}`;
    button.style.gridColumn=`${item.start+2} / span ${item.nights}`;button.style.gridRow=String(item.room+2);
    button.dataset.reservation=item.id;button.dataset.channel=item.channel;button.setAttribute('aria-pressed','false');
-   const dates=shiftedReservation(item,week);
-   button.setAttribute('aria-label',`${item.label}, номер ${calendar.rooms[item.room][0]}, ${dates.arrival} до ${dates.departure}`);
-    const name=document.createElement('span');name.textContent=item.label;const state=document.createElement('small');state.textContent=item.status;button.append(name,state);reservations.append(button);
+   if(calendar.compact)button.dataset.status=item.status;
+   const dates=reservationDates(item);
+   const description=document.createElement('span');description.hidden=true;description.id=`reservation-description-${item.id}`;
+   description.textContent=`Номер ${calendar.rooms[item.room][0]}, ${dates.arrival} до ${dates.departure}`;
+   button.setAttribute('aria-describedby',description.id);
+   const name=document.createElement('span');
+   name.textContent=calendar.compact ? {direct:'Пряме',online:'Онлайн'}[item.channel] : item.label;
+   const state=document.createElement('small');state.textContent=item.status;
+   button.append(name,' ',state,description);reservations.append(button);
   });
   grid.append(reservations);
-  const weekStart=new Date(startDate);weekStart.setDate(weekStart.getDate()+week*7);
-  document.querySelectorAll('[data-day]').forEach(day=>{const date=new Date(weekStart);date.setDate(date.getDate()+Number(day.dataset.day));day.textContent=String(date.getDate());const weekday=day.parentElement.querySelector('[data-day-weekday]');weekday.textContent=new Intl.DateTimeFormat('uk-UA',{weekday:'short'}).format(date).replace('.','');});
-  const weekEnd=new Date(weekStart);weekEnd.setDate(weekEnd.getDate()+6);
-  document.getElementById('calendar-period').textContent=dateRange(weekStart,weekEnd);
+  document.querySelectorAll('[data-day]').forEach(day=>{const date=dateAt(week,Number(day.dataset.day));day.textContent=String(date.getDate());const weekday=day.parentElement.querySelector('[data-day-weekday]');weekday.textContent=new Intl.DateTimeFormat('uk-UA',{weekday:'short'}).format(date).replace('.','');});
+  if(calendar.compact)grid.querySelector('[data-day="0"]').parentElement.classList.toggle('today',week===0);
+  document.getElementById('calendar-period').textContent=dateRange(dateAt(week),dateAt(week,6));
   document.querySelector('[data-week=previous]').disabled=week===0;
   document.querySelector('[data-week=next]').disabled=week===calendar.weeks.length-1;
   clearDetails();bindReservations();applyFilter();
@@ -413,9 +505,11 @@ if(calendarNode) {
   applyFilter();track('calendar_filter',{channel});
  }));
  document.querySelectorAll('[data-week]').forEach(button=>button.addEventListener('click',()=>{
-  week=Math.max(0,Math.min(calendar.weeks.length-1,week+(button.dataset.week==='next'?1:-1)));
+  const action=button.dataset.week;
+  week=action==='today'?0:Math.max(0,Math.min(calendar.weeks.length-1,week+(action==='next'?1:-1)));
   showWeek();track('calendar_week_change',{week});
  }));
+ statusFilter?.addEventListener('change',applyFilter);
  showWeek();
 }
 

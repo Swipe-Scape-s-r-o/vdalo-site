@@ -48,7 +48,7 @@
             <span class="hero-sample-spark" aria-hidden="true">✳</span>
           </figure>
           <p class="intro-lead"><strong>Зручніше гостям. Простіше вашій команді.</strong> Створіть QR для бронювання, Wi-Fi, меню чи інструкцій із заселення. Інструмент підходить готелям, апартаментам, садибам, хостелам, кемпінгам і глемпінгам. Допоможіть гостю швидше знайти потрібне, а команді рідше відповідати на однакові запитання.</p>
-          <a class="intro-cta" href="#generator-form">Створити QR-код <span aria-hidden="true">→</span></a>
+          <div class="intro-actions"><a class="intro-cta" href="#qr-studio-options" data-preset-link="booking">Створити QR для бронювання <span aria-hidden="true">↓</span></a><a class="intro-wifi" href="#qr-studio-options" data-preset-link="wifi">QR для Wi-Fi <span aria-hidden="true">↓</span></a></div>
           <div class="intro-points" aria-label="Переваги">
             <span><b aria-hidden="true">✓</b> Без реєстрації</span>
             <span><b aria-hidden="true">✓</b> Дані обробляються у браузері</span>
@@ -61,7 +61,7 @@
         </div>
       </section>
 
-      <section class="studio" aria-labelledby="studio-title">
+      <section class="studio" id="qr-studio-options" tabindex="-1" aria-labelledby="studio-title">
         <div class="studio-heading"><div><p class="eyebrow">ВАШ КОД</p><h2 id="studio-title">Що відкриє QR-код?</h2></div><span class="step-label"><span>01</span> Налаштуйте вміст</span></div>
         <div class="studio-layout">
           <form id="generator-form" class="generator-form">
@@ -189,7 +189,7 @@
         <div class="qr-usecases">
           <article class="qr-usecase">
             <div class="qr-usecase-copy"><span class="seo-card-number">01</span><p class="qr-usecase-kicker">ПРЯМЕ БРОНЮВАННЯ</p><h3>Від зацікавлення до вільних дат за одне сканування</h3><p class="qr-usecase-lead">Покажіть гостю наступний крок саме там, де він шукає проживання.</p><p>Розмістіть QR на рецепції, у номері, на візитці чи рекламному матеріалі. Він відкриє вашу сторінку з цінами, доступними датами або формою бронювання. Гість переходить до вашого сервісу без потреби вручну набирати адресу. Саме сторінка або віджет приймає бронювання, QR-код лише веде до нього.</p><a href="#generator-form" class="usecase-link" data-preset-link="booking">Створити QR для бронювання <span aria-hidden="true">→</span></a></div>
-            <figure class="qr-usecase-visual"><div class="scene-photo scene-booking" role="img" aria-label="Гостя показує QR-код адміністраторці на стійці невеликого готелю"></div><figcaption>QR на рецепції веде до сторінки бронювання</figcaption></figure>
+            <figure class="qr-usecase-visual"><div class="scene-photo scene-booking" role="img" aria-label="Ярина сканує QR для бронювання біля стійки, за якою працює Орися"></div><figcaption>QR на рецепції веде до сторінки бронювання</figcaption></figure>
           </article>
           <article class="qr-usecase qr-usecase-reverse">
             <div class="qr-usecase-copy"><span class="seo-card-number">02</span><p class="qr-usecase-kicker">ГОСТЬОВИЙ WI-FI</p><h3>Підключення до мережі без ручного введення пароля</h3><p class="qr-usecase-lead">Менше запитань під час заселення, швидший доступ до інтернету.</p><p>Введіть назву мережі та оберіть тип захисту. Для WPA чи WEP QR також містить пароль, який можна прочитати зі сканування. Для відкритої мережі пароль не потрібен і кодується лише назва. Гість сканує код камерою телефона та, якщо пристрій підтримує формат, бачить пропозицію підключитися. Використовуйте окрему гостьову мережу й розміщуйте картку в гостьовій зоні.</p><a href="#generator-form" class="usecase-link" data-preset-link="wifi">Створити QR для Wi-Fi <span aria-hidden="true">→</span></a></div>
@@ -197,7 +197,7 @@
           </article>
           <article class="qr-usecase">
             <div class="qr-usecase-copy"><span class="seo-card-number">03</span><p class="qr-usecase-kicker">РЕСТОРАН І СНІДАНКИ</p><h3>Меню, яке гість відкриває просто за столом</h3><p class="qr-usecase-lead">Зробіть меню доступним у ресторані, кафе, барі чи зоні сніданків.</p><p>Створіть QR-посилання на онлайн-меню, перелік напоїв, room service або спеціальні пропозиції. Розмістіть його на столі, біля буфету чи у гостьовій зоні. Якщо оновлювати меню за тією самою вебадресою, надрукований QR можна залишити. Генератор відкриває ваше меню, він сам не приймає замовлення та оплату.</p><a href="#generator-form" class="usecase-link" data-preset-link="menu">Створити QR для меню <span aria-hidden="true">→</span></a></div>
-            <figure class="qr-usecase-visual"><div class="scene-photo scene-menu" role="img" aria-label="Гість сканує QR-картку меню на столі в ресторані готелю"></div><figcaption>Меню та пропозиції на столах і стійках</figcaption></figure>
+            <figure class="qr-usecase-visual"><div class="scene-photo scene-menu" role="img" aria-label="Ярина сканує QR меню за столом у ресторані готелю"></div><figcaption>Меню та пропозиції на столах і стійках</figcaption></figure>
           </article>
           <article class="qr-usecase qr-usecase-reverse">
             <div class="qr-usecase-copy"><span class="seo-card-number">04</span><p class="qr-usecase-kicker">ІНФОРМАЦІЯ ДЛЯ ГОСТЯ</p><h3>Інструкції завжди під рукою, від номера до кемпінгу</h3><p class="qr-usecase-lead">Заїзд, виїзд, паркування, правила проживання й контакти в одному посиланні.</p><p>Ведіть гостя на власну сторінку з інструкціями для номера, квартири, котеджу чи наметового містечка. QR можна розмістити біля входу, у папці гостя, на дверях або в будиночку. Такий формат підходить готелям, садибам, апартаментам, хостелам, базам відпочинку, кемпінгам і глемпінгам. Зміст сторінки редагується на вашому сайті, а якщо зміниться її адреса, потрібно буде оновити QR.</p><a href="#generator-form" class="usecase-link" data-preset-link="guest">Створити QR для інструкцій <span aria-hidden="true">→</span></a></div>
@@ -205,11 +205,11 @@
           </article>
           <article class="qr-usecase">
             <div class="qr-usecase-copy"><span class="seo-card-number">05</span><p class="qr-usecase-kicker">ЗВ’ЯЗОК І ВІДГУКИ</p><h3>Допомога або відгук без пошуку потрібного контакту</h3><p class="qr-usecase-lead">Скоротіть шлях від запитання гостя до вашої команди.</p><p>QR може відкрити сторінку контактів, чат, форму звернення, телефон або профіль закладу для відгуку. Розмістіть різні коди там, де вони доречні: номер, рецепція, ресторан чи зона виїзду. Перед друком перевірте посилання з телефона й переконайтеся, що сторінка відкривається без зайвих кроків.</p><a href="#generator-form" class="usecase-link" data-preset-link="review">Створити QR для контакту чи відгуку <span aria-hidden="true">→</span></a></div>
-            <figure class="qr-usecase-visual"><div class="scene-photo scene-review" role="img" aria-label="Гість сканує картку контактів або відгуку біля стійки готелю"></div><figcaption>Посилання на допомогу чи відгук після проживання</figcaption></figure>
+            <figure class="qr-usecase-visual"><div class="scene-photo scene-review" role="img" aria-label="Данило сканує QR для відгуку біля стійки Орисі"></div><figcaption>Посилання на допомогу чи відгук після проживання</figcaption></figure>
           </article>
           <article class="qr-usecase qr-usecase-reverse">
             <div class="qr-usecase-copy"><span class="seo-card-number">06</span><p class="qr-usecase-kicker">ФІРМОВИЙ ДИЗАЙН І ДРУК</p><h3>Код, який пасує простору вашого закладу</h3><p class="qr-usecase-lead">Додайте логотип і кольори, щоб QR-картка виглядала частиною сервісу.</p><p>Оберіть колір, форму модулів і маркерів, додайте логотип або фото та підпис для гостя. Завантажте PNG, JPG чи WebP для цифрового використання, SVG або PDF для макета і друку. Залишайте достатній контраст, вільне поле навколо коду й обов’язково перевірте готовий макет камерою смартфона.</p><a href="#generator-form" class="usecase-link">Оформити свій QR-код <span aria-hidden="true">→</span></a></div>
-            <figure class="qr-usecase-visual"><div class="scene-photo scene-brand" role="img" aria-label="Власниця невеликого готелю готує брендовані QR-картки для номерів"></div><figcaption>Фірмові картки для номерів і гостьових зон</figcaption></figure>
+            <figure class="qr-usecase-visual"><div class="scene-photo scene-brand" role="img" aria-label="Наталя розкладає фірмові QR-картки в номері"></div><figcaption>Фірмові картки для номерів і гостьових зон</figcaption></figure>
           </article>
         </div>
         <div class="seo-process"><div><p class="eyebrow">ЯК ПІДГОТУВАТИ КОД</p><h3>Виберіть місце, сценарій і формат</h3></div><ol><li><strong>Визначте дію гостя.</strong> Наприклад, під’єднатися до Wi-Fi, відкрити меню чи зв’язатися з рецепцією.</li><li><strong>Вкажіть правильні дані.</strong> Для посилання використайте повну адресу з HTTPS, для Wi-Fi перевірте назву мережі та пароль.</li><li><strong>Оформіть і перевірте.</strong> Збережіть читабельний контраст, створіть код і проскануйте його кількома телефонами.</li><li><strong>Завантажте потрібний файл.</strong> PNG зручний для швидкого використання, SVG і PDF краще масштабуються у макетах для друку.</li></ol></div>
@@ -221,7 +221,7 @@
           <details><summary>Який формат обрати для друку?</summary><p>SVG масштабується без втрати чіткості, а PDF зручно передавати у друкарню. PNG підходить для більшості цифрових матеріалів. Після друку перевірте сканування на фактичному розмірі, освітленні та папері.</p></details>
           <details><summary>Чи підійде генератор для апартаментів, хостелів і глемпінгів?</summary><p>Так. QR можна розмістити у квартирі, номері, котеджі, на рецепції, у ресторані або спільній зоні. Створіть окремі коди для різних посилань і підпишіть їх так, щоб гостю одразу була зрозуміла наступна дія.</p></details>
         </section>
-        <div class="seo-related"><span>Пов’язані матеріали й інструменти VDALO</span><a href="/blog/qr-kody-dlya-goteliv">Гід: QR-коди для готелів</a><a href="/blog/qr-wifi-dlya-gotelyu">Як створити Wi-Fi QR</a><a href="/blog/qr-kartka-v-nomer-gotelyu">QR-картка в номер</a><a href="/blog/qr-kody-dlya-restoranu">QR-маркетинг ресторану</a><a href="/tools/">Інструменти для готелю</a><a href="/hotel-check-in">Заїзд і заселення</a><a href="/hotel-booking-calendar">Календар бронювань</a><a href="/guest-communication">Комунікація з гостями</a></div>
+        <div class="seo-related"><span>Перевірте готовий QR перед друком</span><a href="/blog/qr-wifi-dlya-gotelyu">Перевірити підключення до Wi-Fi</a><a href="/blog/qr-kartka-v-nomer-gotelyu">Звірити вміст гостьової картки</a><a href="/blog/qr-kody-dlya-goteliv">Вибрати місце для QR у готелі</a><a href="/blog/qr-kody-dlya-restoranu">Перевірити QR-меню з телефона</a></div>
       </section>
 
       <details class="lab-details" hidden>

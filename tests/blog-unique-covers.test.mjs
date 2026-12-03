@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {renderRouteForReview} from '../scripts/review-render.mjs';
+import {characterArticleCaptions} from '../versions/v1/character-article-captions.mjs';
 import {overbookingArticles} from '../versions/v1/overbooking-articles.mjs';
+import {editorialColumns,editorialGuides} from '../versions/v1/editorial-columns.mjs';
+
+const expectedBlogCards=74;
 
 const decode=value=>value.replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
 const attr=(tag,name)=>decode(tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1]||'');
@@ -13,11 +17,38 @@ test('HTML entities are decoded only once',()=>{
  assert.equal(decode('&lt;'), '<');
 });
 
+test('editorial columns link their guides without presenting fictional hosts as authors',async()=>{
+ const origin='https://www.vdalo.tech';
+ const [blog,directory,sitemap]=await Promise.all(['/blog','/authors','/sitemap.xml'].map(route=>renderRouteForReview(route)));
+ assert.equal(editorialColumns.length,9);
+ assert.equal(new Set(editorialGuides.map(guide=>guide.slug)).size,9);
+ for(const column of editorialColumns){
+  const guide=editorialGuides.find(article=>article.slug===column.articlePath);
+  const [profile,article,avatar]=await Promise.all([column.profilePath,guide.slug,column.image].map(route=>renderRouteForReview(route)));
+  for(const page of [profile,article])assert.equal(page.status,200);
+  assert.equal(avatar.status,200,column.slug);
+  assert.ok(blog.html.includes(`href="${column.profilePath}"`));
+  assert.ok(directory.html.includes(`href="${column.profilePath}"`));
+  for(const route of [column.profilePath,guide.slug])assert.ok(sitemap.html.includes(`<loc>${origin}${route}</loc>`),route);
+  assert.ok(profile.html.includes(`href="${guide.slug}"`));
+  assert.ok(profile.html.includes('href="/authors#editorial-columns"'));
+  assert.ok(profile.html.includes(`<strong>${guide.headline}</strong>`));
+  assert.ok(article.html.includes(`href="${column.profilePath}"`));
+  assert.match(profile.html,/Вигаданий редакційний персонаж/);
+  assert.match(article.html,/<a class="reader-author" href="\/authors">[\s\S]*?<strong>Редакція VDALO<\/strong>/);
+  const graph=html=>[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(([,json])=>JSON.parse(json)['@graph']);
+  assert.ok(!graph(profile.html).some(node=>node['@type']==='Person'&&node.name===column.name),column.slug);
+  const post=graph(article.html).find(node=>node['@type']==='BlogPosting');
+  assert.deepEqual(post.author,{'@type':'Organization',name:'Редакція VDALO',url:origin+'/authors'});
+  assert.equal(post.datePublished,undefined,guide.slug);
+ }
+});
+
 test('blog cards have distinct, descriptive image files',async()=>{
  const {status,html}=await renderRouteForReview('/blog');
  assert.equal(status,200);
  const cards=[...html.matchAll(/<a class="blog-featured" href="([^"#]+)">(<img\b[^>]*>)/g)];
- assert.equal(cards.length,28);
+ assert.equal(cards.length,expectedBlogCards);
  const seen=new Map();
  for(const [,slug,img] of cards){
   const src=attr(img,'src');
@@ -28,15 +59,15 @@ test('blog cards have distinct, descriptive image files',async()=>{
  }
 });
 
-test('blog articles have no visible image captions and retain descriptive cover alternatives',async()=>{
+test('blog covers have the assigned caption and match their card alternatives',async()=>{
  const {html}=await renderRouteForReview('/blog');
  const cards=[...html.matchAll(/<a class="blog-featured" href="([^"#]+)">(<img\b[^>]*>)/g)];
- assert.equal(cards.length,28);
+ assert.equal(cards.length,expectedBlogCards);
  for(const [,slug,img] of cards){
   const page=await renderRouteForReview(slug);
   assert.equal(page.status,200,slug);
-  assert.doesNotMatch(page.html,/<figcaption\b/i,slug);
-  const cover=page.html.match(/<figure class="article-cover">\s*(<img\b[^>]*>)/)?.[1];
+  const [,cover,caption]=page.html.match(/<figure class="article-cover">\s*(<img\b[^>]*>)(?:<figcaption>([^<]*)<\/figcaption>)?/)??[];
+  assert.equal(caption ? decode(caption) : undefined,characterArticleCaptions[slug],slug);
   assert.ok(cover,slug);
   assert.ok(attr(cover,'alt').trim(),slug);
   assert.equal(attr(cover,'alt'),attr(img,'alt'),slug);
@@ -48,7 +79,7 @@ test('all blog and case covers match their cards and use distinct image files',a
  const cases=(await renderRouteForReview('/cases')).html;
  const articleCards=[...blog.matchAll(/<a class="blog-featured" href="([^"#]+)">(<img\b[^>]*>)/g)];
  const caseCards=[...cases.matchAll(/<a class="case-card-image" href="([^"#]+)"[^>]*>\s*(<img\b[^>]*>)/g)];
- assert.equal(articleCards.length,28);
+ assert.equal(articleCards.length,expectedBlogCards);
  assert.equal(caseCards.length,6);
  const hashes=new Set();
  for(const [,slug,img] of [...articleCards,...caseCards]){

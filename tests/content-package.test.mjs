@@ -3,15 +3,28 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {preparedPages,applyPreparedContent,getPreparedPage,getRevisionDate} from '../versions/v1/content-revisions/content.mjs';
 import {renderRouteForReview} from '../scripts/review-render.mjs';
-import {elements,inner,hasClass,textOf,decodeText} from '../versions/v1/content-revisions/html-fragments.mjs';
+import {elements,inner,hasClass,textOf,decodeText,editElements} from '../versions/v1/content-revisions/html-fragments.mjs';
 import {formContract,portableHtmlHash} from '../versions/v1/content-revisions/form-contract.mjs';
 import {renderArticleMarkdown} from '../versions/v1/article-markdown.mjs';
-import {renderTrialOffer} from '../versions/v1/trial-offer.mjs';
 const baseline=JSON.parse(readFileSync(new URL('../docs/content-package-2026-10-23/BASELINE_FORM_CONTRACTS.json',import.meta.url)));
 const unchanged=JSON.parse(readFileSync(new URL('../docs/content-package-2026-10-23/BASELINE_EXCLUDED_ROUTES.json',import.meta.url)));
 const cache=new Map();
 const rendered=async route=>{if(!cache.has(route))cache.set(route,await renderRouteForReview(route));return cache.get(route);};
 const meta=(html,key)=>elements(html).filter(n=>n.tag==='meta'&&(n.attrs.name===key||n.attrs.property===key)).map(n=>n.attrs.content);
+const withoutSiteOffer=html=>editElements(html,node=>node.tag==='dialog'&&['home-trial-offer','site-gift-wheel'].includes(node.attrs.id),()=>'');
+
+test('mobile contents are available in the article and case headers before the cover',async()=>{
+ for(const route of ['/blog/shcho-take-pms-dlya-gotelyu','/blog/qr-kody-dlya-goteliv','/cases/direct-bookings-calendar']){
+  const {html}=await rendered(route);
+  const nodes=elements(html);
+  const menus=nodes.filter(node=>hasClass(node,'reader-mobile-contents'));
+  assert.equal(menus.length,1,route);
+  assert.ok(hasClass(menus[0].parent,'article-header'),route);
+  const anchors=nodes.filter(node=>node.tag==='a'&&node.start>menus[0].start&&node.end<menus[0].end);
+  assert.ok(anchors.length>0,route);
+  for(const anchor of anchors)assert.ok(nodes.some(node=>node.attrs.id===anchor.attrs.href.slice(1)),anchor.attrs.href);
+ }
+});
 
 test('all 70 complete revisions render with one H1, matching metadata and preserved index policy',async()=>{
  assert.equal(preparedPages.length,70);
@@ -34,10 +47,21 @@ test('all 70 complete revisions render with one H1, matching metadata and preser
 test('every existing form preserves its action, fields, required constraints and submit controls',async()=>{
  for(const page of preparedPages){
   const {html}=await rendered(page.route);
-  // The shared invitation now contains its own contact form. Keep every
-  // original page form contract byte-for-byte outside this explicit addition.
-  const withoutOffer=html.replace(renderTrialOffer(),'');
-  if(page.route==='/tourist-tax/odesa/'){
+  // Keep the original form contracts apart from intentionally added forms.
+  const addedPricingForms=['data-price-selection','data-price-request'];
+  const withoutOffer=editElements(withoutSiteOffer(html),node=>node.tag==='form'&&(
+   addedPricingForms.some(attribute=>Object.hasOwn(node.attrs,attribute))||
+   (page.route==='/'&&node.attrs['data-form-variant']==='homepage-faq')
+  ),()=>'');
+  if(page.route==='/tourist-tax/'){
+   const nodes=elements(withoutOffer);
+   const form=nodes.find(node=>node.tag==='form'&&node.attrs.id==='tourist-tax-calculator');
+   const selector=nodes.find(node=>node.tag==='select'&&node.attrs.id==='tt-accommodation-type');
+   assert.ok(form&&selector&&selector.start>form.openEnd&&selector.end<=form.closeStart);
+   assert.deepEqual(selector.attrs,{id:'tt-accommodation-type',name:'accommodationType',disabled:''});
+   const originalControls=withoutOffer.slice(0,selector.start)+withoutOffer.slice(selector.end);
+   assert.deepEqual(formContract(originalControls),baseline[page.route],page.route);
+  }else if(page.route==='/tourist-tax/odesa/'){
    const odesaForm=elements(withoutOffer).find(node=>node.tag==='form'&&node.attrs.id==='tourist-tax-calculator');
    assert.ok(odesaForm,'released Odesa calculation page should expose its date-aware calculator');
    assert.equal(odesaForm.attrs.action,'/api/tourist-tax/calculate');
@@ -49,20 +73,23 @@ test('every existing form preserves its action, fields, required constraints and
 });
 
 const reviewedProductRoutes=new Set(['/hotel-direct-booking','/hotel-finance','/hotel-channel-manager','/hotel-revenue-management','/hotel-guest-profile','/hotel-housekeeping','/hotel-access-control','/hotel-pms-modules','/hotel-ai-assistant','/hotel-guest-app','/hotel-pms-migration','/hotel-site-builder','/hotel-multi-property','/hotel-energy-management','/hotel-prro','/hotel-events','/solutions','/integrations','/hotel-check-in','/hotel-operations','/guest-communication']);
+reviewedProductRoutes.add('/hotel-booking-calendar');
+reviewedProductRoutes.add('/hotel-tourist-tax');
 
-test('unrevised pages retain their content apart from approved metadata and calendar link',async()=>{
+const reviewedCampaignRoutes=new Set(['/q4','/q5','/qb']);
+
+test('unrevised pages retain their content apart from approved shared changes',async()=>{
  assert.equal(Object.keys(unchanged).length,36);
- assert.equal([...reviewedProductRoutes].filter(route=>route in unchanged).length,21);
+ assert.equal([...reviewedProductRoutes].filter(route=>route in unchanged).length,23);
  for(const [route,hash] of Object.entries(unchanged)){
-  if(reviewedProductRoutes.has(route))continue;
+  if(reviewedProductRoutes.has(route)||reviewedCampaignRoutes.has(route))continue;
   const {html}=await rendered(route);
   // This release intentionally adds only these links and the integration-page
   // bridge to the old chrome; continue comparing every other byte to the baseline.
-  let previousChrome=html
+  let previousChrome=withoutSiteOffer(html)
    // Header navigation is deliberately updated for the requested simpler menu.
    .replace(/<header class="header">[\s\S]*?<\/header>/,'')
    // Approved shared invitation is outside all original page content/forms.
-   .replace(renderTrialOffer(),'')
    .replace(/<link rel="stylesheet" href="\/v1\/trial-offer\.css\?v=[a-f0-9]{12}"><script src="\/v1\/trial-offer\.js\?v=[a-f0-9]{12}" defer><\/script>/g,'')
    // Consent assets now use content hashes. Keep the historical fixture's
    // version token while continuing to compare every other markup byte.
@@ -72,12 +99,6 @@ test('unrevised pages retain their content apart from approved metadata and cale
    .replace(/<section class="seo-section partner-integration-bridge"[^>]*>[\s\S]*?<\/section>/g,'');
   // The current content pass adds a practical checklist to feature pages.
   previousChrome=previousChrome.replace(/<section class="seo-section"><div class="seo-content"><p class="eyebrow">ПРАКТИЧНИЙ ЧЕКЛІСТ<\/p>[\s\S]*?<\/section>/g,'');
-  if(route==='/hotel-booking-calendar'){
-   const approvedLink='<p>Якщо внутрішня доступність відрізняється від каналу, скористайтеся <a href="/blog/pms-booking-rizna-dostupnist">інструкцією зі звірки PMS і Booking.com</a>.</p>';
-   assert.ok(previousChrome.includes(approvedLink),route);
-   assert.equal(previousChrome.split(approvedLink).length,2,route);
-   previousChrome=previousChrome.replace(approvedLink,'');
-  }
   // The short campaign titles are intentional; every other byte remains checked.
   const campaignTitles={
    '/q6':['Бронювання в зошиті та месенджерах | VDALO','Бронювання в зошиті, а заявки губляться у Viber та Instagram? | VDALO'],

@@ -23,7 +23,8 @@ async function request(body,sendRequest,headers={}){
 for(const offer of offers){
  test(`${offer.id}: unique image and valid form markup`,async()=>withEnvironment(false,async()=>{
   const html=renderMicrolanding(offer);
-  assert.ok(html.includes(`/v3/assets/ml-${offer.id}-v2.webp`));
+  assert.ok(html.includes(`/v3/assets/${offer.image}`));
+  assert.equal(offers.filter(item=>item.image===offer.image).length,1);
   assert.ok(existsSync(fileURLToPath(new URL(`../versions/v3/public/assets/${offer.image}`,import.meta.url))));
   const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);assert.equal(ids.length,new Set(ids).size);
   assert.ok(html.includes('Перевірити форму'));assert.ok(html.includes('data-ready="false"'));

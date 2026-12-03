@@ -14,7 +14,7 @@ test('every published ordinary route receives exactly one offer, form and contro
  const sitemap=await renderRouteForReview('/sitemap.xml');
  const routes=[...sitemap.html.matchAll(/<loc>https:\/\/www\.vdalo\.tech([^<]*)<\/loc>/g)].map(m=>m[1]);
  assert.ok(routes.length>80);
- for(const route of [...routes.filter(route=>route!=='/tourist-tax/start'),'/v1/','/v1/privacy','/tools/qr-studio/index.html']){
+ for(const route of [...routes.filter(route=>route!=='/tourist-tax/start'&&route!=='/sign-up'),'/v1/','/v1/privacy','/tools/qr-studio/index.html']){
   const response=await renderRouteForReview(route);
   assert.equal(response.status,200,route);
   assert.equal((response.html.match(/\bdata-site-trial-offer\b/g)||[]).length,1,route);
@@ -63,6 +63,58 @@ test('standalone pages add one inline contact form without changing their own fo
  assert.doesNotMatch(after,/id="audit-dialog"/);
  assert.equal(withSiteTrialOffer(after,true),after,'idempotent decoration');
  assert.equal(withSiteTrialOffer(before,false),before,'disabled renderer unchanged');
+ assert.match(withSiteTrialOffer(before,true,'/tourist-tax/'),/Команда погодить початок тесту/);
+ assert.match(withSiteTrialOffer(before,true,'/pricing'),/Картка не потрібна. Зателефонуємо й допоможемо почати/);
+});
+
+test('ordinary pages share one initially hidden gift widget with the Telegram contact',async()=>{
+ for(const route of ['/','/pricing','/blog','/contact']){
+  const {html}=await renderRouteForReview(route);
+  assert.equal((html.match(/\bdata-site-contact\b/g)||[]).length,1,route);
+  assert.doesNotMatch(html,/data-floating-contact/,route);
+  assert.match(html,/data-site-contact hidden/);
+  assert.match(html,/data-contact-holiday aria-hidden="true" hidden/);
+  assert.equal((html.match(/data-holiday-sprite="(?:arrival|reach|wag)"/g)||[]).length,3,route);
+  assert.match(html,/data-holiday-sprite="arrival" data-src="[^"]+vdalo-holiday-reach\.webp\?/);
+  assert.match(html,/data-holiday-sprite="wag" data-src="[^"]+vdalo-holiday-wag\.webp\?/);
+  assert.match(html,/Заберіть свій подарунок/);
+  assert.match(html,/href="https:\/\/t\.me\/vdalo_support"[^>]*>Написати в Telegram/);
+ }
+ for(const route of ['/tourist-tax/','/hotel-tourist-tax','/sign-up','/tourist-tax/start']){
+  const {html}=await renderRouteForReview(route);
+  assert.doesNotMatch(html,/data-site-contact|site-gift-wheel|vdalo-holiday-/,route);
+ }
+});
+
+test('gift wheel names all six prizes without exposing draw probabilities',async()=>{
+ const {html}=await renderRouteForReview('/');
+ const wheel=html.match(/<dialog id="site-gift-wheel"[\s\S]*?<\/dialog>/)?.[0]??'';
+ assert.equal((wheel.match(/class="gift-wheel-segment"/g)||[]).length,6);
+ assert.match(wheel,/data-kind="contact" data-form-variant="gift-wheel"[^>]*action="\/api\/gifts\/claim"/);
+ assert.match(wheel,/name="consent" required/);
+ const labels=[...wheel.matchAll(/class="gift-wheel-segment">[\s\S]*?<strong>([^<]+)<\/strong><small>([^<]+)<\/small>/g)];
+ assert.deepEqual(labels.map(([,title,detail])=>[title,detail]),[
+  ['Базова PMS','1 місяць'],['Сайт + бронювання','1 місяць'],['Гостьова сторінка','1 місяць'],
+  ['Консультація','Шлях гостя'],['−7%','Базова PMS'],['−16%','Базова PMS']
+ ]);
+ assert.match(wheel,/role="img" aria-label="Можливі подарунки\./);
+ assert.doesNotMatch(wheel,/Що може випасти|Крутити ще раз|gift-prize-list|data-gift-id|data-gift-respin/);
+ assert.match(wheel,/href="\/gift-rules"/);
+ const rules=await renderRouteForReview('/gift-rules');
+ assert.equal(rules.status,200);
+ assert.match(rules.html,/Знижка 16% на базову PMS/);
+ assert.match(rules.html,/Персональна гостьова сторінка/);
+ assert.match(rules.html,/Сайт і модуль прямих бронювань<\/strong><small>1 місяць безкоштовно/);
+ for(const html of [wheel,rules.html]){
+  assert.doesNotMatch(html,/gift-odds|Шанс|\b2 місяці|два місяці|\b(?:3|6|9|17|25|40)%/iu);
+ }
+});
+
+test('self-registration does not interrupt the signup path with another trial invitation',async()=>{
+ const page=await renderRouteForReview('/sign-up');
+ assert.equal(page.status,200);
+ assert.match(page.html,/href="https:\/\/app\.vdalo\.tech\/signup\?/);
+ assert.doesNotMatch(page.html,/data-site-trial-offer|home-trial-offer|\/trial-offer\.(?:js|css)/);
 });
 
 test('static assets and 404 pages do not receive the invitation',async()=>{

@@ -1,5 +1,7 @@
-export function getPublicSitemapRoutes({ seoRoutes, caseSlugs, pmsArticle, pmsChoiceArticle, editorialArticles, secondPassArticles, touristTaxRoutes = [] }) {
-  const preferredSeoOrder = ['/solutions','/integrations','/pricing','/hotel-booking-calendar','/hotel-direct-booking','/hotel-channel-manager','/hotel-revenue-management','/hotel-check-in','/hotel-guest-profile','/hotel-guest-app','/hotel-ai-assistant','/hotel-access-control','/hotel-operations','/hotel-housekeeping','/hotel-finance','/hotel-tourist-tax','/hotel-prro','/hotel-energy-management','/hotel-events','/hotel-pms-migration','/hotel-multi-property','/hotel-site-builder','/hotel-pms-modules','/guest-communication','/hotel-automation','/sign-up','/about','/partners','/contact'];
+import {editorialColumns} from './editorial-columns.mjs';
+
+export function getPublicSitemapRoutes({ seoRoutes, caseSlugs, pmsArticle, pmsChoiceArticle, editorialArticles, secondPassArticles, additionalToolRoutes = [], touristTaxRoutes = [] }) {
+  const preferredSeoOrder = ['/solutions','/integrations','/pricing','/hotel-booking-calendar','/hotel-direct-booking','/hotel-channel-manager','/hotel-revenue-management','/hotel-check-in','/hotel-guest-profile','/hotel-guest-app','/hotel-ai-assistant','/hotel-access-control','/hotel-operations','/hotel-housekeeping','/hotel-finance','/hotel-tourist-tax','/hotel-prro','/hotel-energy-management','/hotel-events','/hotel-pms-migration','/hotel-multi-property','/hotel-site-builder','/hotel-pms-modules','/guest-communication','/hotel-automation','/sign-up','/about','/updates','/partners','/contact'];
   const seoSet = new Set(seoRoutes);
   const orderedSeoRoutes = [...preferredSeoOrder.filter(route => seoSet.has(route)), ...seoRoutes.filter(route => !preferredSeoOrder.includes(route))];
   return [
@@ -8,6 +10,7 @@ export function getPublicSitemapRoutes({ seoRoutes, caseSlugs, pmsArticle, pmsCh
     '/authors',
     '/authors/oleh-stepeniev',
     '/authors/kostiantyn-tripailo',
+    ...editorialColumns.map(column => column.profilePath),
     '/privacy',
     '/offer',
     '/refunds',
@@ -31,6 +34,7 @@ export function getPublicSitemapRoutes({ seoRoutes, caseSlugs, pmsArticle, pmsCh
     '/tools/housekeeping-workload-calculator/',
     '/tools/hotel-cancellation-cost-calculator/',
     '/tools/hotel-review-response/',
+    ...additionalToolRoutes,
     '/resources',
     ...touristTaxRoutes,
   ];

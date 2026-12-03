@@ -35,7 +35,7 @@ export function renderQuizPage(params=new URLSearchParams()){
  <link rel="stylesheet" href="/v3/editorial.css">
  <link rel="stylesheet" href="/funnel-assets/funnel.css?v=6">
  <link rel="stylesheet" href="/quiz-assets/quiz.css?v=12">
- <script src="/quiz-assets/quiz.js?v=11" defer></script>
+ <script src="/quiz-assets/quiz.js?v=12" defer></script>
 </head>
 <body class="microlanding quiz-page">
  <a class="skip-link" href="#quiz-main">Перейти до квізу</a>
@@ -49,11 +49,11 @@ export function renderQuizPage(params=new URLSearchParams()){
     <h1>Де ваш готель втрачає <em>гроші й нерви?</em></h1>
     <p class="quiz-lead">Овербукінг, ручні документи, повторні дзвінки гостей або відключення світла?</p>
     <p class="quiz-support">Відповідайте на 5 коротких запитань. Підкажемо, з чого почати саме у вас.</p>
-    <button class="button quiz-start" type="button" data-start>Почати квіз <span aria-hidden="true">→</span></button>
+    <button class="button quiz-start" type="button" data-start>Отримати рекомендацію <span aria-hidden="true">→</span></button>
     <p class="quiz-privacy-note">Близько хвилини <span aria-hidden="true">·</span> Без реєстрації <span aria-hidden="true">·</span> Контакти не потрібні</p>
    </div>
    <figure class="quiz-visual">
-    <img src="/quiz-assets/quiz-manual-checkin.jpg?v=1" width="1536" height="1024" alt="Адміністраторка готелю допомагає гостю під час заселення" fetchpriority="high" decoding="async">
+    <img src="/v1/assets/orysia-guest-checkin-quiz.webp" width="1536" height="1024" alt="Орися звіряє документи Ярини під час заселення на рецепції." fetchpriority="high" decoding="async">
    </figure>
   </section>
   <section class="quiz-flow" id="quiz-flow" hidden aria-live="polite">

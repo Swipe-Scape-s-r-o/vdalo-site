@@ -20,6 +20,8 @@ const [render, cases, blog, editorial, secondPass, pms, pmsChoice, tools, seo, l
   import('../versions/v1/overbooking-articles.mjs'),
 ]);
 const { applySitewideSchema } = await import('../versions/v1/schema.mjs');
+const { editorialColumns } = await import('../versions/v1/editorial-columns.mjs');
+const { getAuthor } = await import('../versions/v1/authors.mjs');
 const [touristTax,touristTaxData] = await Promise.all([
   import('../versions/v1/tourist-tax.mjs'),
   import('../versions/v1/tourist-tax-data.mjs'),
@@ -35,6 +37,7 @@ const renderers = new Map([
   ['/authors/oleh-stepeniev', () => author.renderAuthorPage()],
   ['/authors/kostiantyn-tripailo', () => author.renderKostiantynAuthorPage()],
   ['/authors', () => author.renderAuthorsDirectory()],
+  ...editorialColumns.map(column => [column.profilePath, () => author.renderEditorialColumnPage(column)]),
   ['/privacy', () => legacyServer.privacyPage()],
   ['/offer', () => legal.renderOfferPage()],
   ['/refunds', () => legal.renderRefundPage()],
@@ -45,10 +48,13 @@ const renderers = new Map([
   [pmsChoice.pmsChoiceArticle.slug, () => pmsChoice.renderPmsChoiceArticle()],
   ...editorial.editorialArticles.map(item => [item.slug, () => editorial.renderEditorialArticle(item.slug)]),
   ...secondPass.secondPassArticles.map(item => [item.slug, () => secondPass.renderSecondPassArticle(item.slug)]),
-  ...overbooking.overbookingArticles.map(item => [item.slug, () => overbooking.renderOverbookingArticle(item.slug)]),
+  ...overbooking.bookingGuides.map(item => [item.slug, () => overbooking.renderBookingGuide(item)]),
+  ...tools.worksheetTools.map(item => [item.path, () => tools.renderWorksheetTool(item)]),
   ['/tools/', () => tools.renderToolsIndex()],
   ['/tools/qr-studio/', () => qrStudioHtml],
   ['/tools/pms-checklist/', () => tools.renderPmsChecklist()],
+  [tools.pmsCostPath, () => tools.renderPmsCostCalculator()],
+  ...tools.operationCalculators.map(item => [item.path, () => tools.renderOperationCalculator(item)]),
   ['/tools/hotel-profitability-calculator/', () => tools.renderHotelProfitabilityCalculator()],
   ['/tools/direct-booking-cost-calculator/', () => tools.renderDirectBookingCostCalculator()],
   ['/tools/hotel-room-cost-calculator/', () => tools.renderHotelRoomCostCalculator()],
@@ -63,7 +69,7 @@ const renderers = new Map([
   ['/tourist-tax/', () => touristTax.renderTouristTaxHub()],
   ...new Set([...touristTaxData.touristTaxPublicationRoutes(),...touristTax.touristTaxBatch24_25PreviewSlugs().map(slug=>`/tourist-tax/${slug}/`)]).values().map(path => [path, () => touristTax.renderTouristTaxCity(path.split('/').filter(Boolean).at(-1))??touristTax.renderTouristTaxBatch004Place(path.split('/').filter(Boolean).at(-1))??touristTax.renderTouristTaxBatch24_25Preview(path.split('/').filter(Boolean).at(-1))]),
 ]);
-const sitemapRoutes = sitemap.getPublicSitemapRoutes({seoRoutes:seo.seoRoutes(),caseSlugs:cases.caseSlugs,pmsArticle:pms.pmsArticle,pmsChoiceArticle:pmsChoice.pmsChoiceArticle,editorialArticles:editorial.editorialArticles,secondPassArticles:[...secondPass.secondPassArticles,...overbooking.overbookingArticles],touristTaxRoutes:['/tourist-tax/',...new Set([...touristTaxData.touristTaxPublicationRoutes(),...touristTax.touristTaxBatch24_25PreviewSlugs().map(slug=>`/tourist-tax/${slug}/`)])]});
+const sitemapRoutes = sitemap.getPublicSitemapRoutes({seoRoutes:seo.seoRoutes(),caseSlugs:cases.caseSlugs,pmsArticle:pms.pmsArticle,pmsChoiceArticle:pmsChoice.pmsChoiceArticle,editorialArticles:editorial.editorialArticles,secondPassArticles:[...secondPass.secondPassArticles,...overbooking.bookingGuides],additionalToolRoutes:[...tools.worksheetTools.map(tool=>tool.path),tools.pmsCostPath,...tools.operationCalculators.map(tool=>tool.path)],touristTaxRoutes:['/tourist-tax/',...new Set([...touristTaxData.touristTaxPublicationRoutes(),...touristTax.touristTaxBatch24_25PreviewSlugs().map(slug=>`/tourist-tax/${slug}/`)])]});
 const routes = sitemapRoutes.map(path => [path, renderers.get(path)]);
 const indexableRoutes = new Set(routes.map(([path]) => path));
 const errors = [];
@@ -108,7 +114,7 @@ for (const [path, renderHtml] of routes) {
   for (const node of graph) {
     const nodeTypes = typesOf(node);
     if ((nodeTypes.has('SoftwareApplication') && path !== '/tools/qr-studio/') || ['FAQPage','AggregateRating','Review','Offer'].some(type => nodeTypes.has(type))) errors.push(`${path}: unsupported/unsubstantiated schema type ${[...nodeTypes].join(',')}`);
-    for (const key of ['isPartOf','publisher','provider','mainEntity','mainEntityOfPage']) {
+    for (const key of ['isPartOf','publisher','provider','mainEntity','mainEntityOfPage','breadcrumb']) {
       const ref = node[key]?.['@id'];
       if (ref && ref.startsWith(`${origin}/`) && !byId.has(ref) && !ref.endsWith('#organization')) errors.push(`${path}: dangling ${key} reference ${ref}`);
     }
@@ -135,9 +141,9 @@ for (const [path, renderHtml] of routes) {
         if (!hasUpdatedTime && !html.toLocaleLowerCase('uk').includes(`оновлено ${Number(day)} ${months[Number(month)-1]} ${year}`)) errors.push(`${path}: dateModified is not represented in visible case text`);
       }
       if (article.url !== canonical || !article.headline || !article.image) errors.push(`${path}: article is missing canonical URL, headline, or image`);
-      const sourceArticle=[pms.pmsArticle,pmsChoice.pmsChoiceArticle,...editorial.editorialArticles,...secondPass.secondPassArticles,...overbooking.overbookingArticles].find(item=>item.slug===path);
-      const expectedAuthorSlug=sourceArticle?.authorSlug||'oleh-stepeniev';
-      if (article.author?.url !== `${origin}/authors/${expectedAuthorSlug}`) errors.push(`${path}: author is not linked to the configured author profile`);
+      const sourceArticle=[pms.pmsArticle,pmsChoice.pmsChoiceArticle,...editorial.editorialArticles,...secondPass.secondPassArticles,...overbooking.bookingGuides].find(item=>item.slug===path);
+      const expectedAuthor=getAuthor(sourceArticle?.authorSlug);
+      if (article.author?.url !== origin+expectedAuthor.profilePath || !typesOf(article.author).has(expectedAuthor.schemaType||'Person')) errors.push(`${path}: author differs from the configured author identity`);
       if (article.publisher?.['@id'] !== `${origin}/#organization`) errors.push(`${path}: publisher is not linked to shared Organization`);
     }
   }
@@ -167,11 +173,13 @@ for (const [path, renderHtml] of routes) {
 if (new Set(routes.map(([path]) => path)).size !== routes.length) errors.push('Route matrix includes duplicates.');
 const appIcon = await readFile(new URL('../versions/v1/public/assets/vdalo-app-icon.svg', import.meta.url), 'utf8');
 if (!/viewBox=["']0 0 512 512["']/.test(appIcon)) errors.push('Organization logo app icon is missing its square 512 by 512 viewBox.');
-const outputDir = new URL('../seo-workspace/schema/', import.meta.url);
-await mkdir(outputDir, { recursive: true });
-const csv = ['path,page_type,canonical,graph_nodes,article,service,software,breadcrumb', ...rows.map(row => [row.path,row.type,row.canonical,row.graphNodes,row.hasArticle,row.hasService,row.hasSoftware,row.hasBreadcrumb].map(value => `"${String(value).replace(/"/g,'""')}"`).join(','))].join('\n') + '\n';
-await writeFile(new URL('SCHEMA_PAGE_MATRIX.csv', outputDir), csv, 'utf8');
-const report = `# JSON-LD local validation report\n\n- Date: ${new Date().toISOString().slice(0,10)}\n- Rendered indexable routes: ${routes.length}\n- Passed routes: ${rows.length}\n- Errors: ${errors.length}\n- Method: direct server-template rendering, centralized schema transformation, JSON parsing, node-ID/reference checks, page-type checks, and content-policy checks.\n- External Google Rich Results Test and Schema.org Validator: not run; local changes are not deployed and those validators need public URLs.\n\n## Results\n\n${errors.length ? errors.map(error => `- FAIL: ${error}`).join('\n') : 'All local assertions passed.'}\n`;
-await writeFile(new URL('SCHEMA_VALIDATION_REPORT.md', outputDir), report, 'utf8');
+if (!process.argv.includes('--check')) {
+  const outputDir = new URL('../seo-workspace/schema/', import.meta.url);
+  await mkdir(outputDir, { recursive: true });
+  const csv = ['path,page_type,canonical,graph_nodes,article,service,software,breadcrumb', ...rows.map(row => [row.path,row.type,row.canonical,row.graphNodes,row.hasArticle,row.hasService,row.hasSoftware,row.hasBreadcrumb].map(value => `"${String(value).replace(/"/g,'""')}"`).join(','))].join('\n') + '\n';
+  await writeFile(new URL('SCHEMA_PAGE_MATRIX.csv', outputDir), csv, 'utf8');
+  const report = `# JSON-LD local validation report\n\n- Date: ${new Date().toISOString().slice(0,10)}\n- Rendered indexable routes: ${routes.length}\n- Passed routes: ${rows.length}\n- Errors: ${errors.length}\n- Method: direct server-template rendering, centralized schema transformation, JSON parsing, node-ID/reference checks, page-type checks, and content-policy checks.\n- External Google Rich Results Test and Schema.org Validator: not run; local changes are not deployed and those validators need public URLs.\n\n## Results\n\n${errors.length ? errors.map(error => `- FAIL: ${error}`).join('\n') : 'All local assertions passed.'}\n`;
+  await writeFile(new URL('SCHEMA_VALIDATION_REPORT.md', outputDir), report, 'utf8');
+}
 console.log(`Validated ${rows.length}/${routes.length} routes; ${errors.length} errors.`);
 if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }

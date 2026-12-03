@@ -49,6 +49,14 @@ const calculatorPlaces = [...new Map([
   ...(Array.isArray(config.preliminaryPlaces) ? config.preliminaryPlaces.filter(place => place.calculatorAvailable) : []),
   ...(Array.isArray(config.batchPlaces) ? config.batchPlaces : []),
 ].map(place => [place.route, place])).values()];
+const normalizePlaceQuery = value => value.trim().toLocaleLowerCase('uk-UA').replace(/[’'ʼ‘]/gu, '').replace(/\s+/g, ' ');
+const matchPlaces = (list, query) => {
+  const rank = name => name === query ? 0 : name.startsWith(query) ? 1 : 2;
+  return list.filter(place => {
+    const aliases = placesByRoute.get(place.route)?.aliases || '';
+    return normalizePlaceQuery([place.name, aliases, place.katottg, place.community, place.region, place.district].filter(Boolean).join(' ')).includes(query);
+  }).sort((a, b) => rank(normalizePlaceQuery(a.name)) - rank(normalizePlaceQuery(b.name)) || a.name.localeCompare(b.name, 'uk-UA'));
+};
 const directorySearchInput = document.getElementById('tt-place-search');
 if (directorySearchInput) {
   const results = document.getElementById('tt-place-search-results');
@@ -69,15 +77,13 @@ if (directorySearchInput) {
     directorySearchInput.setAttribute('aria-activedescendant', options[activeIndex].id);
   };
   directorySearchInput.addEventListener('input', () => {
-    const query = directorySearchInput.value.trim().toLocaleLowerCase('uk-UA').replace(/\s+/g, ' ');
+    const query = normalizePlaceQuery(directorySearchInput.value);
     closeDirectoryResults();
     if (query.length < 2) {
       if (status) status.textContent = query ? 'Введіть ще одну літеру для пошуку.' : '';
       return;
     }
-    const allMatches = places
-      .filter(place => `${place.name} ${place.aliases||''} ${place.katottg||''} ${place.community} ${place.region} ${place.district}`.toLocaleLowerCase('uk-UA').replace(/\s+/g, ' ').includes(query))
-      .sort((a, b) => Number(!a.name.toLocaleLowerCase('uk-UA').startsWith(query)) - Number(!b.name.toLocaleLowerCase('uk-UA').startsWith(query)) || a.name.localeCompare(b.name, 'uk-UA'));
+    const allMatches = matchPlaces(places, query);
     if (!allMatches.length) {
       if (status) status.textContent = `У довіднику з ${places.length} локацій збігів немає. Перегляньте повний реєстр нижче.`;
       return;
@@ -87,6 +93,7 @@ if (directorySearchInput) {
     for (const [index, place] of matches.entries()) {
       const option = document.createElement('button');
       option.type = 'button';
+      option.tabIndex = -1;
       option.id = `tt-place-search-option-${index}`;
       option.className = 'tt-place-choice';
       option.setAttribute('role', 'option');
@@ -120,14 +127,29 @@ if (directorySearchInput) {
     if (!event.target.closest('.tt-directory-quick-search')) closeDirectoryResults();
   });
 }
-const funnelLinks = [...document.querySelectorAll('[data-tax-funnel-cta]')];
+const funnelLinks = [...document.querySelectorAll('[data-tax-funnel-cta]')].map(link => [link, link.href]);
 const calculatorForm = document.getElementById('tourist-tax-calculator');
+const calculationOutput = document.getElementById('tt-result');
+const recalculationMessage = 'Дані змінено. Натисніть «Розрахувати збір» ще раз.';
+let calculationRequest = null;
+const resetCalculation = (message = '') => {
+  calculationRequest?.abort();
+  calculationRequest = null;
+  calculationOutput?.removeAttribute('aria-busy');
+  if (calculationOutput) calculationOutput.textContent = message;
+};
+const invalidateCalculation = () => {
+  if (calculationRequest || calculationOutput?.querySelector('.tt-result-card')) resetCalculation(recalculationMessage);
+  else if (calculationOutput?.textContent !== recalculationMessage) resetCalculation();
+};
+calculatorForm?.addEventListener('input', invalidateCalculation);
+calculatorForm?.addEventListener('change', invalidateCalculation);
 const syncFunnelCtaContext = () => {
   const selectedPlace = calculatorForm?.dataset.placeSlug
     ? calculatorPlaces.find(place => place.slug === calculatorForm.dataset.placeSlug)
     : null;
-  for (const link of funnelLinks) {
-    const destination = new URL(link.href, window.location.origin);
+  for (const [link, originalHref] of funnelLinks) {
+    const destination = new URL(originalHref, window.location.origin);
     destination.searchParams.set('entry_page', window.location.pathname);
     if (selectedPlace && link.dataset.taxEntrySource === 'tourist_tax_hub') {
       destination.searchParams.set('location', selectedPlace.name);
@@ -137,7 +159,7 @@ const syncFunnelCtaContext = () => {
   }
 };
 syncFunnelCtaContext();
-for (const link of funnelLinks) {
+for (const [link] of funnelLinks) {
   link.addEventListener('click', () => {
     syncFunnelCtaContext();
     const destination = new URL(link.href, window.location.origin);
@@ -153,6 +175,25 @@ for (const link of funnelLinks) {
   });
 }
 const searchInputs = document.querySelectorAll('[role="combobox"][aria-controls]:not(#tt-place-search)');
+const updateAccommodationInputs = (form, place) => {
+  if (!form) return;
+  const model = place?.rateModel || 'flat';
+  form.dataset.rateModel = model;
+  const priceField = form.querySelector('[data-accommodation-price-field]');
+  const priceInput = form.elements.accommodationPricePerPersonPerDay;
+  if (priceField) priceField.hidden = model !== 'banded';
+  if (priceInput) { priceInput.required = model === 'banded'; priceInput.value = ''; }
+  const typeField = form.querySelector('[data-accommodation-type-field]');
+  const typeInput = form.elements.accommodationType;
+  if (typeField && typeInput) {
+    const canChoose = model === 'accommodation';
+    typeField.hidden = !canChoose;
+    typeInput.disabled = !canChoose;
+    typeInput.required = canChoose;
+    typeInput.replaceChildren(new Option('Оберіть тип житла', ''),
+      ...(place?.accommodationTypes || []).map(([key,label]) => new Option(label, key)));
+  }
+};
 
 for (const input of searchInputs) {
   const results = document.getElementById(input.getAttribute('aria-controls'));
@@ -163,10 +204,10 @@ for (const input of searchInputs) {
   const close = () => { results?.replaceChildren(); if (results) results.style.display = 'none'; setExpanded(false); };
 
   input.addEventListener('input', () => {
-    const query = input.value.trim().toLocaleLowerCase('uk-UA');
+    const query = normalizePlaceQuery(input.value);
     results?.replaceChildren();
     if (!query) { close(); if (status) status.textContent = ''; return; }
-    const matches = calculatorPlaces.filter(place => `${place.name} ${place.region} ${place.district} ${place.community}`.toLocaleLowerCase('uk-UA').includes(query));
+    const matches = matchPlaces(calculatorPlaces, query);
     if (!matches.length) {
       close();
       if (status) status.textContent = 'Перевірте написання або спробуйте інший населений пункт. Для локацій із попередніми даними калькулятор покаже лише орієнтовну суму.';
@@ -177,17 +218,15 @@ for (const input of searchInputs) {
       option.type = 'button'; option.className = 'tt-place-choice'; option.setAttribute('role', 'option');
       option.textContent = `${place.name}${place.verified ? '' : '*'} · ${place.region}${place.community ? ` · ${place.community}` : ''}${place.verified ? ' · ставку підтверджено' : ' · дані ставки перевіряються'}`;
       option.addEventListener('click', () => {
+        invalidateCalculation();
         input.value = place.name; input.readOnly = true;
         if (form) {
           form.dataset.placeSlug = place.slug;
-          form.dataset.rateModel = place.rateModel || 'flat';
-          const priceField=form.querySelector('[data-accommodation-price-field]');
-          const priceInput=form.elements.accommodationPricePerPersonPerDay;
-          if(priceField)priceField.hidden=form.dataset.rateModel!=='banded';
-          if(priceInput){priceInput.required=form.dataset.rateModel==='banded';priceInput.value='';}
+          updateAccommodationInputs(form, place);
         }
         syncFunnelCtaContext();
         close();
+        input.focus();
         if (status) {
           const calculatorStatus=place.calculatorAvailable
             ? '* Дані ще перебувають на стадії підтвердження. Результат буде орієнтовним. '
@@ -196,13 +235,24 @@ for (const input of searchInputs) {
               : place.calculatorUnavailableReason==='RATE_STRUCTURE'
                 ? '* Ставку не вдалося однозначно розкласти за категоріями. '
                 : '* У базі немає числової ставки для розрахунку. ';
-          status.replaceChildren(document.createTextNode(place.verified ? 'Місце обрано. ' : `${calculatorStatus}Дані ще перебувають на стадії підтвердження.`));
+          status.replaceChildren(document.createTextNode(place.verified ? 'Місце обрано. ' : calculatorStatus));
           if (!place.verified && place.route) {
             const detail = document.createElement('a'); detail.href = place.route; detail.textContent = 'Переглянути сторінку населеного пункту'; status.append(detail);
             status.append(document.createTextNode(' '));
           }
-          const change = document.createElement('button'); change.type = 'button'; change.className = 'tt-change-place'; change.textContent = 'Змінити';
-          change.addEventListener('click', () => { input.readOnly = false; input.value = ''; if (form) { delete form.dataset.placeSlug;form.dataset.rateModel='flat';const priceField=form.querySelector('[data-accommodation-price-field]');const priceInput=form.elements.accommodationPricePerPersonPerDay;if(priceField)priceField.hidden=true;if(priceInput){priceInput.required=false;priceInput.value='';} } status.textContent = ''; input.focus(); });
+          const change = document.createElement('button'); change.type = 'button'; change.className = 'tt-change-place'; change.textContent = 'Змінити населений пункт';
+          change.addEventListener('click', () => {
+            input.readOnly = false;
+            input.value = '';
+            if (form) {
+              delete form.dataset.placeSlug;
+              updateAccommodationInputs(form);
+            }
+            invalidateCalculation();
+            syncFunnelCtaContext();
+            status.textContent = '';
+            input.focus();
+          });
           status.append(change);
         }
       });
@@ -228,15 +278,16 @@ for (const input of searchInputs) {
   document.addEventListener('click', event => { if (!event.target.closest('.tt-search-wrap')) close(); });
 }
 
-const form = document.getElementById('tourist-tax-calculator');
-if (form) {
-  const output = document.getElementById('tt-result');
+if (calculatorForm && calculationOutput) {
+  const form = calculatorForm;
+  const output = calculationOutput;
   const trackCalculation = () => {
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({ event: 'tourist_tax_calculation_success' });
   };
   form.addEventListener('submit', async event => {
     event.preventDefault();
+    resetCalculation();
     const start = form.elements.start.value;
     const days = Number(form.elements.days.value);
     const domesticGuests = Number(form.elements.domesticGuests.value);
@@ -261,9 +312,12 @@ if (form) {
     }
     if (!placeSlug) { output.textContent = 'Спершу оберіть населений пункт зі списку.'; return; }
     output.textContent = 'Перевіряємо чинність ставки для цього періоду…';
+    const request = new AbortController();
+    calculationRequest = request;
+    output.setAttribute('aria-busy','true');
     try {
       const requestCalculation = async scenario => {
-        const response = await fetch('/api/tourist-tax/calculate', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ placeSlug, start, days, guestGroups, accommodationPricePerPersonPerDay, accommodationType, exemption, ...(scenario ? { scenario } : {}) }) });
+        const response = await fetch('/api/tourist-tax/calculate', { method: 'POST', credentials: 'same-origin', signal: request.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ placeSlug, start, days, guestGroups, accommodationPricePerPersonPerDay, accommodationType, exemption, ...(scenario ? { scenario } : {}) }) });
         const result = await response.json();
         if (!response.ok) throw new Error('Request failed');
         return result;
@@ -271,6 +325,7 @@ if (form) {
       const [result, comparisonResult] = compareOdesa
         ? await Promise.all([requestCalculation(), requestCalculation('odesa-inbound-1-percent')])
         : [await requestCalculation(), null];
+      if (calculationRequest !== request) return;
       const messages = {
         AMBIGUOUS_PLACE: 'Оберіть населений пункт зі списку, щоб використати його місцеві дані.',
         EXCLUDED_LOCATION: 'Для цього місця калькулятор не публікує розрахунок.',
@@ -319,6 +374,13 @@ if (form) {
         trackCalculation();
       } else if(result.state==='RATE_THRESHOLD_AMBIGUOUS') output.textContent=`Місцеве рішення не дає однозначно визначити ставку для ціни рівно ${new Intl.NumberFormat('uk-UA').format(result.thresholdUah)} грн. Уточніть тариф у міській раді або податкового агента.`;
       else output.textContent = result.reason || messages[result.state] || 'Не вдалося виконати перевірку. Спробуйте пізніше.';
-    } catch { output.textContent = 'Не вдалося зв’язатися з калькулятором. Спробуйте ще раз пізніше.'; }
+    } catch {
+      if (calculationRequest === request) output.textContent = 'Не вдалося зв’язатися з калькулятором. Спробуйте ще раз пізніше.';
+    } finally {
+      if (calculationRequest === request) {
+        calculationRequest = null;
+        output.removeAttribute('aria-busy');
+      }
+    }
   });
 }

@@ -14,3 +14,12 @@
 html{scroll-behavior:auto}
 /* Long Ukrainian offer headlines keep their hierarchy on narrow screens. */
 @media(max-width:600px){.microlanding .ml-hero h1{font-size:clamp(34px,10.2vw,44px);line-height:1.12;overflow-wrap:anywhere;}.offer-founding-hotels .ml-hero h1{font-size:clamp(32px,9.6vw,40px);}}
+.offer-founding-hotels .ml-hero{padding-top:clamp(24px,4vw,52px)}
+@media(max-width:480px){.offer-switch .ml-hero{padding-top:24px}.microlanding .ml-directory{padding-block:28px}.ml-directory h1{font-size:clamp(36px,10vw,44px);line-height:1.1}.directory-intro{margin-bottom:16px}.directory-card{padding:16px}.directory-card h2{margin:8px 0;font-size:25px;line-height:1.13}.directory-card p{margin:8px 0 12px}}
+@media(min-width:861px){.offer-founding-hotels .ml-hero h1{font-size:clamp(45px,4.4vw,65px)}}
+
+.ml-legal-toc{display:flex;flex-wrap:wrap;gap:8px;margin:1.2rem 0 1.8rem}
+.ml-legal-toc a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid #ddc5d5;border-radius:12px;background:#fff;color:#39233e;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.ml-legal-toc a:focus-visible{outline:3px solid #9e3c69;outline-offset:3px}
+@media(max-width:560px){.ml-legal-toc a{flex:1 1 8.5rem}}
+@media(max-width:420px){.ml-legal h1{font-size:clamp(28px,10vw,42px);overflow-wrap:anywhere}}

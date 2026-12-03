@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {seoRoutes,renderSeoPage} from '../versions/v1/seo-pages.mjs';
 import {qrArticles} from '../versions/v1/qr-articles.mjs';
-import {renderSecondPassArticle} from '../versions/v1/article-second-pass.mjs';
-import {overbookingArticles} from '../versions/v1/overbooking-articles.mjs';
+import {bookingGuides} from '../versions/v1/overbooking-articles.mjs';
 import {touristTaxCityRoutes,canIndexTouristTaxPlace,getTouristTaxPlace} from '../versions/v1/tourist-tax-data.mjs';
 import {renderTouristTaxCity} from '../versions/v1/tourist-tax.mjs';
 import {renderRouteForReview} from '../scripts/review-render.mjs';
@@ -45,7 +44,7 @@ test('author article cards agree with their rendered article title, reading time
    const article=await renderRouteForReview(route);
    assert.equal(article.status,200,route);
    const title=article.html.match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1];
-   const source=getPreparedPage(route)??overbookingArticles.find(item=>item.slug===route);
+   const source=getPreparedPage(route)??bookingGuides.find(item=>item.slug===route);
    assert.ok(source,route);
    const duration=`${source.minutes} хв читання`;
    const displayedDuration=article.html.match(/class="reader-duration"[^>]*>(\d+ хв читання)/)?.[1];
@@ -60,7 +59,7 @@ test('author article cards agree with their rendered article title, reading time
    assert.equal(item?.author?.url,`https://www.vdalo.tech${profile}`,route);
   }
  }
- assert.deepEqual(displayed.sort(),[...preparedPages.map(page=>page.route).filter(route=>route.startsWith('/blog/')),...overbookingArticles.map(article=>article.slug)].sort());
+ assert.deepEqual(displayed.sort(),[...preparedPages.map(page=>page.route).filter(route=>route.startsWith('/blog/')),...bookingGuides.filter(article=>!article.column).map(article=>article.slug)].sort());
 });
 
 test('fiscalization guidance distinguishes payment methods and links to tax authority explanations',async()=>{
@@ -81,7 +80,7 @@ test('booking guides distinguish source-specific calendar limits and hypothetica
  assert.match(channels.html,/із п’яти однакових номерів два продані, а один закритий на ремонт/iu);
  assert.match(channels.html,/це загальне пояснення платформи, а не підтвердження роботи певного підключення VDALO/iu);
  assert.ok(channels.html.includes('https://developers.booking.com/connectivity/docs/ari'));
- assert.match(direct.html,/не означає, що така оплата доступна у віджеті VDALO/u);
+ assert.match(direct.html,/Порядок підключення оплати через WayForPay та комісію потрібно перевіряти окремо/u);
 });
 
 test('housekeeping and arrival articles connect timing and access guidance to relevant tools',async()=>{
@@ -197,23 +196,69 @@ test('booking and integration pages connect to relevant guides and qualify chann
  assert.match(integrations.html,/Склад даних, зокрема наявність імен чи контактів, залежить від джерела та налаштувань/);
 });
 
-test('every SEO landing page ends with contextual internal links',()=>{
+test('every SEO landing page ends with contextual internal links',async()=>{
   for(const route of seoRoutes()){
-    const html=renderSeoPage(route);
-    const related=html.match(/<nav class="seo-section seo-related"[\s\S]*?<\/nav>/)?.[0]||'';
+    const isProduct=route!=='/hotel-tourist-tax'&&/^\/(?:hotel-|solutions(?:\/|$)|integrations(?:\/|$)|guest-communication$)/.test(route);
+    const html=isProduct?(await renderRouteForReview(route)).html:renderSeoPage(route);
+    const navigation=html.match(/<nav class="seo-section seo-related"[\s\S]*?<\/nav>/)?.[0];
+    let related=navigation||'';
+    if(isProduct){
+      assert.equal(navigation,undefined,`${route} should consolidate the legacy related navigation`);
+      const guides=[...html.matchAll(/<section class="related-guide"[\s\S]*?<\/section>/g)];
+      assert.equal(guides.length,1,`${route} should have one editorial guide`);
+      related=guides[0][0];
+      assert.match(related,/id="seo-related-title"/,`${route} should keep the old related section link`);
+      if(route==='/hotel-front-desk'){
+        assert.match(related,/id="reading-next"/);
+        assert.match(related,/id="reading-next-title"/);
+      }
+      if(route==='/hotel-automation')assert.match(related,/id="далі-за-темою"/);
+      assert.doesNotMatch(html,/class="(?:seo-section seo-article-bridge|page-context-panel)"|ПРАКТИЧНИЙ ЧЕКЛІСТ/,`${route} should fold other editorial blocks into the guide`);
+      const visualIndex=html.indexOf('id="pms-visual-example"');
+      if(visualIndex>=0)assert.ok(visualIndex<guides[0].index,`${route} should show the product example before the guide`);
+      const action=[...html.matchAll(/class="(?:seo-cta|prepared-request|product-release-action)"/g)].at(-1);
+      if(action)assert.ok(action.index>guides[0].index,`${route} should show its next action after the guide`);
+    }
     const hrefs=internalHrefs(related);
     assert.ok(hrefs.length>=2,`${route} should have at least two related internal links`);
     assert.equal(new Set(hrefs).size,hrefs.length,`${route} should not repeat links in its related section`);
   }
 });
 
-test('QR articles link their topic cluster and QR Studio from the lower related section',()=>{
+test('QR articles link their topic cluster and QR Studio from the lower related section',async()=>{
   for(const article of qrArticles){
-    const html=renderSecondPassArticle(article.slug);
-    const related=html.match(/<nav class="article-related-links"[\s\S]*?<\/nav>/)?.[0]||'';
+    const {html}=await renderRouteForReview(article.slug);
+    const related=html.match(/<section class="related-guide"[^>]*>[\s\S]*?<\/section>/)?.[0]||'';
     const hrefs=internalHrefs(related);
-    assert.equal(hrefs.length,article.links.length,`${article.slug} should expose its configured related links`);
-    for(const [href] of article.links)assert.ok(hrefs.includes(href),`${article.slug} should link to ${href}`);
+    const topicLinks=article.links.map(([href])=>href).filter(href=>href.startsWith('/blog/')||href.startsWith('/tools/'));
+    for(const href of topicLinks)assert.ok(hrefs.includes(href),`${article.slug} should link to ${href}`);
+  }
+});
+
+test('published guides, cases and tools have a single contextual panel within the reading flow',async()=>{
+  const {html:sitemap}=await renderRouteForReview('/sitemap.xml');
+  const paths=[...sitemap.matchAll(/<loc>https:\/\/www\.vdalo\.tech(\/(?:blog|cases|tools)\/[^<]+)<\/loc>/g)]
+    .map(([,path])=>path)
+    .filter(path=>!['/blog/turystychnyi-zbir-gotel-ukraina','/blog/rozrakhunok-turystychnoho-zboru-2026'].includes(path));
+  const legacyFragments={
+    '/blog/night-front-desk':['запис-про-заїзд-який-ще-не-завершено','запис-про-заїзд-який-ще-не-завершено-title'],
+    '/tools/hotel-cash-flow-budget/':['reading-next','reading-next-title']
+  };
+  assert.ok(paths.length>100,'covers the published editorial and tool catalog');
+  for(const path of paths){
+    const {html,status}=await renderRouteForReview(path);
+    assert.equal(status,200,path);
+    const main=html.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0]||'';
+    const guides=[...main.matchAll(/<section class="related-guide"[^>]*>[\s\S]*?<\/section>/g)];
+    assert.equal(guides.length,1,`${path}: one related guide`);
+    for(const id of legacyFragments[path]??[]){
+      assert.ok(guides[0][0].includes(`id="${id}"`),`${path}: missing #${id}`);
+      assert.equal(main.split(`id="${id}"`).length,2,`${path}: duplicate #${id}`);
+    }
+    assert.doesNotMatch(main,/class="(?:article-related-links|page-context-panel|tool-sources)\b|<h2>Далі за темою<\/h2>/,path);
+    assert.ok(internalHrefs(guides[0][0]).length>0,path);
+    const caseAction=main.indexOf('id="case-next-step"');
+    if(caseAction>=0)assert.ok(guides[0].index<caseAction,`${path}: the case action stays after the context`);
   }
 });
 

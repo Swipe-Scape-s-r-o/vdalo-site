@@ -47,7 +47,7 @@ function isTableDivider(line) {
   return /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(line.trim());
 }
 
-export function renderArticleMarkdown(markdown) {
+export function renderArticleMarkdown(markdown,{focusSections=false}={}) {
   const lines = markdown.replace(/^\uFEFF/, '').replace(/\r/g, '').split('\n');
   const html = [];
   const toc = [];
@@ -75,7 +75,7 @@ export function renderArticleMarkdown(markdown) {
       const id = count === 1 ? base : `${base}-${count}`;
       if (level === 2) {
         if (sectionOpen) html.push('</section>');
-        html.push(`<section id="${escapeHtml(id)}"><h2>${inlineMarkdown(title)}</h2>`);
+        html.push(`<section id="${escapeHtml(id)}"${focusSections?' tabindex="-1"':''}><h2>${inlineMarkdown(title)}</h2>`);
         sectionOpen = true;
         toc.push([title, id]);
       } else {

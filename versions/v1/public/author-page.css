@@ -3,3 +3,74 @@
 .author-empty-state{max-width:760px;margin:0;padding:24px 26px;border:1px solid #eadde4;border-radius:18px;background:#fff;color:#675b68;line-height:1.65}.author-empty-state a{color:#613550;font-weight:700;text-underline-offset:3px}
 .authors-editorial-note{margin-top:26px;padding:42px;border:1px solid #eadde4;border-radius:24px;background:#fff;box-shadow:0 12px 36px #39233e08}.authors-editorial-note>h2{max-width:780px;margin:0;color:#39233e;font-size:clamp(2rem,4vw,3rem);line-height:1.08;letter-spacing:-.04em}.authors-editorial-lead{max-width:740px;margin:16px 0 26px;color:#675b68;font-size:1.05rem;line-height:1.65}.authors-editorial-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.authors-editorial-grid article{padding:22px;border:1px solid #eadde4;border-radius:17px;background:#fffafd}.authors-editorial-grid h3{margin:0 0 10px;color:#39233e;font-size:1.2rem}.authors-editorial-grid p,.authors-editorial-principles{margin:0;color:#675b68;line-height:1.7}.authors-editorial-grid a{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:12px;color:#613550;font-weight:700;text-underline-offset:4px}.authors-editorial-principles{margin-top:22px;padding-top:20px;border-top:1px solid #eadde4}.authors-editorial-principles a{color:#613550;font-weight:700;text-underline-offset:3px}.authors-editorial-grid a:focus-visible,.authors-editorial-principles a:focus-visible{outline:3px solid #a34e77;outline-offset:3px}
 @media(max-width:600px){.authors-editorial-note{margin-top:18px;padding:24px 18px;border-radius:18px}.authors-editorial-grid{grid-template-columns:1fr;gap:12px}.authors-editorial-grid article{padding:18px}}
+.editorial-columns{margin-block:52px 34px;scroll-margin-top:96px}
+.editorial-columns h2{margin:0 0 12px;font-size:clamp(1.6rem,3vw,2.45rem);line-height:1.1}
+.editorial-columns>p{max-width:62ch;margin:0 0 22px;color:#675b68;line-height:1.6}
+.editorial-column-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.editorial-column-card{display:grid;grid-template-columns:60px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;background:#fff;border:1px solid #eadde4;border-radius:15px;color:#39233e;text-decoration:none}
+.editorial-column-card img{display:block;width:60px;height:60px;object-fit:cover;border-radius:11px;background:#eadde4}
+.editorial-column-card>span:nth-child(2){display:grid;gap:5px}
+.editorial-column-card strong{font-size:1rem;line-height:1.3}
+.editorial-column-card>span>span{color:#675b68;font-size:.84rem;line-height:1.4}
+.editorial-column-card:hover{border-color:#b75c85}
+.editorial-column-card:focus-visible{outline:3px solid #a34e77;outline-offset:3px}
+.editorial-column-profile{grid-template-columns:minmax(0,1fr) minmax(190px,310px);column-gap:clamp(30px,6vw,88px);row-gap:14px;align-items:start;padding-block:clamp(32px,6vw,78px) clamp(32px,5vw,64px)}
+.editorial-column-heading{grid-area:1/1;min-width:0}
+.editorial-column-profile h1{letter-spacing:-.035em;word-spacing:.055em;line-height:1.06;text-wrap:balance}
+.editorial-column-profile .author-profile-lead{margin:12px 0 0}
+.editorial-column-profile .author-profile-photo{grid-area:1/2/3/3;align-self:center;aspect-ratio:1;padding:8px;border:1px solid #d9cbd4;border-radius:24px;background:linear-gradient(145deg,#fff5f7,#ffe1ec)}
+.editorial-column-profile .author-profile-photo img{border-radius:16px}
+.editorial-column-profile .author-profile-copy{grid-area:2/1;display:grid;gap:16px;min-width:0}
+.editorial-column-profile .editorial-column-disclosure{padding:12px 16px;background:#f4e9f0;border-inline-start:3px solid #a34e77;border-radius:8px}
+.editorial-column-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px}
+.editorial-column-heading .editorial-column-actions{margin-top:16px}
+.editorial-column-cta{min-height:48px;gap:.35em}
+@media(max-width:360px){.editorial-column-cta{padding-inline:12px;font-size:.9rem}}
+.editorial-column-example{display:inline-flex;align-items:center;gap:.35em;min-height:44px;color:#792953;font-weight:650;text-underline-offset:.2em}
+.editorial-column-actions a:focus-visible{outline:3px solid #8e315f;outline-offset:4px}
+@media(max-width:960px){.editorial-column-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .editorial-columns{margin-block:36px 24px}
+ .editorial-column-grid{grid-template-columns:1fr}
+ .editorial-column-profile{grid-template-columns:minmax(0,1fr) 76px;gap:16px 12px;padding-block:30px 34px}
+ .editorial-column-profile .author-eyebrow{margin-bottom:8px}
+ .editorial-column-profile h1{font-size:clamp(1.9rem,8.3vw,2.7rem);text-wrap:pretty}
+ .editorial-column-profile .author-profile-lead{font-size:1rem;line-height:1.4}
+ .editorial-column-profile .author-profile-copy{grid-area:2/1/3/3;gap:12px}
+ .editorial-column-profile .author-profile-photo{grid-area:1/2;align-self:center;width:100%;padding:4px;border-radius:14px}
+ .editorial-column-profile .author-profile-photo img{border-radius:10px}
+}
+.author-reading-links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.author-reading-links a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid #e1ccd9;border-radius:12px;background:#fff;color:#61304d;font-weight:700;line-height:1.35;text-decoration:underline;text-underline-offset:3px}
+.author-reading-links a:focus-visible{outline:3px solid #983c65;outline-offset:3px}
+.authors-directory-intro .author-reading-links{margin:18px 0 0}
+@media(max-width:560px){.author-reading-links a{flex:1 1 12rem}}
+
+@media (max-width: 600px) {
+  .editorial-column-profile ~ .author-articles .author-article-card {
+    display: flex;
+  }
+
+  .editorial-column-profile ~ .author-articles .author-article-card > img {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 3 / 2;
+  }
+
+  .editorial-column-profile ~ .author-articles .author-article-topic {
+    margin: 14px 14px 5px;
+  }
+
+  .editorial-column-profile ~ .author-articles .author-article-card > strong {
+    margin-inline: 14px;
+  }
+
+  .editorial-column-profile ~ .author-articles .author-article-description {
+    margin: 7px 14px 9px;
+  }
+
+  .editorial-column-profile ~ .author-articles .author-article-action {
+    margin: 0 14px 12px;
+  }
+}

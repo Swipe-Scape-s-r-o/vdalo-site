@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {renderTrialOffer} from '../versions/v1/trial-offer.mjs';
 
 const source=readFileSync(new URL('../versions/v1/public/trial-offer.js',import.meta.url),'utf8');
-const markup=readFileSync(new URL('../versions/v1/trial-offer.mjs',import.meta.url),'utf8');
-function setup({values=new Map(),blockedStorage=false}={}){
- let now=0,nextId=0,editing=false,blocked=false;
+const markup=renderTrialOffer();
+function setup({values=new Map(),blockedStorage=false,withCalendar=false,withContact=false,anchor=false}={}){
+ let now=0,nextId=0,editing=false,blocked=false,calendarRect;
  const jobs=new Map(),listeners={};
  class Node{
   constructor(){this.events={};this.open=false;this.opens=0;}
@@ -19,15 +20,37 @@ function setup({values=new Map(),blockedStorage=false}={}){
  offer.querySelectorAll=()=>[close,later];offer.querySelector=selector=>({'form':form,'#home-trial-offer-title':title,'#home-trial-offer-copy':copy,'.home-offer-later':later}[selector]??null);
  offer.showModal=()=>{offer.open=true;offer.opens++;};offer.close=()=>{offer.open=false;};
  offer.getBoundingClientRect=()=>({left:10,right:400,top:100,bottom:600});
- const document={hidden:false,activeElement:{matches:()=>editing},querySelector:selector=>selector==='#home-trial-offer'?offer:blocked?{}:null,
+ const calendar={getBoundingClientRect:()=>calendarRect,contains:element=>element===calendar};
+ const contact={hidden:true,querySelector:()=>null};
+ const document={hidden:false,getElementById:()=>calendar,activeElement:{matches:()=>editing},querySelector:selector=>selector==='#home-trial-offer'?offer:selector==='.calendar-shell'?(withCalendar?calendar:null):selector==='[data-site-contact]'?(withContact?contact:null):blocked?{}:null,
   addEventListener:(type,handler)=>{(listeners[type]??=[]).push(handler);}};
  const dispatch=(type,event={})=>{for(const fn of listeners[type]||[])fn(event);};
- const context={document,Event,addEventListener:(type,handler)=>{(listeners[type]??=[]).push(handler);},performance:{now:()=>now},sessionStorage:{getItem:key=>{if(blockedStorage)throw Error('blocked');return values.get(key);},setItem:(key,value)=>{if(blockedStorage)throw Error('blocked');values.set(key,value);}},
+ const context={document,Event,window:{innerHeight:800,location:{hash:anchor?'#pms':''}},addEventListener:(type,handler)=>{(listeners[type]??=[]).push(handler);},performance:{now:()=>now},sessionStorage:{getItem:key=>{if(blockedStorage)throw Error('blocked');return values.get(key);},setItem:(key,value)=>{if(blockedStorage)throw Error('blocked');values.set(key,value);}},
   setTimeout:(fn,delay)=>{const id=++nextId;jobs.set(id,{fn,at:now+delay});return id;},clearTimeout:id=>jobs.delete(id)};
  runInNewContext(source,context);
  const advance=ms=>{const target=now+ms;while(true){const job=[...jobs].sort((a,b)=>a[1].at-b[1].at)[0];if(!job||job[1].at>target)break;now=job[1].at;jobs.delete(job[0]);job[1].fn();}now=target;};
- return {offer,close,later,form,title,copy,values,advance,dispatch,setBlocked:value=>{blocked=value;},setEditing:value=>{editing=value;},setHidden:value=>{document.hidden=value;dispatch('visibilitychange');},requestContact:()=>dispatch('click',{target:{closest:()=>({})}})};
+ return {offer,close,later,form,title,copy,contact,values,advance,dispatch,setBlocked:value=>{blocked=value;},setCalendarRect:(top,bottom)=>{calendarRect={top,bottom,height:bottom-top};},setEditing:value=>{editing=value;},setHidden:value=>{document.hidden=value;dispatch('visibilitychange');},requestContact:()=>dispatch('click',{target:{closest:()=>({})}})};
 }
+
+test('gift launcher appears after 15 active seconds and stays available across pages',()=>{
+ const app=setup({withContact:true});
+ app.advance(7000);app.setHidden(true);app.advance(90000);
+ assert.equal(app.contact.hidden,true);
+ app.setHidden(false);app.advance(7999);assert.equal(app.contact.hidden,true);
+ app.advance(1);assert.equal(app.contact.hidden,false);assert.equal(app.offer.open,false);
+ const next=setup({withContact:true,values:app.values});
+ assert.equal(next.contact.hidden,false);assert.equal(next.offer.open,false);
+});
+test('a visible calendar defers the first appearance of the gift launcher',()=>{
+ const app=setup({withContact:true,withCalendar:true});
+ app.setCalendarRect(50,450);
+ app.advance(51000);assert.equal(app.contact.hidden,true);
+ app.setCalendarRect(-450,0);
+ app.advance(1000);assert.equal(app.contact.hidden,false);
+ assert.equal(app.offer.open,false);
+ app.advance(9999);assert.equal(app.offer.open,false);
+ app.advance(1);assert.equal(app.offer.open,true);
+});
 
 test('offer waits for 50 seconds and does not repeat after dismissal',()=>{
  const app=setup();app.advance(49999);assert.equal(app.offer.open,false);app.advance(1);assert.equal(app.offer.open,true);
@@ -40,6 +63,30 @@ test('hidden-tab time does not count towards the invitation',()=>{
 test('privacy, menu or another dialog defers the offer until the blocker closes',()=>{
  const app=setup();app.setBlocked(true);app.advance(55000);assert.equal(app.offer.open,false);
  app.setBlocked(false);app.advance(1000);assert.equal(app.offer.open,true);
+});
+test('visible planner holds the timed offer until the visitor scrolls past it',()=>{
+ const app=setup({withCalendar:true});
+ app.setCalendarRect(799,1100);
+ app.advance(50000);assert.equal(app.offer.open,false);
+ app.setCalendarRect(-200,200);
+ app.advance(30000);assert.equal(app.offer.open,false);
+ app.setCalendarRect(-400,0);
+ app.advance(1000);assert.equal(app.offer.open,true);
+});
+test('planner below the viewport allows the timed offer',()=>{
+ const app=setup({withCalendar:true});
+ app.setCalendarRect(800,1200);
+ app.advance(50000);assert.equal(app.offer.open,true);
+});
+test('expired offer waits for the browser to reach an interactive deep link',()=>{
+ const values=new Map([['vdalo-site-trial-active-ms-v1','50000']]);
+ const app=setup({values,withCalendar:true,anchor:true});
+ app.setCalendarRect(1200,1600);
+ app.advance(1000);assert.equal(app.offer.open,false);
+ app.setCalendarRect(0,400);
+ app.advance(4000);assert.equal(app.offer.open,false);
+ app.setCalendarRect(-400,0);
+ app.advance(1000);assert.equal(app.offer.open,true);
 });
 test('editing a field defers the offer',()=>{
  const app=setup();app.setEditing(true);app.advance(55000);assert.equal(app.offer.open,false);

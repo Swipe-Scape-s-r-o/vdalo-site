@@ -105,7 +105,9 @@
       <p class="cookie-details">Вибір зберігаємо на цьому пристрої до 180 днів. Змінити його можна через «Налаштування приватності» внизу сторінки. Після відкликання вже наданої згоди сторінка оновиться, щоб зупинити завантажені інструменти.</p><a class="cookie-policy" href="/privacy#cookie-preferences">Політика конфіденційності ↗</a></div>
       <footer class="cookie-dialog-footer"><div><button type="button" class="cookie-accept" data-cookie-accept>Дозволити всі</button><button type="button" data-cookie-save>Зберегти вибір</button></div><button type="button" class="cookie-reject" data-cookie-reject>Лише необхідні</button></footer>`;
     const status = document.createElement('div'); status.className = 'cookie-status'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
-    document.body.append(banner, dialog, status);
+    const homepageSlot = document.querySelector('[data-home-cookie-banner]');
+    (homepageSlot || document.body).append(banner);
+    document.body.append(dialog, status);
     ui = {banner, dialog, status, analytics: dialog.querySelector('#cookie-analytics'), replay: dialog.querySelector('#cookie-replay'), save: dialog.querySelector('[data-cookie-save]')};
     // Older quiz and offer layouts do not share the main site's footer.
     if (!document.querySelector('[data-open-cookie-settings]')) {
