@@ -11,35 +11,27 @@
  if (contactMenu && wheel && typeof wheel.showModal === 'function') {
   const spin = wheel.querySelector('[data-gift-spin]');
   const disc = wheel.querySelector('.gift-wheel');
-  const wheelPrizes = [...disc.querySelectorAll('[data-gift-id]')];
-  const prizeRows = [...wheel.querySelectorAll('[data-prize]')];
+  const segments = disc.querySelectorAll('.gift-wheel-segment').length;
   const form = wheel.querySelector('form');
   const result = wheel.querySelector('[data-gift-result]');
   const heading = wheel.querySelector('#site-gift-title');
   const initialHeading = heading.textContent;
   const status = wheel.querySelector('[data-gift-status]');
-  const prizeList = wheel.querySelector('[data-gift-prizes]');
-  const wide = matchMedia('(min-width: 760px)');
-  const setPrizeList = () => { prizeList.open = wide.matches; };
-  wide.addEventListener('change', setPrizeList);
-  setPrizeList();
   const confirmationPath = '/gift-confirmation';
   let selected = null;
 
   function reveal(focus = false) {
-   const prize = prizeRows.find(row => row.dataset.prize === selected?.prizeId);
-   if (!prize) return;
+   if (!selected) return;
    wheel.querySelector('[data-gift-stage]').hidden = true;
    wheel.querySelector('#site-gift-intro').hidden = true;
    heading.textContent = 'Ваш подарунок';
    wheel.removeAttribute('aria-describedby');
    wheel.setAttribute('data-gift-result-state', '');
    result.closest('.gift-result').hidden = false;
-   result.textContent = prize.querySelector('[data-prize-title]').textContent;
+   result.textContent = selected.title;
    form.elements.gift_prize_id.value = selected.prizeId;
    form.elements.gift_draw_id.value = selected.drawId;
-   wheel.querySelector('[data-gift-result-detail]').textContent = prize.querySelector('[data-prize-detail]').textContent;
-   wheel.querySelector('[data-gift-result-icon]').replaceChildren(prize.querySelector('.gift-prize-icon').cloneNode(true));
+   wheel.querySelector('[data-gift-result-detail]').textContent = selected.detail;
    if (wheel.open) {
     wheel.querySelector('.home-offer-scroll').scrollTop = 0;
     if (focus) result.focus();
@@ -69,12 +61,14 @@
     const response = await fetch('/api/gifts/draw', { method: 'POST', signal: AbortSignal.timeout(8000) });
     const draw = await response.json();
     if (!response.ok || draw.ok !== true) throw new Error(draw.message || 'Не вдалося прокрутити колесо. Спробуйте ще раз.');
-    const index = wheelPrizes.findIndex(prize => prize.dataset.giftId === draw.prizeId);
-    if (index < 0 || !draw.drawId) throw new Error('Подарунок не вдалося визначити. Спробуйте ще раз.');
+    const index = draw.segment;
+    if (!Number.isInteger(index) || index < 0 || index >= segments || !draw.drawId || !draw.prizeId || !draw.title || !draw.detail) {
+     throw new Error('Подарунок не вдалося визначити. Спробуйте ще раз.');
+    }
     selected = draw;
     if (wheel.open && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
      spin.textContent = 'Колесо крутиться…';
-     await disc.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${1440 - index * 60}deg)` }],
+     await disc.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${1440 - index * 360 / segments}deg)` }],
       { duration: 1800, easing: 'cubic-bezier(.16,.76,.2,1)', fill: 'forwards' }).finished;
     }
     reveal(true);
