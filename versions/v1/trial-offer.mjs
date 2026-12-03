@@ -81,7 +81,7 @@ function renderSiteContact() {
  </div>
  <div class="gift-result" hidden>
  <div class="gift-award"><span class="gift-prize-icon">${icon('gift')}</span><div><h3 data-gift-result tabindex="-1"></h3><p data-gift-result-detail></p></div></div>
- <p>Залиште ім’я й телефон. Ми отримаємо заявку разом із назвою подарунка та зателефонуємо після перевірки умов.</p>
+ <p>Залиште заявку, і ми зв’яжемося з вами та розповімо, як скористатися подарунком.</p>
  ${form}
  <div class="form-success" hidden tabindex="-1"><p>Заявку отримано.</p><a class="home-button" href="/gift-confirmation">Переглянути подарунок</a></div>
  <a class="gift-rules-link" href="${giftRulesPath}" target="_blank" rel="noopener">Правила отримання</a>

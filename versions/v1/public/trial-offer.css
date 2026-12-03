@@ -122,7 +122,7 @@ body[data-contact-calendar-visible] .site-contact-widget:not([data-holiday-motio
 }
 .site-contact-holiday [data-holiday-sprite="reach"] { animation:vdalo-holiday-reach var(--gift-reach-duration) ease-in-out both }
 .site-contact-holiday [data-holiday-sprite="wag"] {
- bottom:43px;
+ bottom:72px;
  transform-origin:82% 84%;
  animation:vdalo-holiday-wag var(--gift-wag-duration) ease-in-out both;
 }
