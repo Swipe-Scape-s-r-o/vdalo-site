@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {renderRouteForReview} from '../scripts/review-render.mjs';
+import {characterArticleCaptions} from '../versions/v1/character-article-captions.mjs';
 import {overbookingArticles} from '../versions/v1/overbooking-articles.mjs';
 import {editorialColumns,editorialGuides} from '../versions/v1/editorial-columns.mjs';
 
@@ -58,15 +59,15 @@ test('blog cards have distinct, descriptive image files',async()=>{
  }
 });
 
-test('blog articles have no visible image captions and retain descriptive cover alternatives',async()=>{
+test('blog covers have the assigned caption and match their card alternatives',async()=>{
  const {html}=await renderRouteForReview('/blog');
  const cards=[...html.matchAll(/<a class="blog-featured" href="([^"#]+)">(<img\b[^>]*>)/g)];
  assert.equal(cards.length,expectedBlogCards);
  for(const [,slug,img] of cards){
   const page=await renderRouteForReview(slug);
   assert.equal(page.status,200,slug);
-  assert.doesNotMatch(page.html,/<figcaption\b/i,slug);
-  const cover=page.html.match(/<figure class="article-cover">\s*(<img\b[^>]*>)/)?.[1];
+  const [,cover,caption]=page.html.match(/<figure class="article-cover">\s*(<img\b[^>]*>)(?:<figcaption>([^<]*)<\/figcaption>)?/)??[];
+  assert.equal(caption ? decode(caption) : undefined,characterArticleCaptions[slug],slug);
   assert.ok(cover,slug);
   assert.ok(attr(cover,'alt').trim(),slug);
   assert.equal(attr(cover,'alt'),attr(img,'alt'),slug);

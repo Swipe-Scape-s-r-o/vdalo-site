@@ -328,7 +328,13 @@ function reviseTax(html,page){
 }
 function reviseQr(html,page){
  const old=classNode(html,'seo-content');
- return replaceOuter(html,old,`<section class="seo-content prepared-qr">${copyBlock(page.body)}</section>`);
+ if(!old)return html;
+ const source=inner(html,old);
+ const figures=elements(source).filter(node=>node.tag==='figure'&&hasClass(node,'qr-usecase-visual'));
+ const gallery=figures.length
+  ?`<div class="qr-visual-stories" role="group" aria-label="Приклади розміщення QR-кодів у готелі">${figures.map(node=>outer(source,node)).join('')}</div>`
+  :'';
+ return replaceOuter(html,old,`<section class="seo-content prepared-qr">${gallery}${copyBlock(page.body)}</section>`);
 }
 function reviseHome(html,page){
  // The simulations, module catalogue, price calculator and payment dialog keep

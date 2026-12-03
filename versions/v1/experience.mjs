@@ -20,7 +20,7 @@ export function renderHero() {
 }
 
 export function trustStrip() {
- return `<section class="trust-strip" aria-labelledby="case-proof-title"><div class="wrap"><div class="trust-strip-heading"><p class="eyebrow">КЕЙС · НІМЕЧЧИНА</p><h2 id="case-proof-title">Гості заселяються після закриття рецепції</h2><p>Міський готель на 31 номер залишив наявну систему бронювання та додав цифровий сценарій пізнього заїзду.</p></div><article class="trust-case-feature"><figure class="trust-case-image"><img src="${assetUrl('case-evening-reception.jpg')}" width="1536" height="1024" alt="Редакційна ілюстрація пізнього самостійного заселення в готель" loading="lazy" decoding="async"></figure><div class="trust-case-content"><div class="trust-strip-inner"><article class="trust-metric"><strong>1–2 гості</strong><span>заселяються пізно за добу</span></article><article class="trust-metric"><strong>31 номер</strong><span>у міському готелі</span></article><article class="trust-metric"><strong>Поруч</strong><span>із наявною системою бронювання</span></article></div><div class="trust-case-summary"><p>Цифровий сценарій допомагає заселити гостя після закриття рецепції. Фактичний процес залежить від обладнання та правил готелю.</p><a class="trust-case-link" href="/cases/night-self-checkin-germany">Читати кейс нічного заселення <span aria-hidden="true">↗</span></a></div></div></article></div></section>`;
+ return `<section class="trust-strip" aria-labelledby="case-proof-title"><div class="wrap"><div class="trust-strip-heading"><p class="eyebrow">КЕЙС · НІМЕЧЧИНА</p><h2 id="case-proof-title">Гості заселяються після закриття рецепції</h2><p>Міський готель на 31 номер залишив наявну систему бронювання та додав цифровий сценарій пізнього заїзду.</p></div><article class="trust-case-feature"><figure class="trust-case-image"><img src="${assetUrl('case-evening-reception-vdalo.webp')}" width="1536" height="1024" alt="Ярина з валізою відчиняє двері готелю ввечері" loading="lazy" decoding="async"></figure><div class="trust-case-content"><div class="trust-strip-inner"><article class="trust-metric"><strong>1–2 гості</strong><span>заселяються пізно за добу</span></article><article class="trust-metric"><strong>31 номер</strong><span>у міському готелі</span></article><article class="trust-metric"><strong>Поруч</strong><span>із наявною системою бронювання</span></article></div><div class="trust-case-summary"><p>Цифровий сценарій допомагає заселити гостя після закриття рецепції. Фактичний процес залежить від обладнання та правил готелю.</p><a class="trust-case-link" href="/cases/night-self-checkin-germany">Читати кейс нічного заселення <span aria-hidden="true">↗</span></a></div></div></article></div></section>`;
 }
 
 function bookingBars(rooms,bookings,dateAt,compact) {
@@ -68,9 +68,10 @@ function hotelProblems() {
   '«Можна заселяти?» Покажіть рецепції актуальний статус номера й залиште чат для питань, які справді потребують розмови.'
  ];
  return `<section class="section problem-solution-sequence" id="solutions" aria-labelledby="problem-sequence-title"><div class="wrap"><header class="problem-sequence-heading"><p class="eyebrow">ЩОДЕННА РОБОТА ГОТЕЛЮ</p><h2 id="problem-sequence-title">П’ять ситуацій, знайомих готельній команді</h2><p>Оберіть ситуацію, яка найчастіше забирає час у вашої команди.</p></header><div class="problem-card-grid">${solutions.map((x,i)=>{
-  const imageBase=x.image.replace(/\.jpe?g$/i,'');
-  const image480=`/v1${assetUrl(`${imageBase}-480.jpg`)}`;
-  const image768=`/v1${assetUrl(`${imageBase}-768.jpg`)}`;
+  const extension=x.image.endsWith('.webp')?'webp':'jpg';
+  const imageBase=x.image.replace(/\.[^.]+$/,'');
+  const image480=`/v1${assetUrl(`${imageBase}-480.${extension}`)}`;
+  const image768=`/v1${assetUrl(`${imageBase}-768.${extension}`)}`;
   return `<article class="problem-card problem-card--${e(x.productId)}"><figure class="problem-card-photo"><img src="${image768}" srcset="${image480} 480w, ${image768} 768w" width="768" height="512" sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1050px) 44vw, 28vw" alt="${e(x.imageAlt)}" loading="lazy" decoding="async"></figure><div class="problem-card-copy"><p class="eyebrow">ПРОБЛЕМА 0${i+1}</p><h3>${e(x.title)}</h3><p>${e(summaries[i]||x.pain)}</p></div></article>`;
  }).join('')}</div></div></section>`;
 }

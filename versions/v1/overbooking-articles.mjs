@@ -12,18 +12,18 @@ import {reserveLogGuide} from './reserve-log-guide.mjs';
 
 const origin='https://www.vdalo.tech';
 const coverImages={
- 'overbuking-u-goteli':['blog-overbooking-hotel.jpg','Адміністраторка готелю звіряє документи й бронювання на рецепції.'],
- 'yak-pidkliuchyty-booking-com-do-pms':['blog-booking-pms-connection.jpg','Двоє працівників готелю переглядають документи біля ноутбука.'],
- 'channel-manager-perevirky-pered-sezonom':['blog-channel-manager-season-check.jpg','Працівниця готелю звіряє чекліст, поки колега працює за ноутбуком.'],
- 'pms-booking-rizna-dostupnist':['blog-pms-booking-availability.jpg','Адміністраторка готелю порівнює календарі номерів на двох екранах.'],
- 'overbuking-booking-com':['blog-booking-overbooking-guest.jpg','Адміністраторка готелю розмовляє з гостем із валізою на рецепції.'],
- 'shcho-robyty-pry-overbukingu':['blog-overbooking-response.jpg','Адміністраторка готелю телефонує, поки гість із валізою очікує на рецепції.'],
- 'mapping-nomeriv-i-taryfiv':['blog-room-rate-mapping.jpg','Працівниця готелю звіряє категорії номерів у списку та на ноутбуці.'],
- 'booking-auto-replenishment-skasuvannya':['blog-booking-cancellation-availability.jpg','Працівниця готелю перевіряє телефон поруч із ноутбуком.'],
- 'stop-sell-remont-nomera':['blog-hotel-room-repair-stop-sell.jpg','Працівниця готелю позначає номер, у якому проводять ремонт.'],
- 'bronyuvannya-telefonom-mesendzherakh':['blog-hotel-phone-messenger-booking.jpg','Адміністраторка готелю розмовляє телефоном і робить запис у блокноті.'],
- 'vartist-overbukingu-gotelyu':['blog-hotel-overbooking-cost.jpg','Працівниця готелю перевіряє документи за допомогою калькулятора.'],
- 'yak-unyknuty-overbukingu-bez-channel-manager':['blog-manual-hotel-booking-calendar.jpg','Працівниця готелю позначає бронювання в паперовому календарі.'],
+ 'overbuking-u-goteli':['blog-overbooking-hotel-vdalo.webp','Орися звіряє паперовий запис із даними на ноутбуці.'],
+ 'yak-pidkliuchyty-booking-com-do-pms':['blog-booking-pms-connection-vdalo.webp','Дарина й Орися звіряють джерело запису в списку бронювань VDALO PMS.'],
+ 'channel-manager-perevirky-pered-sezonom':['blog-channel-manager-season-check-vdalo.webp','Дарина й Орися звіряють дати в календарі VDALO PMS перед сезоном.'],
+ 'pms-booking-rizna-dostupnist':['blog-pms-booking-availability-vdalo.webp','Орися звіряє доступність номерів у календарі й списку бронювань VDALO PMS.'],
+ 'overbuking-booking-com':['blog-booking-overbooking-guest-vdalo.webp','Орися розмовляє з гостем Данилом про бронювання біля стійки.'],
+ 'shcho-robyty-pry-overbukingu':['blog-overbooking-response-vdalo.webp','Данило обговорює з Орисею варіанти заселення після накладки в бронюванні.'],
+ 'mapping-nomeriv-i-taryfiv':['blog-room-rate-mapping-vdalo.webp','Дарина звіряє тарифи на аркушах і в календарі за ноутбуком.'],
+ 'booking-auto-replenishment-skasuvannya':['blog-booking-cancellation-availability-vdalo.webp','Орися звіряє запис у списку бронювань VDALO PMS.'],
+ 'stop-sell-remont-nomera':['room-repair-petro-orysia.webp','Петро перевіряє ручку дверей готельного номера, поки Орися звіряє заявку.',1536,1024],
+ 'bronyuvannya-telefonom-mesendzherakh':['phone-booking-orysia.webp','Адміністраторка Орися приймає бронювання телефоном і робить запис у блокноті.',1536,1024],
+ 'vartist-overbukingu-gotelyu':['blog-hotel-overbooking-cost-vdalo.webp','Соломія звіряє документи й витрати за робочим столом.'],
+ 'yak-unyknuty-overbukingu-bez-channel-manager':['manual-calendar-orysia.webp','Орися звіряє паперовий запис про бронювання з даними на комп’ютері.',1536,1024],
 };
 const bookingNextActions = {
  'overbuking-u-goteli': ['/hotel-channel-manager#sales-channel-catalog','Знайти канал бронювання','Почніть із каналу, на якому найчастіше звіряєте доступність. У каталозі знайдіть майданчик і подивіться, що варто перевірити.'],
@@ -56,7 +56,7 @@ const definitions=[
 ];
 
 export const overbookingArticles=definitions.map(([filename,slug,title,description])=>{
- const [coverFile,imageAlt]=coverImages[slug];
+ const [coverFile,imageAlt,imageWidth=1672,imageHeight=941]=coverImages[slug];
  const image=`/assets/${coverFile}`;
  const markdown=readFileSync(new URL(`./content/overbooking/${filename}`,import.meta.url),'utf8').replace(/^\uFEFF/,'').replace(/\r/g,'');
  const h1=/^#\s+(.+)$/m.exec(markdown);
@@ -64,7 +64,7 @@ export const overbookingArticles=definitions.map(([filename,slug,title,descripti
  const body=markdown.slice(h1.index+h1[0].length).trim();
  const minutes=Math.max(1,Math.ceil(body.replace(/[#*_\[\]()|]/g,' ').split(/\s+/u).length/200));
  const authorSlug=slug==='bronyuvannya-telefonom-mesendzherakh'?'kostiantyn-tripailo':'oleh-stepeniev';
- return Object.freeze({slug:`/blog/${slug}`,title,description,headline:h1[1].trim(),lead:description,image,imageAlt,imageWidth:1672,imageHeight:941,minutes,body,authorSlug,pendingPublicationDate:true});
+ return Object.freeze({slug:`/blog/${slug}`,title,description,headline:h1[1].trim(),lead:description,image,imageAlt,imageWidth,imageHeight,minutes,body,authorSlug,pendingPublicationDate:true});
 });
 
 export const bookingGuides=[...overbookingArticles,...frontDeskGuides,...editorialGuides,...seoPackageArticles,reserveLogGuide];

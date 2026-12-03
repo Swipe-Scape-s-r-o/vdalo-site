@@ -62,8 +62,8 @@ export const productUpdatesPage = {
   heroPrimaryHref: '#recent-updates',
   heroSecondary: 'Що в роботі',
   heroSecondaryHref: '#product-roadmap',
-  heroImage: 'vdalo-hotel-team-review.jpg',
-  heroAlt: 'Команда готелю звіряє робочі записи поруч із ноутбуком',
+  heroImage: 'vdalo-hotel-team-review-vdalo.webp',
+  heroAlt: 'Соломія й Орися звіряють робочі записи біля ноутбука.',
   sections: [
     ['САЙТ VDALO', 'Останні випуски', releasedUpdates(), 'recent-updates'],
     ['ПРОДУКТ VDALO', 'Доступно зараз', statusList([

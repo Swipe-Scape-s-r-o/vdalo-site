@@ -9,7 +9,7 @@ export const integrationWorkflowPreviews={
     lead:'Почніть з однієї категорії номера й одного тарифу. На контрольній броні перевірте, що зміна відобразилася в потрібній системі.',
     heroCta:'Перевірити підключення Expedia',heroPrimaryHref:'/contact',
     heroSecondary:'Переглянути етапи перевірки',heroSecondaryHref:'#expedia-connection-check',
-    heroImage:'hotel-booking-channel-integrations.webp',heroAlt:'Працівниця готелю звіряє дані каналу бронювання',
+    heroImage:'hotel-booking-channel-integrations-vdalo.webp',heroAlt:'Орися звіряє бронювання з каналів за ноутбуком і планшетом.',
     previewNote:'Внутрішній перегляд. Дані умовні. Кожний напрям і поле обміну потрібно підтвердити в погодженій конфігурації VDALO та Expedia.',
     sections:[
       ['ПІДГОТОВКА','Обліковий запис, категорія й тариф',`<p>Погодьте тестове середовище й відповідальних. Зіставте «Стандарт», один тариф, валюту й дві доступні одиниці. Умовна ціна – 1 850 грн за ніч. Expedia Group описує доступність і тарифи окремо від керування бронюваннями.</p><p><a href="https://developers.expediagroup.com/supply/lodging/docs/booking_apis/reservations/getting_started/res_retrieval/">Технічна документація Expedia Group</a></p>`],

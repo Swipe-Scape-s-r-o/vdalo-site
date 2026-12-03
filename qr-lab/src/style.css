@@ -67,3 +67,22 @@
 .intro-wifi{display:inline-flex;align-items:center;gap:6px;min-height:46px;color:inherit;font-weight:750;text-underline-offset:4px}
 .intro-wifi:focus-visible{outline:3px solid var(--pink-strong);outline-offset:3px}
 @media(max-width:680px){.intro-wifi{justify-content:center;width:100%}}
+
+.qr-visual-stories {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.qr-visual-stories .qr-usecase-visual {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+  .qr-visual-stories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

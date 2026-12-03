@@ -45,3 +45,32 @@
 .author-reading-links a:focus-visible{outline:3px solid #983c65;outline-offset:3px}
 .authors-directory-intro .author-reading-links{margin:18px 0 0}
 @media(max-width:560px){.author-reading-links a{flex:1 1 12rem}}
+
+@media (max-width: 600px) {
+  .editorial-column-profile ~ .author-articles .author-article-card {
+    display: flex;
+  }
+
+  .editorial-column-profile ~ .author-articles .author-article-card > img {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 3 / 2;
+  }
+
+  .editorial-column-profile ~ .author-articles .author-article-topic {
+    margin: 14px 14px 5px;
+  }
+
+  .editorial-column-profile ~ .author-articles .author-article-card > strong {
+    margin-inline: 14px;
+  }
+
+  .editorial-column-profile ~ .author-articles .author-article-description {
+    margin: 7px 14px 9px;
+  }
+
+  .editorial-column-profile ~ .author-articles .author-article-action {
+    margin: 0 14px 12px;
+  }
+}

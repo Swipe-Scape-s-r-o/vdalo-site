@@ -32,7 +32,7 @@ export const otaPayoutPreview={
   lead:'Бронювання з підключених каналів надходять у календар VDALO. Цей шаблон призначений для окремої фінансової звірки: зіставте бронювання з деталізацією конкретної виплати та сумою в банку.',
   heroCta:'Відкрити навчальні файли',heroPrimaryHref:'#instrument',
   heroSecondary:'Прочитати кейс готелю',heroSecondaryHref:'/cases/hotel-booking-reconciliation',
-  heroImage:'case-finance-reconciliation-natural.jpg',heroAlt:'Робочий стіл бухгалтера готелю з документами й ноутбуком',
+  heroImage:'case-finance-reconciliation-natural-vdalo.webp',heroAlt:'Соломія й Богдан звіряють документи та записи за ноутбуком.',
   previewNote:'Внутрішній перегляд. Джерела в прикладі умовні. Перед відкриттям потрібні знеособлений файл майданчика та перевірка фінансистом.',
   sections:[
     ['ВИХІДНІ ДАНІ','Імпорт двох списків',`<div id="instrument"><p>Відкрийте бланк або перегляньте заповнений аркуш. Для робочої звірки перенесіть у відповідні колонки дані однієї валюти та обраного періоду.</p><p><a class="button" href="${otaPayoutWorkbookRoute}" download="${otaPayoutWorkbook}">Завантажити таблицю звірки XLSX</a></p><p>Два навчальні CSV містять дані для прикладу.</p><ul><li>${csvLink('vdalo-ota-bookings.csv',bookingColumns,bookingRows,'Завантажити реєстр бронювань')}</li><li>${csvLink('vdalo-ota-payout.csv',payoutColumns,payoutRows,'Завантажити деталізацію виплат')}</li></ul></div>`],
