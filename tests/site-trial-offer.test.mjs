@@ -98,7 +98,7 @@ test('gift wheel names all six prizes without exposing draw probabilities',async
   ['Консультація','Шлях гостя'],['−7%','Базова PMS'],['−16%','Базова PMS']
  ]);
  assert.match(wheel,/role="img" aria-label="Можливі подарунки\./);
- assert.doesNotMatch(wheel,/Що може випасти|gift-prize-list|data-gift-id/);
+ assert.doesNotMatch(wheel,/Що може випасти|Крутити ще раз|gift-prize-list|data-gift-id|data-gift-respin/);
  assert.match(wheel,/href="\/gift-rules"/);
  const rules=await renderRouteForReview('/gift-rules');
  assert.equal(rules.status,200);
