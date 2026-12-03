@@ -85,7 +85,10 @@ export async function handleGiftRequest(req, res, pathname, {
   }
   if (pathname === '/api/gifts/draw') {
    const draw = { id: randomUUID(), prize: chooseGift(drawTicket()) };
-   return respond(200, { ok: true, prizeId: draw.prize.id, drawId: draw.id }, signedCookie(drawCookie, drawAge, draw, secret, time, env));
+   const { id, title, detail } = draw.prize;
+   return respond(200, {
+    ok: true, prizeId: id, drawId: draw.id, title, detail, segment: giftPrizes.indexOf(draw.prize)
+   }, signedCookie(drawCookie, drawAge, draw, secret, time, env));
   }
   const draw = readCookie(req, drawCookie, secret, time, drawAge);
   if (!draw) {

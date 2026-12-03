@@ -48,6 +48,10 @@ test('rerolls remain available and CRM receives the prize from the signed draw w
  const drawn = await request('/api/gifts/draw');
  assert.match(drawn.headers['Set-Cookie'], /HttpOnly; SameSite=Lax/);
  assert.equal(drawn.data.prizeId, 'pms-16');
+ assert.equal(drawn.data.title, 'Знижка 16% на базову PMS');
+ assert.equal(drawn.data.detail, 'На 1 платний місяць');
+ assert.equal(drawn.data.segment, 5);
+ assert.equal(drawn.data.chance, undefined);
  ticket = 7;
  const redraw = await request('/api/gifts/draw', { cookie: drawn.headers['Set-Cookie'].split(';')[0] });
  assert.equal(redraw.data.prizeId, 'direct-booking');
@@ -87,6 +91,7 @@ test('rerolls remain available and CRM receives the prize from the signed draw w
  assert.match(receipt.data, /datetime="2027-01-03"/);
  assert.doesNotMatch(receipt.data, /050 123 45 67|Тест VDALO/);
  assert.match(receipt.data, /Команда VDALO перевірить умови участі/);
+ assert.doesNotMatch(receipt.data, /Персональна гостьова сторінка|Що може випасти/);
  assert.equal((await request('/api/gifts/claim', { cookie: `${cookie}; ${receiptCookie}`, json: selected })).status, 200);
  assert.equal(deliveries.length, 2);
  ticket = 10;

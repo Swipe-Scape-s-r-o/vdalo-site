@@ -1,6 +1,7 @@
 import {assetUrl,assetVersion} from './assets.mjs';
 import {telegramSupportUrl} from './content-revisions/contact-layout.mjs';
-import {giftRulesPath,renderGiftWheel,renderPrizeList} from './gift-campaign.mjs';
+import {giftRulesPath,renderGiftWheel} from './gift-campaign.mjs';
+import {icon} from './ui.mjs';
 
 const closeIcon = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
 
@@ -62,19 +63,15 @@ function renderSiteContact() {
  <button type="button" class="home-offer-close" data-gift-close aria-label="Закрити колесо подарунків" autofocus>${closeIcon}</button>
  <div class="home-offer-scroll">
  <h2 id="site-gift-title">Заберіть свій подарунок</h2>
- <p id="site-gift-intro">Прокрутіть колесо, щоб дізнатися, який із шести подарунків вам випаде.</p>
- <div class="gift-wheel-layout" data-gift-stage>
- <div class="gift-wheel-area">
+ <p id="site-gift-intro">Прокрутіть колесо, щоб дізнатися, який подарунок вам випаде.</p>
+ <div class="gift-wheel-area" data-gift-stage>
  ${renderGiftWheel()}
  <button type="button" class="home-button" data-gift-spin>Крутити колесо</button>
  <p class="form-status" role="status" data-gift-status></p>
  <a class="gift-rules-link" href="${giftRulesPath}" target="_blank" rel="noopener">Правила отримання</a>
  </div>
- <details class="gift-wheel-prizes" data-gift-prizes>
- <summary>Усі 6 подарунків</summary>${renderPrizeList()}</details>
- </div>
  <div class="gift-result" hidden>
- <div class="gift-award"><span data-gift-result-icon></span><div><h3 data-gift-result tabindex="-1"></h3><p data-gift-result-detail></p></div></div>
+ <div class="gift-award"><span class="gift-prize-icon">${icon('gift')}</span><div><h3 data-gift-result tabindex="-1"></h3><p data-gift-result-detail></p></div></div>
  <p>Залиште ім’я й телефон. Ми отримаємо заявку разом із назвою подарунка та зателефонуємо після перевірки умов.</p>
  ${form}
  <div class="form-success" hidden tabindex="-1"><p>Заявку отримано.</p><a class="home-button" href="/gift-confirmation">Переглянути подарунок</a></div>
