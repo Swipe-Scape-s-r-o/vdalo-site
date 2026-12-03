@@ -53,7 +53,7 @@ export function renderQuizPage(params=new URLSearchParams()){
     <p class="quiz-privacy-note">Близько хвилини <span aria-hidden="true">·</span> Без реєстрації <span aria-hidden="true">·</span> Контакти не потрібні</p>
    </div>
    <figure class="quiz-visual">
-    <img src="/quiz-assets/quiz-manual-checkin.jpg?v=1" width="1536" height="1024" alt="Адміністраторка готелю допомагає гостю під час заселення" fetchpriority="high" decoding="async">
+    <img src="/v1/assets/orysia-guest-checkin-quiz.webp" width="1536" height="1024" alt="Орися звіряє документи Ярини під час заселення на рецепції." fetchpriority="high" decoding="async">
    </figure>
   </section>
   <section class="quiz-flow" id="quiz-flow" hidden aria-live="polite">

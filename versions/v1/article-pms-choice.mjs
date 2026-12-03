@@ -9,7 +9,7 @@ export const pmsChoiceArticle={
  title:'Як обрати PMS для готелю: 25 критеріїв | VDALO',
  description:'Як обрати PMS для готелю в Україні? 25 критеріїв, порівняння систем, перевірка інтеграцій, вартості та підтримки. Чекліст перед покупкою.',
  headline:'Як обрати PMS для готелю у 2026/2027 роках: 25 критеріїв і чекліст перед покупкою',
- datePublished:'2026-10-08', dateModified:'2026-10-23', image:'/assets/blog-pms-choice-natural.jpg',
+ datePublished:'2026-10-08', dateModified:'2026-10-23', image:'/assets/blog-pms-choice-natural-vdalo.webp',
  imageAlt:articleImageSeo['/blog/yak-obraty-pms-dlya-gotelyu'].alt,
  imageTitle:'Як обрати PMS для готелю',
  imageCaption:'Ілюстрація: Перед вибором PMS звірте її можливості з реальними сценаріями роботи команди.'

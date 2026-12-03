@@ -355,7 +355,7 @@
  .ds2 .blog-hero-visual:after{position:absolute;inset:0;content:"";background:linear-gradient(90deg,#241326ed 0%,#39233edb 56%,#39233e9c 100%),linear-gradient(0deg,#241326d9 0%,transparent 78%)}
  .ds2 .blog-hero-visual img{width:100%;height:100%;object-fit:cover;filter:brightness(.82)}
  .ds2 .blog-hero .blog-cta{position:relative;z-index:1;width:100%;max-width:100%;margin-top:26px}
- .ds2 .tool-hero{position:relative;isolation:isolate;display:flex;min-height:390px;max-width:none;flex-direction:column;justify-content:center;margin:0 0 26px;padding:28px 22px;overflow:hidden;border-radius:20px;background:linear-gradient(90deg,#241326ed 0%,#39233edb 56%,#39233e9c 100%),url('/v1/assets/hotel-workflow-automation.webp') center/cover no-repeat}
+ .ds2 .tool-hero{position:relative;isolation:isolate;display:flex;min-height:390px;max-width:none;flex-direction:column;justify-content:center;margin:0 0 26px;padding:28px 22px;overflow:hidden;border-radius:20px;background:linear-gradient(90deg,#241326ed 0%,#39233edb 56%,#39233e9c 100%),url('/v1/assets/morning-briefing-solomiia-orysia.webp') center/cover no-repeat}
  .ds2 .tool-kicker{color:#ffacd0}
  .ds2 .tool-hero h1{color:#fff7f9}
  .ds2 .tool-hero>p:not(.tool-kicker){color:#f8eaf1;font-size:16px;line-height:1.6}

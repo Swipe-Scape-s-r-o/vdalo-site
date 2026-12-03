@@ -49,7 +49,10 @@ function homeCalendar(){
 }
 
 function start(){
- return `<section class="home-section home-start" id="onboarding" aria-labelledby="home-start-title"><div class="home-wrap"><div class="home-start-picture">${picture('problem-housekeeping-status-768.jpg','Підготовка готельного номера до заїзду','width="768" height="1024"')}</div><div class="home-start-copy"><span id="next-step" class="home-anchor" aria-hidden="true"></span><h2 id="home-start-title">Переходьте на VDALO</h2><p>Ви приймаєте гостей. Ми допомагаємо з переходом. Разом визначимо, що потрібно перенести, з чого почати й коли команді зручно перейти до роботи у VDALO.</p><ol class="home-start-steps"><li><strong>Покажемо VDALO на вашому прикладі</strong><p>Розберемо ситуацію, яка забирає час саме у вашої команди.</p></li><li><strong>Звіримо дані перед переходом</strong><p>Погодимо перенесення номерів, тарифів і майбутніх бронювань.</p></li><li><strong>Допоможемо команді освоїтися</strong><p>Пройдемо звичні дії від нового бронювання до передачі зміни.</p></li></ol><div class="home-start-actions" id="demo" tabindex="-1">${request('demo')}<a class="home-text-link" href="/partners">Партнери та інтегратори</a></div></div></div></section>`;
+ const onboardingImage = 'home-onboarding-natalia-orysia';
+ const srcset = [480,768,1200].map(width=>`/v1${assetUrl(`${onboardingImage}-${width}.webp`)} ${width}w`).join(', ');
+ const sizes = '(max-width: 700px) calc(100vw - 40px), (max-width: 1000px) calc(50vw - 42px), (max-width: 1320px) calc(50vw - 78px), 582px';
+ return `<section class="home-section home-start" id="onboarding" aria-labelledby="home-start-title"><div class="home-wrap"><div class="home-start-picture">${picture(`${onboardingImage}-768.webp`,'Покоївка Наталя перевіряє готовність номера на телефоні, а Орися працює біля стійки рецепції',`width="768" height="512" srcset="${srcset}" sizes="${sizes}"`)}</div><div class="home-start-copy"><span id="next-step" class="home-anchor" aria-hidden="true"></span><h2 id="home-start-title">Переходьте на VDALO</h2><p>Ви приймаєте гостей. Ми допомагаємо з переходом. Разом визначимо, що потрібно перенести, з чого почати й коли команді зручно перейти до роботи у VDALO.</p><ol class="home-start-steps"><li><strong>Покажемо VDALO на вашому прикладі</strong><p>Розберемо ситуацію, яка забирає час саме у вашої команди.</p></li><li><strong>Звіримо дані перед переходом</strong><p>Погодимо перенесення номерів, тарифів і майбутніх бронювань.</p></li><li><strong>Допоможемо команді освоїтися</strong><p>Пройдемо звичні дії від нового бронювання до передачі зміни.</p></li></ol><div class="home-start-actions" id="demo" tabindex="-1">${request('demo')}<a class="home-text-link" href="/partners">Партнери та інтегратори</a></div></div></div></section>`;
 }
 
 function pricing(){
@@ -186,7 +189,7 @@ function renderHomeSystems(night){
 }
 
 const homeStories=[
- {id:'home-cases',label:'Кейси',url:'/cases',all:'Усі кейси',image:'case-direct-booking-natural.jpg',alt:'Адміністраторка з нотатником розмовляє з гостею на рецепції',width:1200,height:800,items:[
+ {id:'home-cases',label:'Кейси',url:'/cases',all:'Усі кейси',image:'case-direct-booking-natural-vdalo.webp',alt:'Орися розмовляє з гостею Яриною біля стійки рецепції.',width:1200,height:800,items:[
   ['/cases/direct-bookings-calendar','Як глемпінг збирав прямі бронювання в одному календарі','Як команда перевірила шлях від гостьової заявки до запису в календарі.'],
   ['/cases/night-self-checkin-germany','Як готель організував пізні заїзди','Що підготувала команда, аби гості могли заселитися після закриття рецепції.']
  ]},
