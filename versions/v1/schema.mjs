@@ -167,6 +167,10 @@ export function applySitewideSchema(html, pathname, indexableRoutes) {
   if (author) webpage.mainEntity = { '@id': author['@id'] };
   const cityDirectory = visibleCityDirectory(html, pathname);
   if (cityDirectory) webpage.mainEntity = { '@id': cityDirectory['@id'] };
+  if (breadcrumb) {
+    breadcrumb['@id'] = `${canonical}#breadcrumb`;
+    webpage.breadcrumb = { '@id': breadcrumb['@id'] };
+  }
   if (servicePages.has(pathname)) {
     const serviceId = `${canonical}#service`;
     webpage.mainEntity = { '@id': serviceId };

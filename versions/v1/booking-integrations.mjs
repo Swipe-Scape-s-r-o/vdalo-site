@@ -49,6 +49,7 @@ export const bookingIntegrationPages = {
     </section>`
   },
   '/integrations/hotels24': {
+    breadcrumbLabel:'Hotels24.ua',
     eyebrow:'VDALO / УКРАЇНСЬКІ КАНАЛИ',
     title:'Інтеграція Hotels24.ua з Channel Manager | VDALO',
     description:'Підключіть Hotels24.ua до Channel Manager VDALO. Звірте передавання цін і доступності та надходження нового бронювання в календар PMS.',
