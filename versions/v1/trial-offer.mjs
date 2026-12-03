@@ -52,7 +52,7 @@ function renderSiteContact() {
   `<img alt="" decoding="async" hidden data-holiday-sprite="${pose}" data-src="/v1${assetUrl(`vdalo-holiday-${asset}.webp`)}">`
  ).join('');
  return `<div class="site-contact-widget" data-site-contact hidden>
- <div class="site-contact-holiday" data-contact-holiday aria-hidden="true" hidden>${holidaySprites}</div>
+ <div class="site-contact-holiday" data-contact-holiday aria-hidden="true" hidden>${holidaySprites}<span class="site-contact-holiday-bubble">Ні, ні, ні…</span></div>
  <details>
  <summary aria-label="Подарунки VDALO" title="Подарунки VDALO">
  <span class="site-contact-gift-art" aria-hidden="true">

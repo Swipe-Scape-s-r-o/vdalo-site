@@ -47,10 +47,12 @@ test('all 70 complete revisions render with one H1, matching metadata and preser
 test('every existing form preserves its action, fields, required constraints and submit controls',async()=>{
  for(const page of preparedPages){
   const {html}=await rendered(page.route);
-  // The trial invitation, gift wheel and new calculator are additive. Keep the
-  // original form contracts unchanged.
+  // Keep the original form contracts apart from intentionally added forms.
   const addedPricingForms=['data-price-selection','data-price-request'];
-  const withoutOffer=editElements(withoutSiteOffer(html),node=>node.tag==='form'&&addedPricingForms.some(attribute=>Object.hasOwn(node.attrs,attribute)),()=>'');
+  const withoutOffer=editElements(withoutSiteOffer(html),node=>node.tag==='form'&&(
+   addedPricingForms.some(attribute=>Object.hasOwn(node.attrs,attribute))||
+   (page.route==='/'&&node.attrs['data-form-variant']==='homepage-faq')
+  ),()=>'');
   if(page.route==='/tourist-tax/'){
    const nodes=elements(withoutOffer);
    const form=nodes.find(node=>node.tag==='form'&&node.attrs.id==='tourist-tax-calculator');

@@ -39,6 +39,7 @@ body:has(#home-trial-offer[open]){overflow:hidden}
  --contact-right:max(20px,env(safe-area-inset-right));
  --gift-arrival-duration:1750ms;
  --gift-reach-duration:1850ms;
+ --gift-wag-duration:1350ms;
  position:fixed;
  z-index:30;
  inset:auto var(--contact-right) max(20px,env(safe-area-inset-bottom)) auto;
@@ -49,7 +50,8 @@ body:has(#home-trial-offer[open]){overflow:hidden}
  font:500 14px/1.45 Inter,Arial,sans-serif;
 }
 .site-contact-widget *, .site-contact-widget { box-sizing:border-box }
-.site-contact-widget[hidden], .site-contact-widget [hidden], body.has-cookie-banner .site-contact-widget { display:none!important }
+.site-contact-widget[hidden], .site-contact-widget [hidden], body.has-cookie-banner .site-contact-widget,
+body[data-contact-faq-visible] .site-contact-widget { display:none!important }
 .site-contact-widget details { position:relative;z-index:1 }
 .site-contact-widget summary {
  display:grid;
@@ -122,7 +124,39 @@ body[data-contact-calendar-visible] .site-contact-widget:not([data-holiday-motio
 .site-contact-holiday [data-holiday-sprite="wag"] {
  bottom:43px;
  transform-origin:82% 84%;
- animation:vdalo-holiday-wag 1350ms ease-in-out both;
+ animation:vdalo-holiday-wag var(--gift-wag-duration) ease-in-out both;
+}
+.site-contact-holiday-bubble {
+ position:absolute;
+ top:8px;
+ right:calc(var(--contact-right) + 52px);
+ display:none;
+ padding:5px 10px;
+ border:1px solid #e8cdda;
+ border-radius:12px;
+ background:#fff7fb;
+ color:#39233e;
+ box-shadow:0 2px 6px #27122220;
+ font-size:13px;
+ font-weight:700;
+ line-height:1.35;
+ white-space:nowrap;
+}
+.site-contact-holiday-bubble::after {
+ content:"";
+ position:absolute;
+ right:14px;
+ bottom:-5px;
+ width:8px;
+ height:8px;
+ border-right:inherit;
+ border-bottom:inherit;
+ background:inherit;
+ transform:rotate(45deg);
+}
+.site-contact-widget[data-holiday-motion="wag"] .site-contact-holiday-bubble {
+ display:block;
+ animation:vdalo-holiday-bubble var(--gift-wag-duration) ease-out both;
 }
 .site-contact-widget[data-holiday-motion="arrival"] .site-contact-gift-art {
  animation:vdalo-holiday-place var(--gift-arrival-duration) ease-out both;
@@ -167,6 +201,10 @@ body[data-contact-calendar-visible] .site-contact-widget:not([data-holiday-motio
  27%,66% { transform:translateX(0) rotate(-8deg) }
  40%,76% { transform:translateX(2%) rotate(9deg) }
  53% { transform:translateX(0) rotate(-9deg) }
+}
+@keyframes vdalo-holiday-bubble {
+ 0%,17%,95%,100% { opacity:0;transform:translateY(3px) }
+ 28%,77% { opacity:1;transform:none }
 }
 @media(prefers-reduced-motion:reduce) {
  .site-contact-holiday { display:none }

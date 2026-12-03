@@ -156,7 +156,7 @@
  if(contactReady&&contact)contact.hidden=false;
  let finished=seen(),elapsed=savedTime(),activeFrom=document.hidden?null:performance.now(),timer,contactTimer;
  let contactShownAt=-Infinity;
- let holidayTimer,hoverTimer,holidayRequest=0;
+ let holidayTimer,hoverTimer,holidayRequest=0,nearGift=false;
  const activeTime=()=>Math.min(trialDelay,elapsed+(activeFrom===null?0:performance.now()-activeFrom));
  const checkpoint=()=>{
   elapsed=activeTime();activeFrom=null;
@@ -164,6 +164,7 @@
   clearTimeout(timer);
   clearTimeout(contactTimer);
   clearTimeout(holidayTimer);
+  nearGift=false;
   stopHoliday();
  };
  const stop=()=>{finished=true;clearTimeout(timer);session.set(sessionKey,'seen');};
@@ -171,7 +172,7 @@
  const hasOpenLayer=()=>document.querySelector('dialog[open],#navigation.open,#navigation details[open],.modal.open,.modal.is-open,.cookie-consent:not([hidden])');
  const isBlocked=()=>{
   const editing=document.activeElement?.matches('input,textarea,select,[contenteditable="true"]');
-  const blocked=hasOpenLayer();
+  const blocked=hasOpenLayer()||document.querySelector('body[data-contact-faq-visible],#ask-vdalo[open]:focus-within');
   const interactiveVisible=interactive.some(element=>{
    const rect=element.getBoundingClientRect();
    return rect.height>0&&rect.bottom>0&&rect.top<window.innerHeight;
@@ -184,12 +185,12 @@
   holidayRequest++;
   delete contact.dataset.holidayMotion;
   holiday.hidden=true;
-  for(const sprite of holiday.children)sprite.hidden=true;
+  for(const sprite of holiday.querySelectorAll('[data-holiday-sprite]'))sprite.hidden=true;
  };
  const canAnimateHoliday=pose=>holiday&&!reducedMotion.matches&&!contact.hidden&&!document.hidden
   &&contact.getClientRects().length&&(pose==='wag'
-   ?launcher.matches(':hover')&&!contactMenu.open&&!hasOpenLayer()
-   :!isBlocked()&&!contact.contains(document.activeElement)&&!contact.matches(':hover'));
+   ?nearGift&&!contactMenu.open&&!hasOpenLayer()
+   :!nearGift&&!isBlocked()&&!contact.contains(document.activeElement)&&!contact.matches(':hover'));
  const playHoliday=async pose=>{
   if(!canAnimateHoliday(pose))return;
   stopHoliday();
@@ -204,25 +205,53 @@
  };
  if(holiday){
   holiday.addEventListener('animationend',event=>{
-   if(event.target.dataset.holidaySprite===contact.dataset.holidayMotion)stopHoliday();
+   const pose=event.target.dataset.holidaySprite;
+   if(pose&&pose===contact.dataset.holidayMotion)stopHoliday();
   });
-  launcher.addEventListener('pointerenter',event=>{
-   if(event.pointerType!=='mouse'||!canAnimateHoliday('wag')||contact.dataset.holidayMotion==='wag')return;
+  const updateGiftProximity=near=>{
+   if(near===nearGift)return;
+   nearGift=near;
+   clearTimeout(hoverTimer);
+   if(!near){
+    if(!contact.dataset.holidayMotion)holidayRequest++;
+    return;
+   }
+   if(!canAnimateHoliday('wag')||contact.dataset.holidayMotion==='wag')return;
    hoverTimer=setTimeout(()=>{
     if(!canAnimateHoliday('wag'))return;
     clearTimeout(holidayTimer);
     void playHoliday('wag');
    },120);
-  });
-  launcher.addEventListener('pointerleave',()=>{
-   clearTimeout(hoverTimer);
-   if(!contact.dataset.holidayMotion)holidayRequest++;
-  });
+  };
+  document.addEventListener('pointermove',event=>{
+   if(event.pointerType!=='mouse'||contact.hidden||reducedMotion.matches)return;
+   const margin=14;
+   const {left,right,top,bottom,width}=launcher.getBoundingClientRect();
+   updateGiftProximity(width>0&&event.clientX>=left-margin&&event.clientX<=right+margin
+    &&event.clientY>=top-margin&&event.clientY<=bottom+margin);
+  },{passive:true});
+  document.documentElement.addEventListener('pointerleave',()=>updateGiftProximity(false));
   contact.addEventListener('focusin',()=>{
    clearTimeout(holidayTimer);
    stopHoliday();
   });
-  reducedMotion.addEventListener('change',stopHoliday);
+  reducedMotion.addEventListener('change',()=>{
+   updateGiftProximity(false);
+   stopHoliday();
+  });
+ }
+ const faqForm=document.querySelector('#ask-vdalo .home-faq-question-body');
+ if(contactMenu&&faqForm&&'IntersectionObserver' in window){
+  new IntersectionObserver(([entry])=>{
+   const visible=entry.isIntersecting&&entry.intersectionRect.height>0;
+   document.body.toggleAttribute('data-contact-faq-visible',visible);
+   if(visible){
+    contactMenu.open=false;
+    clearTimeout(holidayTimer);
+    nearGift=false;
+    stopHoliday();
+   }
+  }).observe(faqForm);
  }
  const attempt=()=>{
   if(finished||document.hidden)return;

@@ -25,6 +25,40 @@ const questions=[
  ['Що з туристичним збором і локальними інструментами?','VDALO розраховує туристичний збір за ставками й правилами, які налаштував ваш об’єкт. Звітність до ДПС подає відповідальний працівник. ПРРО та інтеграція з Дією в розробці. Статуси інших функцій є в <a href="/hotel-pms-modules">каталозі модулів</a>.'],
 ];
 
+function homeFaq(){
+ return `<section class="home-section home-faq" id="faq" aria-labelledby="home-faq-title">
+ <div class="home-wrap">
+  <div class="home-faq-intro">
+   <h2 id="home-faq-title">Відповідаємо на ваші запитання</h2>
+   ${picture('hero-hotel.webp','Затишний готельний номер у вечірньому світлі','width="1122" height="1402"')}
+  </div>
+  <div class="home-faq-content">
+   <div class="home-faq-list">${questions.map(([question,answer])=>`<details data-faq><summary>${question}<span class="home-faq-toggle" aria-hidden="true"></span></summary><p>${answer}</p></details>`).join('')}</div>
+   <details class="home-faq-question" id="ask-vdalo">
+    <summary>
+     <span class="home-faq-question-copy"><strong>Не знайшли відповіді?</strong><span>Напишіть, що хочете уточнити. Відповімо телефоном.</span></span>
+     <span class="home-faq-question-action"><span>Поставити запитання</span>${icon('arrow')}</span>
+    </summary>
+    <div class="home-faq-question-body">
+     <form data-kind="contact" data-form-variant="homepage-faq" data-location="home-faq" method="post" action="/api/leads/audit" data-clarity-mask="true" novalidate>
+      <div class="field"><label for="home-faq-pain">Ваше запитання</label><textarea id="home-faq-pain" name="pain" rows="3" maxlength="970" required aria-describedby="home-faq-pain-error"></textarea><span class="field-error" id="home-faq-pain-error"></span></div>
+      <div class="home-faq-fields">
+       <div class="field"><label for="home-faq-name">Ім’я</label><input id="home-faq-name" name="name" autocomplete="name" required minlength="2" maxlength="100" aria-describedby="home-faq-name-error"><span class="field-error" id="home-faq-name-error"></span></div>
+       <div class="field"><label for="home-faq-phone">Телефон</label><input id="home-faq-phone" name="contact" type="tel" autocomplete="tel" maxlength="40" placeholder="+380 00 000 00 00" required aria-describedby="home-faq-contact-error"><span class="field-error" id="home-faq-contact-error"></span></div>
+      </div>
+      <div class="honey" aria-hidden="true"><label for="home-faq-website">Вебсайт</label><input id="home-faq-website" name="website" tabindex="-1" autocomplete="off"></div>
+      <div class="consent-field"><label><input type="checkbox" name="consent" required aria-describedby="home-faq-consent-error"><span>Погоджуюся на обробку контактів для відповіді на запитання. <a href="/privacy" target="_blank" rel="noopener">Політика конфіденційності</a>.</span></label><span class="field-error" id="home-faq-consent-error"></span></div>
+      <p class="form-status" role="status"></p>
+      <button type="submit" class="home-button" data-label="Надіслати запитання">Надіслати запитання</button>
+     </form>
+     <div class="form-success" hidden tabindex="-1"><strong>Запитання отримали</strong><p>Зателефонуємо на вказаний номер і відповімо.</p></div>
+    </div>
+   </details>
+  </div>
+ </div>
+ </section>`;
+}
+
 function homeCalendar(){
  return `<section class="home-section home-calendar" id="pms" aria-labelledby="home-calendar-title" tabindex="-1">
   <div class="home-wrap home-calendar-layout">
@@ -299,7 +333,7 @@ export function renderHomepage({featureVisual,night}){
  ${start()}
  ${restoreSection(blocks.founder,'Усе почалося з одного будиночка')}
  ${homeExperience()}
- <section class="home-section home-faq" id="faq" aria-labelledby="home-faq-title"><div class="home-wrap"><div><h2 id="home-faq-title">Відповідаємо на ваші запитання</h2>${picture('hero-hotel.webp','Затишний готельний номер у вечірньому світлі','width="1122" height="1402"')}</div><div class="home-faq-list">${questions.map(([q,a])=>`<details data-faq><summary>${q}${icon('arrow')}</summary><p>${a}</p></details>`).join('')}</div></div></section>
+ ${homeFaq()}
  ${renderHomepageGuide(request)}
  <section class="home-close" id="audit" aria-labelledby="home-close-title"><div class="home-wrap"><div><h2 id="home-close-title">Почніть роботу у VDALO</h2><p>Перевірте VDALO на сценарії з вашого найзавантаженішого дня. Наприклад, змініть час заїзду в тестовому бронюванні й подивіться, що побачить наступна зміна.</p></div><div class="home-close-actions"><a class="home-button" href="${signupHref('home_final')}">Спробувати на 14 днів безкоштовно ${icon('arrow')}</a>${request('final','home-close-demo')}</div></div></section>
 </div>`;
