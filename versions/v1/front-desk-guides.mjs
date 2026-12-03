@@ -65,8 +65,8 @@ const definitions=[
   title:'Як готелю продавати проживання компаніям | VDALO',
   headline:'Як готелю продавати проживання компаніям',
   description:'Знайдіть корпоративних клієнтів, підготуйте пропозицію на відрядження й погодьте повторні заїзди. Приклад листа для координатора поїздок.',
-  image:'/assets/article-direct-booking.jpg',imageWidth:1536,imageHeight:1024,
-  imageAlt:'Ноутбук із календарем бронювань на стійці готелю',
+  image:'/assets/hotel-corporate-sales-pms-vdalo.webp',imageWidth:1536,imageHeight:1024,
+  imageAlt:'Календар бронювань VDALO PMS на ноутбуці біля стійки готелю',
   authorSlug:'kostiantyn-tripailo',topic:'Продажі готелю',
   file:'hotel-corporate-sales.md',
   action:['/hotel-finance','Переглянути фінансовий облік у VDALO']
@@ -76,8 +76,8 @@ const definitions=[
   title:'Як готелю зібрати набір каналів продажу | VDALO',
   headline:'Як готелю зібрати набір каналів продажу',
   description:'Зіставте OTA, сайт, телефон, агентства й корпоративні договори. Два приклади розподілу номероночей для міського готелю та глемпінгу.',
-  image:'/assets/article-channel-manager-sync.webp',
-  imageAlt:'На екрані ноутбука два календарі бронювань зі знаком синхронізації',
+  image:'/assets/hotel-channel-mix-pms-vdalo.webp',
+  imageAlt:'Список бронювань VDALO PMS із джерелами на ноутбуці та картка бронювання Booking.com на телефоні',
   authorSlug:'kostiantyn-tripailo',topic:'Продажі готелю',
   file:'hotel-channel-mix.md',
   action:['/tools/direct-booking-cost-calculator/','Порахувати витрати за каналом']
@@ -98,8 +98,8 @@ const definitions=[
   title:'MinLOS, CTA і CTD на календарі готелю | VDALO',
   headline:'MinLOS, CTA і CTD на календарі готелю',
   description:'Розберіть мінімальну тривалість, закриття заїзду й виїзду на чотирьох запитах. Перевірте доступність до та після зміни правил.',
-  image:'/assets/blog-channel-sync-natural-vdalo.webp',
-  imageAlt:'Дарина звіряє дати в календарі на ноутбуці й телефоні.',
+  image:'/assets/hotel-rate-restrictions-pms-vdalo.webp',
+  imageAlt:'Дарина звіряє ціни в календарі VDALO PMS на ноутбуці та дати бронювання на телефоні.',
   topic:'Ціни й тарифи готелю',
   file:'hotel-rate-restrictions.md',
   action:['/hotel-revenue-management','Переглянути керування цінами VDALO']
@@ -208,8 +208,8 @@ const definitions=[
   title:'Корпоративні тарифи й бронювання готелю | VDALO',
   headline:'Як вести корпоративні тарифи та бронювання компаній',
   description:'Складіть картку корпоративних умов для рецепції. Приклад ціни, квоти, платника й погодження додаткового номера.',
-  image:'/assets/article-pms-migration.jpg',imageWidth:1536,imageHeight:1024,
-  imageAlt:'Відкрита таблиця на ноутбуці поруч із записами на столі в готелі',
+  image:'/assets/hotel-corporate-rates-pms-vdalo.webp',imageWidth:1536,imageHeight:1024,
+  imageAlt:'Фінанси бронювання у VDALO PMS на ноутбуці з нарахованою сумою, оплатою та залишком',
   authorSlug:'kostiantyn-tripailo',topic:'Продажі готелю',
   file:'hotel-corporate-rates.md',
   action:['/hotel-finance','Переглянути фінансовий облік готелю']
