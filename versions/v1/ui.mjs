@@ -11,6 +11,7 @@ export const glyphs={
  mail:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
  housekeeping:'<path d="m4 20 7-7m0-10v7l8 8M6 18l3 3 4-4m-1-7 5-5m-1-1 5 5m-6 5 5 5"/>',
  receipt:'<path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM8 7h8m-8 4h8m-8 4h4"/>',
+ tag:'<path d="M3 4h9l9 9-8 8-10-9z"/><circle cx="7.5" cy="8" r="1"/>',
  energy:'<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>',
  globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
  guest:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/>',

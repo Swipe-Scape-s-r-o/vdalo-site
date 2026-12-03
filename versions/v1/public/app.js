@@ -292,14 +292,14 @@ function showErrors(form,errors) {
   form.elements[first].focus();
  }
 }
-async function submitLead(kind,data) {
+async function submitLead(kind,data,endpoint) {
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),15000);
  try {
   const route=kind==='contact'?'audit':kind;
-  const response=await fetch(`/api/leads/${route}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,form_kind:kind}),signal:controller.signal});
+  const response=await fetch(endpoint||`/api/leads/${route}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,form_kind:kind}),signal:controller.signal});
   const result=await response.json();
-  if(!response.ok || result.ok!==true) { const error=new Error(result.message||'Не вдалося надіслати запит. Спробуйте ще раз.');error.fields=result.errors;throw error; }
+  if(!response.ok || result.ok!==true) { const error=new Error(result.message||'Не вдалося надіслати запит. Спробуйте ще раз.');error.fields=result.errors;error.code=result.code;throw error; }
   return result;
  } finally {clearTimeout(timer);}
 }
@@ -333,7 +333,9 @@ document.querySelectorAll('form[data-kind]').forEach(form=>{
   if(Object.keys(errors).length) {track(`${kind}_form_submit_error`,{...eventContext,reason:'validation'});return;}
   submit.disabled=true;submit.textContent='Надсилаємо…';form.setAttribute('aria-busy','true');
   try {
-   const result=await(kind==='trial'?submitTrialLead(data):submitAuditLead(data,kind));
+   const gift=kind==='contact'&&form.dataset.formVariant==='gift-wheel';
+   const result=await(gift?submitLead(kind,data,'/api/gifts/claim'):kind==='trial'?submitTrialLead(data):submitAuditLead(data,kind));
+   if(gift&&result.confirmation!=='/gift-confirmation')throw new Error('Не вдалося підтвердити отримання заявки. Спробуйте ще раз.');
    track(`${kind}_form_submit_success`,{...eventContext,lead_id:result.leadId});
    if(kind==='trial')try{sessionStorage.removeItem('vdalo-quiz-context');}catch{}
    form.hidden=true;
@@ -343,6 +345,7 @@ document.querySelectorAll('form[data-kind]').forEach(form=>{
    success.focus();
   } catch(error) {
    if(error.fields) showErrors(form,error.fields);
+   if(error.code==='gift_draw_changed')form.dispatchEvent(new CustomEvent('vdalo:gift-refresh',{bubbles:true,detail:error.message}));
    status.textContent=error.name==='AbortError'?'Відповідь затримується. Не вдалося підтвердити отримання заявки. Спробуйте пізніше.':error.message==='Failed to fetch'?'Немає зв’язку із сервером. Перевірте інтернет і спробуйте ще раз.':error.message;
    track(`${kind}_form_submit_error`,{...eventContext,reason:error.fields?'validation':'delivery'});
   } finally {submit.disabled=false;submit.textContent=submit.dataset.label;form.removeAttribute('aria-busy');}

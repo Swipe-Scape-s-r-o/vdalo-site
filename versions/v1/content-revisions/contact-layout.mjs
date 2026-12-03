@@ -2,8 +2,9 @@ import {icon} from '../ui.mjs';
 import {seller} from '../legal.mjs';
 import {escapeHtml as e} from './html-fragments.mjs';
 
+export const telegramSupportUrl = 'https://t.me/vdalo_support';
 const channels = [
- {name:'Telegram', glyph:'message', detail:'Для коротких запитань і допомоги з PMS.', href:'https://t.me/vdalo_support', action:'Написати в Telegram'},
+ {name:'Telegram', glyph:'message', detail:'Для коротких запитань і допомоги з PMS.', href:telegramSupportUrl, action:'Написати в Telegram'},
  {name:'Телефон', glyph:'phone', detail:'Для питань, які зручніше обговорити голосом.', href:`tel:${seller.phoneLink}`, action:seller.phone},
  {name:'Електронна пошта', glyph:'mail', detail:'Для деталей щодо підключення, підписки чи замовлення.', href:'mailto:info@vdalo.tech', action:'info@vdalo.tech'},
 ];

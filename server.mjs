@@ -32,6 +32,8 @@ import {otaPayoutWorkbook,otaPayoutWorkbookRoute} from './versions/v1/ota-payout
 import {hotelExportPreviewRoute,hotelExportSample,hotelExportSampleFile} from './versions/v1/data-management-previews.mjs';
 import {homeCssBundle,siteCssBundle,assetVersion,canonicalFontFaces} from './versions/v1/assets.mjs';
 import {withSiteTrialOffer} from './versions/v1/trial-offer.mjs';
+import {giftRulesPath,giftConfirmationPath} from './versions/v1/gift-campaign.mjs';
+import {handleGiftRequest} from './versions/v1/gift-claims.mjs';
 import {renderOfferPage,renderRefundPage} from './versions/v1/legal.mjs';
 import {renderAuthorPage,renderKostiantynAuthorPage,renderAuthorsDirectory,renderEditorialColumnPage} from './versions/v1/author-page.mjs';
 import {editorialColumns} from './versions/v1/editorial-columns.mjs';
@@ -219,6 +221,7 @@ const server=http.createServer(async(req,res)=>{
   if(pathname==='/api/funnel/leads')return await handleFunnelLead(req,res);
   if(pathname==='/api/funnels/top5')return await handleTop5Lead(req,res);
   if(pathname==='/api/tools/pms-report')return await handlePmsReport(req,res);
+  if(pathname===giftRulesPath||pathname===giftConfirmationPath||pathname==='/api/gifts/draw'||pathname==='/api/gifts/claim')return await handleGiftRequest(req,res,pathname);
   if(req.method==='POST' && /^\/api\/leads\/(trial|audit)$/.test(pathname))return leadServer.emit('request',req,res);
   if(!['GET','HEAD'].includes(req.method))return send(res,405,'Метод недоступний.','text/plain; charset=utf-8');
   if(pathname==='/google143cc4b428e7dc07.html'){
