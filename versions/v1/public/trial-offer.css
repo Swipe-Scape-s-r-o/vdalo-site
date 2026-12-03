@@ -152,6 +152,7 @@ body:has(#site-gift-wheel[open]) { overflow:hidden }
  left:calc(50% + sin(var(--gift-segment-angle)) * 31.8%);
  top:calc(50% - cos(var(--gift-segment-angle)) * 31.8%);
  display:grid;
+ grid-template-columns:minmax(0,1fr);
  justify-items:center;
  gap:2px;
  width:27%;
