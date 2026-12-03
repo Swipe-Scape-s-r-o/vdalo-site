@@ -82,13 +82,19 @@ test('ordinary pages share one initially hidden gift widget with the Telegram co
  }
 });
 
-test('gift form keeps prizes out of the wheel and lists them only in the rules',async()=>{
+test('gift wheel names all six prizes without exposing draw probabilities',async()=>{
  const {html}=await renderRouteForReview('/');
  const wheel=html.match(/<dialog id="site-gift-wheel"[\s\S]*?<\/dialog>/)?.[0]??'';
  assert.equal((wheel.match(/class="gift-wheel-segment"/g)||[]).length,6);
  assert.match(wheel,/data-kind="contact" data-form-variant="gift-wheel"[^>]*action="\/api\/gifts\/claim"/);
  assert.match(wheel,/name="consent" required/);
- assert.doesNotMatch(wheel,/Знижка 16%|Персональна гостьова сторінка|Що може випасти|gift-prize-list|data-gift-id/);
+ const labels=[...wheel.matchAll(/class="gift-wheel-segment">[\s\S]*?<strong>([^<]+)<\/strong><small>([^<]+)<\/small>/g)];
+ assert.deepEqual(labels.map(([,title,detail])=>[title,detail]),[
+  ['Базова PMS','1 місяць'],['Сайт + бронювання','1 місяць'],['Гостьова сторінка','1 місяць'],
+  ['Консультація','Шлях гостя'],['−7%','Базова PMS'],['−16%','Базова PMS']
+ ]);
+ assert.match(wheel,/role="img" aria-label="Можливі подарунки\./);
+ assert.doesNotMatch(wheel,/Що може випасти|gift-prize-list|data-gift-id/);
  assert.match(wheel,/href="\/gift-rules"/);
  const rules=await renderRouteForReview('/gift-rules');
  assert.equal(rules.status,200);

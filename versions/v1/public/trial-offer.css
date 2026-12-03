@@ -152,14 +152,15 @@ body:has(#site-gift-wheel[open]) { overflow:hidden }
  left:calc(50% + sin(var(--gift-segment-angle)) * 31.8%);
  top:calc(50% - cos(var(--gift-segment-angle)) * 31.8%);
  display:grid;
- place-items:center;
- width:45px;
- height:45px;
- border-radius:50%;
- background:#fff9fc60;
+ justify-items:center;
+ gap:2px;
+ width:27%;
+ font:650 clamp(10px,2.9vw,13px)/1.12 Inter,Arial,sans-serif;
+ text-align:center;
  transform:translate(-50%,-50%);
 }
-.gift-wheel-segment .ui-icon { width:24px;height:24px }
+.gift-wheel-segment .ui-icon { width:20px;height:20px }
+.gift-wheel-segment small { font-size:.92em }
 .gift-wheel-segment:nth-child(1) { --gift-segment-angle:0deg }
 .gift-wheel-segment:nth-child(2) { --gift-segment-angle:60deg }
 .gift-wheel-segment:nth-child(3) { --gift-segment-angle:120deg }
@@ -204,8 +205,7 @@ body:has(#site-gift-wheel[open]) { overflow:hidden }
  .site-gift-dialog h2 { font-size:29px }
  .gift-wheel-area { margin-top:18px }
  .gift-wheel-wrap { width:min(100%,296px) }
- .gift-wheel-segment { width:38px;height:38px }
- .gift-wheel-segment .ui-icon { width:21px;height:21px }
+ .gift-wheel-segment .ui-icon { width:17px;height:17px }
  .gift-wheel-hub { width:36px;height:36px;font-size:19px }
 }
 @media(max-width:767px) {

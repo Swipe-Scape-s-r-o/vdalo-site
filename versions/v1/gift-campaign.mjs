@@ -2,12 +2,30 @@ import { assetUrl, assetVersion } from './assets.mjs';
 import { icon } from './ui.mjs';
 
 export const giftPrizes = [
- { id: 'pms-month', icon: 'calendar', title: 'Базова PMS у подарунок', detail: '1 місяць · кількість номерів без обмежень', notification: 'базова PMS на місяць', chance: 6 },
- { id: 'direct-booking', icon: 'website', title: 'Сайт і модуль прямих бронювань', detail: '1 місяць безкоштовно', notification: 'сайт і прямі бронювання', chance: 3 },
- { id: 'guest-page', icon: 'guest', title: 'Персональна гостьова сторінка', detail: '1 місяць безкоштовно', notification: 'гостьова сторінка на місяць', chance: 9 },
- { id: 'guest-journey', icon: 'handoff', title: 'Консультація щодо шляху гостя', detail: 'Розберемо сценарій вашого об’єкта', notification: 'консультація щодо шляху гостя', chance: 17 },
- { id: 'pms-7', icon: 'tag', title: 'Знижка 7% на базову PMS', detail: 'На 1 платний місяць', notification: 'знижка 7% на базову PMS', chance: 40 },
- { id: 'pms-16', icon: 'tag', title: 'Знижка 16% на базову PMS', detail: 'На 1 платний місяць', notification: 'знижка 16% на базову PMS', chance: 25 }
+ {
+  id: 'pms-month', icon: 'calendar', wheelTitle: 'Базова PMS', wheelDetail: '1 місяць',
+  title: 'Базова PMS у подарунок', detail: '1 місяць · кількість номерів без обмежень', notification: 'базова PMS на місяць', chance: 6
+ },
+ {
+  id: 'direct-booking', icon: 'website', wheelTitle: 'Сайт + бронювання', wheelDetail: '1 місяць',
+  title: 'Сайт і модуль прямих бронювань', detail: '1 місяць безкоштовно', notification: 'сайт і прямі бронювання', chance: 3
+ },
+ {
+  id: 'guest-page', icon: 'guest', wheelTitle: 'Гостьова сторінка', wheelDetail: '1 місяць',
+  title: 'Персональна гостьова сторінка', detail: '1 місяць безкоштовно', notification: 'гостьова сторінка на місяць', chance: 9
+ },
+ {
+  id: 'guest-journey', icon: 'handoff', wheelTitle: 'Консультація', wheelDetail: 'Шлях гостя',
+  title: 'Консультація щодо шляху гостя', detail: 'Розберемо сценарій вашого об’єкта', notification: 'консультація щодо шляху гостя', chance: 17
+ },
+ {
+  id: 'pms-7', icon: 'tag', wheelTitle: '−7%', wheelDetail: 'Базова PMS',
+  title: 'Знижка 7% на базову PMS', detail: 'На 1 платний місяць', notification: 'знижка 7% на базову PMS', chance: 40
+ },
+ {
+  id: 'pms-16', icon: 'tag', wheelTitle: '−16%', wheelDetail: 'Базова PMS',
+  title: 'Знижка 16% на базову PMS', detail: 'На 1 платний місяць', notification: 'знижка 16% на базову PMS', chance: 25
+ }
 ];
 
 export const giftRulesPath = '/gift-rules';
@@ -19,9 +37,12 @@ function prizeIcon(prize) {
 }
 
 export function renderGiftWheel() {
- return `<div class="gift-wheel-wrap" aria-hidden="true">
- <div class="gift-wheel">${giftPrizes.map(() => `<span class="gift-wheel-segment">${icon('gift')}</span>`).join('')}</div>
- <div class="gift-wheel-pointer"></div><div class="gift-wheel-hub">V</div>
+ const description = giftPrizes.map(prize => `${prize.title} · ${prize.detail}`).join('. ');
+ return `<div class="gift-wheel-wrap" role="img" aria-label="Можливі подарунки. ${description}">
+ <div class="gift-wheel" aria-hidden="true">${giftPrizes.map(prize => `<span class="gift-wheel-segment">
+ ${icon(prize.icon)}<strong>${prize.wheelTitle}</strong><small>${prize.wheelDetail}</small>
+ </span>`).join('')}</div>
+ <div class="gift-wheel-pointer" aria-hidden="true"></div><div class="gift-wheel-hub" aria-hidden="true">V</div>
  </div>`;
 }
 
