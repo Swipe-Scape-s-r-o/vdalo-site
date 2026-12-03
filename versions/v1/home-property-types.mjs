@@ -1,13 +1,12 @@
-import {assetUrl} from './assets.mjs';
 import {icon} from './ui.mjs';
 import {escapeHtml as e} from './content-revisions/html-fragments.mjs';
-import {propertyDirectoryPath,propertyTypes} from './property-types.mjs';
+import {propertyArtworkUrl,propertyDirectoryPath,propertyTypes} from './property-types.mjs';
 
 const sizes = '(max-width: 700px) calc(100vw - 40px), (max-width: 1320px) 51vw, 635px';
 const widths = [480, 768, 1200];
-const slides = propertyTypes.map(({key, label, alt, href}) => {
-  const image = width => `/v1${assetUrl(`home-property-${key}-${width}.webp`)}`;
-  return {label, alt, href, src: image(768), srcset: widths.map(width => `${image(width)} ${width}w`).join(', ')};
+const slides = propertyTypes.map(({singularLabel, artwork, alt, href}) => {
+  const image = width => propertyArtworkUrl(artwork, width);
+  return {label: singularLabel, alt, href, src: image(768), srcset: widths.map(width => `${image(width)} ${width}w`).join(', ')};
 });
 
 export const homeHeroImage = {...slides[0], sizes};
@@ -18,11 +17,9 @@ export function renderHomePropertyTypes() {
   return `<section class="home-hero-media home-properties" aria-label="Типи об’єктів гостинності" data-home-properties>
     <div class="home-properties-frame" data-property-frame><img src="${hero.src}" srcset="${hero.srcset}" sizes="${hero.sizes}" width="1200" height="800" alt="${e(hero.alt)}" fetchpriority="high" decoding="async"></div>
     <div class="home-properties-details">
-      <div class="home-properties-caption">
-        <a data-property-link href="${e(hero.href)}"><span>${e(hero.label)}</span> ${icon('arrow')}</a>
-        <span data-property-label hidden>${e(hero.label)}</span>
-        <a class="home-properties-all" href="${propertyDirectoryPath}">Усі типи об’єктів</a>
-      </div>
+      <a data-property-link href="${e(hero.href)}"><span>${e(hero.label)}</span> ${icon('arrow')}</a>
+      <span data-property-label hidden>${e(hero.label)}</span>
+      <a class="home-properties-all" href="${propertyDirectoryPath}">Усі типи об’єктів</a>
       <div class="home-properties-controls" data-property-controls hidden>
         <span class="home-properties-position" aria-hidden="true" data-property-position>1 / ${slides.length}</span>
         <button type="button" class="home-properties-previous" aria-label="Попередній тип об’єкта" data-property-step="-1">${icon('arrow')}</button>

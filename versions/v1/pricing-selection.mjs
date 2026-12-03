@@ -1,6 +1,6 @@
-import {assetUrl,assetVersion} from './assets.mjs';
+import {assetVersion} from './assets.mjs';
 import {escapeHtml as e} from './content-revisions/html-fragments.mjs';
-import {propertyTypes} from './property-types.mjs';
+import {propertyArtworkUrl,propertyTypes} from './property-types.mjs';
 import {pricingPropertyTypes,pricingQuantityLimit,pricing2027FreeCopy,pricing2027Groups,pricing2027Modules,pricing2027Presets,pricing2027Terms,pricingModuleListRate} from './public/pricing-2027-model.js';
 import {signupHref} from './signup-links.mjs';
 
@@ -8,15 +8,21 @@ export const pricingSelectionStyles = `<link rel="stylesheet" href="/v1/pricing-
 export const pricingSelectionAssets = `${pricingSelectionStyles}<script type="module" src="/v1/pricing-selection.js?v=${assetVersion('pricing-selection.js')}&amp;model=${assetVersion('pricing-2027-model.js')}"></script>`;
 
 const pricingTypesByKey = new Map(pricingPropertyTypes.map(type=>[type.key,type]));
+const fixedPricePeriod = `до ${pricing2027Terms.fixedUntil} включно`;
+
+function renderPriceGuarantee() {
+ return `<p class="price-guarantee"><strong>Гарантія ціни ${fixedPricePeriod}.</strong> Фіксуємо сьогоднішні ціни на базову PMS і платні модулі VDALO.</p>`;
+}
 
 function renderPropertyOptions() {
- return propertyTypes.filter(({key})=>pricingTypesByKey.has(key)).map(({key,label})=>{
+ return propertyTypes.filter(({key})=>pricingTypesByKey.has(key)).map(({key,singularLabel,artwork})=>{
   const {id}=pricingTypesByKey.get(key);
-  const image=width=>`/v1${assetUrl(`home-property-${key}-${width}.webp`)}`;
+  const smallImage=propertyArtworkUrl(artwork,480);
+  const largeImage=propertyArtworkUrl(artwork,768);
   return `<label class="price-property-card">
     <input type="radio" name="property" value="${id}" required>
-    <span class="price-property-media"><img src="${image(480)}" srcset="${image(480)} 480w, ${image(768)} 768w" sizes="(max-width: 640px) 44vw, (max-width: 999px) 30vw, 238px" width="768" height="512" alt="" loading="lazy" decoding="async"></span>
-    <span class="price-property-name">${e(label)}</span><span class="price-property-indicator" aria-hidden="true"></span>
+    <span class="price-property-media"><img src="${smallImage}" srcset="${smallImage} 480w, ${largeImage} 768w" sizes="(max-width: 640px) 44vw, (max-width: 999px) 30vw, 238px" width="768" height="512" alt="" loading="lazy" decoding="async"></span>
+    <span class="price-property-name">${e(singularLabel)}</span><span class="price-property-indicator" aria-hidden="true"></span>
    </label>`;
  }).join('');
 }
@@ -37,6 +43,7 @@ export function renderPricingSelection({home=false}={}) {
  const heading=home?'h2':'h1';
  return `<${heading} id="price-selection-title">${title}</${heading}>
   <p class="price-selection-intro">${e(home ? 'Оберіть тип об’єкта й кількість, щоб побачити базову ціну. Для 1–2 одиниць розміщення базова PMS безкоштовна. Потрібні платні модулі можна вибрати далі.' : pricing2027FreeCopy)}</p>
+  ${renderPriceGuarantee()}
   <form class="price-selection" action="/pricing#pricing-modules" method="get" data-price-selection>
    <fieldset class="price-property-picker">
     <legend>Яким об’єктом ви керуєте?</legend>
@@ -96,7 +103,7 @@ export function renderPricingModulesHandoff() {
      <span data-quote-total-label>Разом за місяць</span>
      <strong data-quote-total></strong>
     </div>
-    <p class="price-quote-note">Комісії провайдерів і додаткові роботи узгоджуються окремо.</p>
+    <p class="price-quote-note"><strong>Ціни VDALO зафіксовано ${fixedPricePeriod}.</strong> Комісії провайдерів і додаткові роботи узгоджуються окремо.</p>
     <div class="price-quote-request">
      <form data-price-request data-kind="contact" data-form-variant="pricing-connection" data-clarity-mask="true" method="post" action="/api/leads/audit" novalidate>
       <input type="hidden" name="property_type">
@@ -139,6 +146,7 @@ export function renderPricingModulesHandoff() {
 export function render2027ModuleCatalog() {
  return `<div class="price-public-catalog" id="catalog-pricing-2027">
   <p>${e(pricing2027FreeCopy)}</p>
+  ${renderPriceGuarantee()}
   ${Object.entries(pricing2027Groups).map(([group,label])=>`<h3>${e(label)}</h3><dl>${pricing2027Modules.filter(item=>item.group===group).map(module=>`<div><dt><a href="${module.href}">${e(module.name)}</a></dt><dd>${e(pricingModuleListRate(module))}${module.status?`<small>${e(module.status)}</small>`:''}</dd></div>`).join('')}</dl>`).join('')}
   <p><a class="button" href="/pricing#pricing-calculator">Розрахувати вартість для свого об’єкта</a></p>
  </div>`;

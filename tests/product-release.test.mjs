@@ -215,6 +215,10 @@ test('integration and hotel operations pages keep their catalog and handoff path
   assert.match(partners, /href="\/integrations#data-export"/);
   assert.match(home, /href="\/integrations#developer-api"/);
   assert.match(partners, /href="\/integrations#developer-api">Доступ до API надаємо за запитом/);
+  assert.match(partners, /30–50% з кожної оплати за VDALO[\s\S]*поки залучений вами клієнт користується системою/);
+  assert.match(partners, /<time datetime="2027-12-31">31 грудня 2027 року<\/time> включно/);
+  assert.match(partners, /Безкоштовне впровадження під ключ для ваших клієнтів[\s\S]*великих об’єктів зі складною структурою/);
+  assert.match(partners, /Реклама послуг партнера[\s\S]*Контакти на сайті VDALO[\s\S]*Спільний контент[\s\S]*Спільні продукти/);
   assert.match(operations, /href="#operations-handoff"[\s\S]*id="operations-handoff"/);
   assert.match(operations, /id="downtime-reception-workflow"[\s\S]*Аварійний стіл[\s\S]*від учора до 14 днів наперед[\s\S]*найближчі 24 години[\s\S]*Зміна або скасування бронювання[\s\S]*Рішення приймає працівник/);
   assert.match(modules, /<h3>Незламність<\/h3><p>[^<]+<\/p><a href="\/?hotel-operations#downtime-reception-workflow"/);

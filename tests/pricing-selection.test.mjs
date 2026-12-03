@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {basePmsMonthly, pricingEstimate, pricingPropertyTypes, readPricingQuantity, pricing2027Quote} from '../versions/v1/public/pricing-2027-model.js';
 import {propertyTypes} from '../versions/v1/property-types.mjs';
-import {elements,hasClass} from '../versions/v1/content-revisions/html-fragments.mjs';
+import {elements,hasClass,inner,textOf} from '../versions/v1/content-revisions/html-fragments.mjs';
 import {renderRouteForReview} from '../scripts/review-render.mjs';
 
 test('2027 base PMS uses the free threshold and applies progressive pricing at each tier', ()=>{
@@ -26,6 +26,9 @@ test('mixed allocations and individual estimates use the correct unit counts', (
 });
 
 test('home and pricing expose one photo-based selector and keep the live checkout outside it', async()=>{
+ const labels=['Апарт-готель','Готель','База відпочинку','Котедж або будиночок','Садиба',
+  'Апартамент','Глемпінг','Кемпінг','Курортний комплекс','Хостел'];
+ let carouselSources;
  for (const route of ['/','/pricing']){
   const {status,html}=await renderRouteForReview(route);
   assert.equal(status,200);
@@ -41,6 +44,14 @@ test('home and pricing expose one photo-based selector and keep the live checkou
   const cards=nodes.filter(node=>hasClass(node,'price-property-card'));
   assert.equal(cards.length,10,route);
   assert.ok(cards.every(card=>card.parent===grid),route);
+  const names=nodes.filter(node=>node.start>grid.start&&node.end<grid.end&&hasClass(node,'price-property-name'));
+  assert.deepEqual(names.map(node=>textOf(inner(html,node))),labels,route);
+  if(route==='/'){
+   const slides=JSON.parse(html.match(/<script type="application\/json" data-property-slides>([\s\S]*?)<\/script>/)[1]);
+   carouselSources=slides.map(slide=>slide.srcset.split(', ').slice(0,2).join(', '));
+  }
+  const images=nodes.filter(node=>node.start>grid.start&&node.end<grid.end&&node.tag==='img');
+  assert.deepEqual(images.map(image=>image.attrs.srcset),carouselSources,route);
   assert.ok(!nodes.some(node=>node.tag==='details'&&node.start>form.start&&node.end<form.end),route);
   const checkout=nodes.find(node=>node.tag==='form'&&node.attrs.id==='checkout-form');
   assert.ok(checkout.start>form.end,route);
@@ -99,6 +110,7 @@ test('2027 quotes charge addons for a single Free unit and include Channel Manag
 test('public pricing surfaces expose the 2027 rule while the old payment contract remains isolated', async()=>{
  const [home, pricing, catalog, free] = await Promise.all(['/', '/pricing','/hotel-pms-modules','/free?v=d'].map(path=>renderRouteForReview(path)));
  for (const {html} of [home, pricing, catalog, free]) assert.match(html,/навіть для одного будиночка/);
+ for (const {html} of [home, pricing, catalog]) assert.match(html,/Гарантія ціни до 31\.12\.2027 включно/);
  assert.match(pricing.html,/data-quote-module value="booking"/);
  assert.match(pricing.html,/data-quote-module value="dynamic" disabled/);
  assert.match(pricing.html,/data-quote-period/);
