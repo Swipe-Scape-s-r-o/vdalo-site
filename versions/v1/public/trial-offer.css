@@ -46,24 +46,8 @@ body:has(#home-trial-offer[open]){overflow:hidden}
  font:500 14px/1.45 Inter,Arial,sans-serif;
 }
 .site-contact-widget *, .site-contact-widget { box-sizing:border-box }
-.site-contact-widget [hidden], body.has-cookie-banner .site-contact-widget { display:none!important }
+.site-contact-widget[hidden], .site-contact-widget [hidden], body.has-cookie-banner .site-contact-widget { display:none!important }
 .site-contact-widget details { position:relative }
-.site-contact-teaser {
- display:flex;
- align-items:center;
- gap:8px;
- min-height:46px;
- margin:0;
- padding:10px 15px;
- border:1px solid #e8cddd;
- border-radius:999px;
- color:#39233e;
- background:#ff8fc2;
- box-shadow:0 6px 26px #24132b2e;
- font:700 14px/1.35 Inter,Arial,sans-serif;
- cursor:pointer;
- list-style:none;
-}
 .site-contact-widget summary {
  display:grid;
  place-items:center;
@@ -80,10 +64,6 @@ body:has(#home-trial-offer[open]){overflow:hidden}
  filter:drop-shadow(0 3px 4px #180c1f75);
 }
 .site-contact-widget summary::-webkit-details-marker { display:none }
-.site-contact-teaser {
- background:#fff9fc;
- font-weight:650;
-}
 .site-contact-menu {
  position:absolute;
  inset:auto 0 calc(100% + 8px) auto;
@@ -188,18 +168,16 @@ body:has(#site-gift-wheel[open]) { overflow:hidden }
 .gift-wheel-label:nth-child(6) { top:32%;left:21% }
 .site-gift-dialog [data-gift-spin] { max-width:315px;margin-inline:auto }
 .gift-rules-link { display:block;width:fit-content;margin:11px auto 0;font-size:13px }
-.gift-prizes-heading { display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px }
+.gift-prizes-heading { margin-bottom:6px }
 .gift-prizes-heading h3 { margin:0;font:750 19px/1.2 'Inter Tight',Inter,Arial,sans-serif }
-.gift-prizes-heading>span { font-size:12px;color:#66546a }
 .gift-prize-list { margin:0;padding:0;border-top:1px solid #e6d3e2;list-style:none }
-.gift-prize-list li { display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:9px;align-items:center;margin:0;padding:8px 0;border-bottom:1px solid #e6d3e2;min-height:53px;list-style:none }
+.gift-prize-list li { display:grid;grid-template-columns:34px minmax(0,1fr);gap:9px;align-items:center;margin:0;padding:8px 0;border-bottom:1px solid #e6d3e2;min-height:53px;list-style:none }
 .gift-prize-list strong,.gift-prize-list small { display:block;font-size:13px;line-height:1.25 }
 .gift-prize-list small { margin-top:3px;font-size:11.5px;color:#66546a }
 .gift-prize-icon { display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#ffe4ef;color:#4b2b4d }
 .gift-prize-icon[data-gift-tone="guest"] { background:#f6e8df }
 .gift-prize-icon[data-gift-tone="calendar"],.gift-prize-icon[data-gift-tone="handoff"] { background:#ede0f5 }
 .gift-prize-icon .ui-icon { width:20px;height:20px }
-.gift-odds { font-size:14px;font-weight:800;font-variant-numeric:tabular-nums }
 .site-gift-dialog[data-gift-result-state][open] { width:min(540px,calc(100% - 32px)) }
 .gift-result { margin-top:16px }
 .gift-award { display:flex;align-items:center;gap:12px;margin:14px 0;padding:14px;border-radius:14px;background:#f0e2f5 }
@@ -233,8 +211,7 @@ body:has(#site-gift-wheel[open]) { overflow:hidden }
  .gift-wheel-hub { width:36px;height:36px;font-size:19px }
  .gift-wheel-prizes { margin-top:17px;border-top:1px solid #e6d3e2 }
  .gift-wheel-prizes>summary { display:list-item;min-height:44px;padding:12px 0 4px;font-size:14px;font-weight:750;cursor:pointer }
- .gift-wheel-prizes .gift-prizes-heading { justify-content:end }
- .gift-wheel-prizes .gift-prizes-heading h3 { display:none }
+ .gift-wheel-prizes .gift-prizes-heading { display:none }
 }
 @media(max-width:767px) {
  .site-contact-widget { right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom)) }
