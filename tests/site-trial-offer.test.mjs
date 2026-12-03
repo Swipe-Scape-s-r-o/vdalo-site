@@ -73,12 +73,16 @@ test('ordinary pages share one initially hidden gift widget with the Telegram co
   assert.equal((html.match(/\bdata-site-contact\b/g)||[]).length,1,route);
   assert.doesNotMatch(html,/data-floating-contact/,route);
   assert.match(html,/data-site-contact hidden/);
+  assert.match(html,/data-contact-holiday aria-hidden="true" hidden/);
+  assert.equal((html.match(/data-holiday-sprite="(?:arrival|reach|wag)"/g)||[]).length,3,route);
+  assert.match(html,/data-holiday-sprite="arrival" data-src="[^"]+vdalo-holiday-reach\.webp\?/);
+  assert.match(html,/data-holiday-sprite="wag" data-src="[^"]+vdalo-holiday-wag\.webp\?/);
   assert.match(html,/Заберіть свій подарунок/);
   assert.match(html,/href="https:\/\/t\.me\/vdalo_support"[^>]*>Написати в Telegram/);
  }
  for(const route of ['/tourist-tax/','/hotel-tourist-tax','/sign-up','/tourist-tax/start']){
   const {html}=await renderRouteForReview(route);
-  assert.doesNotMatch(html,/data-site-contact|site-gift-wheel/,route);
+  assert.doesNotMatch(html,/data-site-contact|site-gift-wheel|vdalo-holiday-/,route);
  }
 });
 

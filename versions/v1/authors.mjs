@@ -5,6 +5,12 @@ export const authors = [
     role: 'Підприємець і автор матеріалів про готельні процеси',
     profilePath: '/authors/oleh-stepeniev',
     image: '/v1/assets/oleg-stepeniev-profile.jpg',
+    blogPortrait: {
+      file: 'oleg-stepeniev-blog-portrait.webp',
+      width: 384,
+      height: 480,
+      alt: 'Портрет Олега Степенєва біля вікна',
+    },
     expertise: ['готельна нерухомість', 'модульні будинки', 'операційні процеси готелю'],
   },
   {

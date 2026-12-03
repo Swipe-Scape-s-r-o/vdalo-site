@@ -36,6 +36,7 @@ test('homepage preloads only the displayed responsive property illustration',()=
  assert.equal(new Set(slides.map(slide=>slide.label)).size,10);
  assert.equal(slides.find(slide=>slide.label==='Садиба').href,'/solutions#guesthouses');
  assert.match(slides.find(slide=>slide.label==='База відпочинку').src,/home-property-holiday-park-forest-768\.webp\?/);
+ assert.match(slides.find(slide=>slide.label==='Хостел').src,/home-property-hostel-reception-768\.webp\?/);
  assert.equal(new Set(slides.map(slide=>slide.alt)).size,10);
  for(const slide of slides){
   const sizes=sources(slide.srcset).map(url=>statSync(new URL(`../versions/v1/public${url.slice('/v1'.length).split('?')[0]}`,import.meta.url)).size);
@@ -50,16 +51,13 @@ test('all responsive candidates and slide destinations are served by the real ro
  assert.equal(status,200);
  const slides=slidesFrom(html);
  const directory=html.match(/<section class="home-section home-property-directory"[\s\S]*?<\/section>/)?.[0]??'';
- const icons=[...directory.matchAll(/<span class="home-property-icon"><img\b[^>]*src="([^"]+)"[^>]*alt=""/g)].map(([,url])=>url);
+ const icons=[...directory.matchAll(/<span class="home-property-icon"><svg\b[^>]*aria-hidden="true"[^>]*>([\s\S]*?)<\/svg>/g)].map(([,glyph])=>glyph);
  assert.match(directory,/<h2 id="home-audience-title">[^<]+<\/h2>\s*<p>[^<]+<\/p>/);
  assert.equal(icons.length,slides.length);
+ assert.equal(new Set(icons).size,slides.length);
  const propertyLinks=elements(directory).filter(node=>node.tag==='a');
- assert.deepEqual(propertyLinks.map(node=>textOf(inner(directory,node))),[
-  'Готель','Апарт-готель','Апартамент','Хостел','Садиба',
-  'База відпочинку','Курортний комплекс','Котедж або будиночок','Глемпінг','Кемпінг',
- ]);
- assert.doesNotMatch(directory,/<svg\b/);
- for(const url of new Set(icons))assert.equal((await renderRouteForReview(url)).status,200,url);
+ assert.deepEqual(propertyLinks.map(node=>textOf(inner(directory,node))),slides.map(slide=>slide.label));
+ assert.deepEqual(propertyLinks.map(node=>node.attrs.href),slides.map(slide=>slide.href));
  for(const slide of slides){
   for(const url of sources(slide.srcset)){
    const result=await renderRouteForReview(url);
@@ -107,14 +105,14 @@ test('homepage follows the requested section order and places its night demo und
  const stories=nodes.find(node=>node.tag==='section'&&node.attrs['aria-labelledby']==='case-proof-title');
  assert.match(inner(html,stories),/<h2 id="case-proof-title">[^<]+<\/h2><p>[^<]+<\/p>/);
  const storyImages=nodes.filter(node=>node.tag==='img'&&node.start>stories.start&&node.end<stories.end);
- assert.equal(storyImages.length,2);
+ assert.equal(storyImages.length,6);
  for(const {attrs:{src,alt}} of storyImages){
   assert.ok(alt,src);
   assert.equal((await renderRouteForReview(src)).status,200,src);
  }
  const storyLinks=nodes.filter(node=>node.tag==='a'&&node.start>stories.start&&node.end<stories.end);
- assert.equal(storyLinks.filter(node=>node.attrs.href.startsWith('/cases/')).length,2);
- assert.equal(storyLinks.filter(node=>node.attrs.href.startsWith('/blog/')).length,2);
+ assert.equal(storyLinks.filter(node=>node.attrs.href.startsWith('/cases/')).length,3);
+ assert.equal(storyLinks.filter(node=>node.attrs.href.startsWith('/blog/')).length,3);
  for(const {attrs:{href}} of storyLinks)assert.equal((await renderRouteForReview(href)).status,200,href);
 });
 

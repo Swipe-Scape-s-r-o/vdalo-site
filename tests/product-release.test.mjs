@@ -376,7 +376,7 @@ test('content drafts require an explicitly enabled loopback request', async (con
     ['/solutions/holiday-park', /id="holiday-park-weekend"/],
     ['/solutions/camping', /id="camping-pitch-workflow"/],
     ['/solutions/cottage-complex', /id="cottage-group-weekend"/],
-    ['/solutions/hostel', /id="hostel-bed-workflow"/],
+    ['/solutions/hostel', /home-property-hostel-reception-768\.webp[\s\S]*id="hostel-bed-workflow"/],
     ['/solutions/spa-hotel', /id="brief-example"/],
     ['/solutions/hotel-owner', /id="owner-week-decisions"/],
     ['/solutions/hotel-manager', /id="manager-delay"/],

@@ -1,6 +1,7 @@
 import {calendar} from './experience.mjs';
 import {pmsScreens,productFigure} from './product-figure.mjs';
 import {escapeHtml} from './content-revisions/html-fragments.mjs';
+import {hostelArtwork} from './property-types.mjs';
 
 const backToPropertyTypes = '<a class="property-workflow-back" href="#property-types">До всіх типів об’єктів</a>';
 
@@ -247,7 +248,7 @@ export const propertyPreviewPages = {
     heroCta:'Обговорити облік ліжок у хостелі',heroPrimaryHref:'/contact',
     heroSecondary:'Перевірити залишок ліжок',heroSecondaryHref:'#hostel-bed-workflow',
     sectionLinks:[['#hostel-room-sale','Перевірка продажу цілої кімнати']],
-    heroImage:'home-property-hostels-768.webp',heroAlt:'Хостел у розрізі зі спільною спальнею та зоною відпочинку',heroWidth:768,heroHeight:512,
+    heroImage:`home-property-${hostelArtwork.artwork}-768.webp`,heroAlt:hostelArtwork.alt,heroWidth:768,heroHeight:512,
     previewNote:'Внутрішній перегляд. Цифри умовні. Перед випуском потрібно відтворити облік окремих ліжок, скасування одного місця й продаж усієї кімнати в тестовій PMS.',
     sections:[
       ['ОБЛІК','Що рецепція звіряє перед бронюванням',`<p>У навчальній кімнаті №201 шість ліжок. Одне зайняте обидві ночі, ще одне – лише в суботу. До нової заявки вільні п’ять місць у п’ятницю й чотири в суботу.</p>`],
