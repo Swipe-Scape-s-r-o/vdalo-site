@@ -1,5 +1,6 @@
-import { createHmac, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import { giftPrizes, getGiftPrize, giftConfirmationPath, giftRulesPath, renderGiftPage } from './gift-campaign.mjs';
+import { makePayload } from '../../microlandings/leads.mjs';
 import { resolveLeadDestination, sendAcknowledgedLead } from '../../microlandings/legacy-delivery.mjs';
 import { validateLead, limited } from './server.mjs';
 
@@ -9,6 +10,7 @@ const drawAge = 30 * 86400;
 const receiptAge = 90 * 86400;
 const kyivDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Kyiv', year: 'numeric', month: '2-digit', day: '2-digit' });
 const sending = new Set();
+const processSigningKey = randomBytes(32);
 
 export function chooseGift(ticket) {
  let remaining = ticket;
@@ -69,8 +71,7 @@ export async function handleGiftRequest(req, res, pathname, {
  if (pathname === giftRulesPath) return respond(200, renderGiftPage());
  try {
   const target = resolveLeadDestination('audit', env);
-  const secret = env.VDALO_GIFT_SECRET?.trim() || target?.token.trim();
-  if (!secret) return page ? respond(303, '', { Location: giftRulesPath }) : fail(503, 'Колесо подарунків зараз недоступне. Спробуйте трохи пізніше.');
+  const secret = env.VDALO_GIFT_SECRET?.trim() || target?.token.trim() || processSigningKey;
   const time = now();
   const today = kyivDate.format(time);
   const receipt = readCookie(req, receiptCookie, secret, time, receiptAge);
@@ -120,7 +121,14 @@ export async function handleGiftRequest(req, res, pathname, {
   sending.add(draw.id);
   try {
    // The existing intake deduplicates by ID on retries of this draw.
-   const accepted = await sendAcknowledgedLead(target, { ...data, id: draw.id, submittedAt: new Date(time).toISOString() }, { sendRequest });
+   // The existing Telegram template prints the offer label and CRM link.
+   const offer = { id: `З колеса: ${draw.prize.notification}`, route: giftRulesPath, status: 'current' };
+   const payload = makePayload(offer, { name: data.name, contact: data.contact, consent: data.consent, note: data.pain }, {
+    submission_id: draw.id,
+    attribution: { last_touch: data.utm }
+   });
+   payload.submitted_at = new Date(time).toISOString();
+   const accepted = await sendAcknowledgedLead(target, payload, { sendRequest });
    if (!accepted) return fail(502, 'Заявку не вдалося підтвердити. Спробуйте надіслати її ще раз.');
    return respond(200, confirmation, signedCookie(receiptCookie, receiptAge, draw, secret, time, env));
   } finally {

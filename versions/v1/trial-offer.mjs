@@ -45,15 +45,14 @@ export function renderTrialOffer({ improvedCopy = false } = {}) {
  </dialog>`;
 }
 
-function renderSiteContact(home) {
+function renderSiteContact() {
  const form = callbackForm({ id: 'gift-lead', variant: 'gift-wheel', location: 'contact-widget', button: 'Залишити заявку на подарунок' });
- return `<div class="site-contact-widget" data-site-contact${home ? ' data-gift-teaser' : ''}>
- <button class="site-contact-teaser" type="button" data-gift-hint data-gift-open hidden>Подарунок для вашого об’єкта</button>
+ return `<div class="site-contact-widget" data-site-contact hidden>
  <details>
  <summary aria-label="Подарунки VDALO" title="Подарунки VDALO"><img src="/v1${assetUrl('vdalo-gift-box.webp')}" width="76" height="76" alt=""></summary>
  <div class="site-contact-menu">
- <strong>Подарунок для вашого об’єкта</strong>
- <p>Крутіть колесо й дізнайтеся, що вам випаде.</p>
+ <strong>Заберіть свій подарунок</strong>
+ <p>Прокрутіть колесо, щоб дізнатися, який подарунок вам випаде.</p>
  <button type="button" data-gift-open hidden>Відкрити колесо</button>
  <a href="${telegramSupportUrl}" target="_blank" rel="noopener noreferrer">Написати в Telegram <span aria-hidden="true">↗</span></a>
  </div>
@@ -62,8 +61,8 @@ function renderSiteContact(home) {
  <dialog id="site-gift-wheel" class="home-trial-offer site-gift-dialog" aria-labelledby="site-gift-title" aria-describedby="site-gift-intro">
  <button type="button" class="home-offer-close" data-gift-close aria-label="Закрити колесо подарунків" autofocus>${closeIcon}</button>
  <div class="home-offer-scroll">
- <h2 id="site-gift-title">Подарунок для вашого об’єкта</h2>
- <p id="site-gift-intro">Крутіть колесо й дізнайтеся, який із шести подарунків вам випаде.</p>
+ <h2 id="site-gift-title">Заберіть свій подарунок</h2>
+ <p id="site-gift-intro">Прокрутіть колесо, щоб дізнатися, який із шести подарунків вам випаде.</p>
  <div class="gift-wheel-layout" data-gift-stage>
  <div class="gift-wheel-area">
  ${renderGiftWheel()}
@@ -72,7 +71,7 @@ function renderSiteContact(home) {
  <a class="gift-rules-link" href="${giftRulesPath}" target="_blank" rel="noopener">Правила отримання</a>
  </div>
  <details class="gift-wheel-prizes" data-gift-prizes>
- <summary>Усі 6 подарунків і шанси</summary>${renderPrizeList()}</details>
+ <summary>Усі 6 подарунків</summary>${renderPrizeList()}</details>
  </div>
  <div class="gift-result" hidden>
  <div class="gift-award"><span data-gift-result-icon></span><div><h3 data-gift-result tabindex="-1"></h3><p data-gift-result-detail></p></div></div>
@@ -96,8 +95,7 @@ export function withSiteTrialOffer(html,enabled=false,pathname='') {
  const app=hasApp?'':`<script src="/v1/app.js?v=${assetVersion('app.js')}" defer></script>`;
  const assets=`<link rel="stylesheet" href="/v1/trial-offer.css?v=${assetVersion('trial-offer.css')}">${app}<script src="/v1/trial-offer.js?v=${assetVersion('trial-offer.js')}" defer></script>`;
  const withContact = Boolean(pathname) && !/^\/(?:v1\/)?(?:hotel-)?tourist-tax(?:\/|$)/.test(pathname);
- const home = pathname === '/' || pathname === '/v1/';
  if (withContact) html = html.replace('<div class="floating-contact" data-floating-contact hidden></div>', '');
- const contact = withContact ? renderSiteContact(home) : '';
+ const contact = withContact ? renderSiteContact() : '';
  return html.replace(/<\/head>/i,`${assets}</head>`).replace(/<\/body>/i,`${renderTrialOffer({ improvedCopy: withContact })}${contact}</body>`);
 }

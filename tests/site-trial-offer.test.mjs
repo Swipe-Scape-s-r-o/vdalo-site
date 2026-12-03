@@ -67,12 +67,13 @@ test('standalone pages add one inline contact form without changing their own fo
  assert.match(withSiteTrialOffer(before,true,'/pricing'),/Картка не потрібна. Зателефонуємо й допоможемо почати/);
 });
 
-test('ordinary pages share one contact widget and only the homepage enables its gift reminder',async()=>{
+test('ordinary pages share one initially hidden gift widget with the Telegram contact',async()=>{
  for(const route of ['/','/pricing','/blog','/contact']){
   const {html}=await renderRouteForReview(route);
   assert.equal((html.match(/\bdata-site-contact\b/g)||[]).length,1,route);
   assert.doesNotMatch(html,/data-floating-contact/,route);
-  assert.equal(html.includes('data-gift-teaser'),route==='/');
+  assert.match(html,/data-site-contact hidden/);
+  assert.match(html,/Заберіть свій подарунок/);
   assert.match(html,/href="https:\/\/t\.me\/vdalo_support"[^>]*>Написати в Telegram/);
  }
  for(const route of ['/tourist-tax/','/hotel-tourist-tax','/sign-up','/tourist-tax/start']){
@@ -92,7 +93,12 @@ test('gift form renders six named prize sectors and links to the rules',async()=
  assert.match(wheel,/Знижка 16% на базову PMS/);
  assert.match(wheel,/Персональна гостьова сторінка/);
  assert.match(wheel,/href="\/gift-rules"/);
- assert.equal((await renderRouteForReview('/gift-rules')).status,200);
+ const rules=await renderRouteForReview('/gift-rules');
+ assert.equal(rules.status,200);
+ for(const html of [wheel,rules.html]){
+  assert.doesNotMatch(html,/gift-odds|Шанс|\b2 місяці|два місяці|\b(?:3|6|9|17|25|40)%/iu);
+  assert.match(html,/Сайт і модуль прямих бронювань<\/strong><small[^>]*>1 місяць безкоштовно/);
+ }
 });
 
 test('self-registration does not interrupt the signup path with another trial invitation',async()=>{

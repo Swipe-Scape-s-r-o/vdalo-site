@@ -2,19 +2,12 @@
  const contact = document.querySelector('[data-site-contact]');
  const wheel = document.querySelector('#site-gift-wheel');
  const calendar = document.querySelector('.calendar-shell');
- const teaser = contact?.querySelector('[data-gift-hint]');
  const contactMenu = contact?.querySelector('details');
  const launcher = contactMenu?.querySelector('summary');
  const session = {
   get(key) { try { return sessionStorage.getItem(key); } catch { return null; } },
   set(key, value) { try { sessionStorage.setItem(key, value); } catch {} }
  };
- let teaserTimer;
- const hideTeaser = () => {
-  clearTimeout(teaserTimer);
-  if (teaser) teaser.hidden = true;
- };
-
  if (contactMenu && wheel && typeof wheel.showModal === 'function') {
   const spin = wheel.querySelector('[data-gift-spin]');
   const disc = wheel.querySelector('.gift-wheel');
@@ -22,6 +15,8 @@
   const prizeRows = [...wheel.querySelectorAll('[data-prize]')];
   const form = wheel.querySelector('form');
   const result = wheel.querySelector('[data-gift-result]');
+  const heading = wheel.querySelector('#site-gift-title');
+  const initialHeading = heading.textContent;
   const status = wheel.querySelector('[data-gift-status]');
   const prizeList = wheel.querySelector('[data-gift-prizes]');
   const wide = matchMedia('(min-width: 760px)');
@@ -36,7 +31,7 @@
    if (!prize) return;
    wheel.querySelector('[data-gift-stage]').hidden = true;
    wheel.querySelector('#site-gift-intro').hidden = true;
-   wheel.querySelector('#site-gift-title').textContent = 'Ваш подарунок';
+   heading.textContent = 'Ваш подарунок';
    wheel.removeAttribute('aria-describedby');
    wheel.setAttribute('data-gift-result-state', '');
    result.closest('.gift-result').hidden = false;
@@ -57,10 +52,8 @@
    if (!event.target.closest('[data-gift-open]')) return;
    contactMenu.open = false;
    wheel.showModal();
-   hideTeaser();
    if (selected !== null && !spin.disabled) reveal();
   });
-  contactMenu.addEventListener('toggle', () => { if (contactMenu.open) hideTeaser(); });
   document.addEventListener('click', event => { if (!contact.contains(event.target)) contactMenu.open = false; });
   contactMenu.addEventListener('keydown', event => {
    if (event.key !== 'Escape' || !contactMenu.open) return;
@@ -106,7 +99,7 @@
    wheel.removeAttribute('data-gift-result-state');
    wheel.setAttribute('aria-describedby', 'site-gift-intro');
    wheel.querySelector('.gift-result').hidden = true;
-   wheel.querySelector('#site-gift-title').textContent = 'Подарунок для вашого об’єкта';
+   heading.textContent = initialHeading;
    wheel.querySelector('#site-gift-intro').hidden = false;
    wheel.querySelector('[data-gift-stage]').hidden = false;
    wheel.querySelector('.home-offer-scroll').scrollTop = 0;
@@ -126,43 +119,41 @@
   if (calendar && 'IntersectionObserver' in window) {
    new IntersectionObserver(([entry]) => {
     document.body.toggleAttribute('data-contact-calendar-visible', entry.isIntersecting);
-    if (entry.isIntersecting) hideTeaser();
    }).observe(calendar);
   }
  }
 
  const offer=document.querySelector('#home-trial-offer');
- if(!offer||typeof offer.showModal!=='function')return;
+ if(!offer||typeof offer.showModal!=='function'){
+  if(contact)contact.hidden=false;
+  return;
+ }
  const interactive=[calendar,document.querySelector('[data-price-selection]'),document.querySelector('#pricing-modules')].filter(Boolean);
  const hash=window.location?.hash;
  const entryTarget=hash ? document.getElementById(hash.slice(1)) : null;
  const entersInteractive=entryTarget && interactive.some(element=>element.contains(entryTarget)||entryTarget.contains(element));
  // An expired timer can run before the browser finishes scrolling to the entry anchor.
  const entryUntil=entersInteractive ? performance.now()+2500 : 0;
- const sessionKey='vdalo-home-trial-offer-v1',elapsedKey='vdalo-site-trial-active-ms-v1',teaserKey='vdalo-site-gift-teaser-v1';
- const firstHint=30000,trialDelay=50000,fallback=75000,lastAttempt=90000;
- const withTeaser=contact?.hasAttribute('data-gift-teaser') && typeof wheel?.showModal === 'function';
+ const sessionKey='vdalo-home-trial-offer-v1',elapsedKey='vdalo-site-trial-active-ms-v1',contactKey='vdalo-site-contact-visible-v1';
+ const contactDelay=15000,trialDelay=50000,promptGap=10000;
  const seen=()=>session.get(sessionKey)==='seen';
  const savedTime=()=>{
   const time=Number(session.get(elapsedKey));
-  return Number.isFinite(time)?Math.max(0,Math.min(lastAttempt,time)):0;
+  return Number.isFinite(time)?Math.max(0,Math.min(trialDelay,time)):0;
  };
- let hinted=session.get(teaserKey)==='seen';
- let finished=seen(),elapsed=savedTime(),activeFrom=document.hidden?null:performance.now(),timer;
- const activeTime=()=>elapsed+(activeFrom===null?0:performance.now()-activeFrom);
+ let contactReady=!contact||session.get(contactKey)==='seen';
+ if(contactReady&&contact)contact.hidden=false;
+ let finished=seen(),elapsed=savedTime(),activeFrom=document.hidden?null:performance.now(),timer,contactTimer;
+ let contactShownAt=-Infinity;
+ const activeTime=()=>Math.min(trialDelay,elapsed+(activeFrom===null?0:performance.now()-activeFrom));
  const checkpoint=()=>{
   elapsed=activeTime();activeFrom=null;
-  if(!finished)session.set(elapsedKey,String(elapsed));
-  hideTeaser();
+  if(!finished||!contactReady)session.set(elapsedKey,String(elapsed));
+  clearTimeout(timer);
+  clearTimeout(contactTimer);
  };
- const stop=()=>{finished=true;clearTimeout(timer);hideTeaser();session.set(sessionKey,'seen');};
+ const stop=()=>{finished=true;clearTimeout(timer);session.set(sessionKey,'seen');};
  const dismiss=()=>{stop();if(offer.open)offer.close();};
- const showTeaser=()=>{
-  hinted=true;
-  session.set(teaserKey,'seen');
-  teaser.hidden=false;
-  teaserTimer=setTimeout(hideTeaser,8000);
- };
  const isBlocked=()=>{
   const editing=document.activeElement?.matches('input,textarea,select,[contenteditable="true"]');
   const blocked=document.querySelector('dialog[open],#navigation.open,#navigation details[open],.modal.open,.modal.is-open,.cookie-consent:not([hidden])');
@@ -175,41 +166,39 @@
  const attempt=()=>{
   if(finished||document.hidden)return;
   if(seen()){stop();return;}
-  const time=activeTime();
-  if(withTeaser && time>=fallback){
-   if(!hinted && time<lastAttempt && isBlocked()){
-    timer=setTimeout(attempt,1000);
-    return;
-   }
-   stop();
-   if(!hinted && time<lastAttempt)showTeaser();
-   return;
-  }
-  if(time<trialDelay){
-   if(withTeaser && !hinted && time>=firstHint && !isBlocked())showTeaser();
-   timer=setTimeout(attempt,Math.max(0,trialDelay-time));
-   return;
-  }
   if(isBlocked()){timer=setTimeout(attempt,1000);return;}
+  if(!contactReady)showContact();
+  const remainingGap=promptGap-(performance.now()-contactShownAt);
+  if(remainingGap>0){timer=setTimeout(attempt,remainingGap);return;}
   stop();offer.showModal();
   offer.querySelector('form')?.dispatchEvent(new Event('vdalo:lead-open'));
  };
+ const showContact=()=>{
+  if(contactReady||document.hidden)return;
+  if(isBlocked()){contactTimer=setTimeout(showContact,1000);return;}
+  contact.hidden=false;
+  contactReady=true;
+  contactShownAt=performance.now();
+  session.set(contactKey,'seen');
+ };
  const arm=()=>{
   clearTimeout(timer);
-  if(finished||document.hidden)return;
-  const next=withTeaser&&!hinted ? firstHint : trialDelay;
-  timer=setTimeout(attempt,Math.max(0,next-activeTime()));
+  clearTimeout(contactTimer);
+  if(document.hidden)return;
+  if(!contactReady)contactTimer=setTimeout(showContact,Math.max(0,contactDelay-activeTime()));
+  if(!finished)timer=setTimeout(attempt,Math.max(0,trialDelay-activeTime()));
  };
  document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){checkpoint();clearTimeout(timer);}
+  if(document.hidden)checkpoint();
   else{activeFrom=performance.now();arm();}
  });
  // Keep active time between ordinary pages. Marketing pages load no controller
  // and contribute no time. Respect session dismissal after back/forward restore.
- addEventListener('pagehide',()=>{checkpoint();clearTimeout(timer);});
+ addEventListener('pagehide',checkpoint);
  addEventListener('pageshow',event=>{
   if(!event.persisted)return;
-  if(seen()){stop();if(offer.open)offer.close();return;}
+  if(seen()){stop();if(offer.open)offer.close();}
+  if(contact&&session.get(contactKey)==='seen'){contactReady=true;contact.hidden=false;}
   elapsed=Math.max(elapsed,savedTime());activeFrom=document.hidden?null:performance.now();arm();
  });
  document.addEventListener('click',event=>{

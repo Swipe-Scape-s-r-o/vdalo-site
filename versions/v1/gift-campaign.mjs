@@ -2,12 +2,12 @@ import { assetUrl, assetVersion } from './assets.mjs';
 import { icon } from './ui.mjs';
 
 export const giftPrizes = [
- { id: 'pms-month', icon: 'calendar', label: 'Базова PMS', term: '1 місяць', title: 'Базова PMS у подарунок', detail: '1 місяць · кількість номерів без обмежень', chance: 6 },
- { id: 'direct-booking', icon: 'website', label: 'Сайт + бронювання', term: '2 місяці', title: 'Сайт і модуль прямих бронювань', detail: '2 місяці безкоштовно', chance: 3 },
- { id: 'guest-page', icon: 'guest', label: 'Гостьова сторінка', term: '1 місяць', title: 'Персональна гостьова сторінка', detail: '1 місяць безкоштовно', chance: 9 },
- { id: 'guest-journey', icon: 'handoff', label: 'Шлях гостя', term: 'консультація', title: 'Консультація щодо шляху гостя', detail: 'Розберемо сценарій вашого об’єкта', chance: 17 },
- { id: 'pms-7', icon: 'tag', label: '−7%', term: 'Базова PMS', title: 'Знижка 7% на базову PMS', detail: 'На 1 платний місяць', chance: 40 },
- { id: 'pms-16', icon: 'tag', label: '−16%', term: 'Базова PMS', title: 'Знижка 16% на базову PMS', detail: 'На 1 платний місяць', chance: 25 }
+ { id: 'pms-month', icon: 'calendar', label: 'Базова PMS', term: '1 місяць', title: 'Базова PMS у подарунок', detail: '1 місяць · кількість номерів без обмежень', notification: 'базова PMS на місяць', chance: 6 },
+ { id: 'direct-booking', icon: 'website', label: 'Сайт + бронювання', term: '1 місяць', title: 'Сайт і модуль прямих бронювань', detail: '1 місяць безкоштовно', notification: 'сайт і прямі бронювання', chance: 3 },
+ { id: 'guest-page', icon: 'guest', label: 'Гостьова сторінка', term: '1 місяць', title: 'Персональна гостьова сторінка', detail: '1 місяць безкоштовно', notification: 'гостьова сторінка на місяць', chance: 9 },
+ { id: 'guest-journey', icon: 'handoff', label: 'Шлях гостя', term: 'консультація', title: 'Консультація щодо шляху гостя', detail: 'Розберемо сценарій вашого об’єкта', notification: 'консультація щодо шляху гостя', chance: 17 },
+ { id: 'pms-7', icon: 'tag', label: '−7%', term: 'Базова PMS', title: 'Знижка 7% на базову PMS', detail: 'На 1 платний місяць', notification: 'знижка 7% на базову PMS', chance: 40 },
+ { id: 'pms-16', icon: 'tag', label: '−16%', term: 'Базова PMS', title: 'Знижка 16% на базову PMS', detail: 'На 1 платний місяць', notification: 'знижка 16% на базову PMS', chance: 25 }
 ];
 
 export const giftRulesPath = '/gift-rules';
@@ -27,18 +27,17 @@ export function renderGiftWheel() {
 }
 
 export function renderPrizeList() {
- return `<div class="gift-prizes-heading"><h3>Що може випасти</h3><span>Шанс</span></div>
- <ul class="gift-prize-list">${[...giftPrizes].sort((a, b) => a.chance - b.chance).map(prize => `<li data-prize="${prize.id}">
+ return `<div class="gift-prizes-heading"><h3>Що може випасти</h3></div>
+ <ul class="gift-prize-list">${giftPrizes.map(prize => `<li data-prize="${prize.id}">
  ${prizeIcon(prize)}<div><strong data-prize-title>${prize.title}</strong><small data-prize-detail>${prize.detail}</small></div>
- <span class="gift-odds" aria-label="Шанс ${prize.chance}%">${prize.chance}%</span></li>`).join('')}</ul>`;
+ </li>`).join('')}</ul>`;
 }
 
 function renderRules() {
  return `<ul class="gift-rules">
  <li>Колесо можна крутити кілька разів. Клієнт може отримати один подарунок протягом 12 місяців від дати попередньої заявки, за якою він отримав подарунок. Команда VDALO перевіряє це за номером телефону перед активацією.</li>
  <li>Активуйте подарунок протягом одного календарного місяця від дати підтвердження заявки. Кінцеву дату покажемо після її прийняття.</li>
- <li>Період дії подарунка відлічується від активації. Знижки 7% і 16% діють на один платний місяць базової PMS.</li>
- <li>Для кожного обертання діють шанси, наведені в таблиці нижче.</li>
+ <li>Доступ до PMS, сайту, модуля прямих бронювань або гостьової сторінки діє один місяць від активації. Знижки 7% і 16% діють на один платний місяць базової PMS.</li>
  </ul>`;
 }
 

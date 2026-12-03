@@ -2,6 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
 import { addGiftMonths, chooseGift, handleGiftRequest } from '../versions/v1/gift-claims.mjs';
+import { intakeAlertText, intakeEventText, parseSiteIntake } from './fixtures/deployed-crm-intake-20261018.mjs';
+
+function giftRequester(deps, remoteAddress) {
+ return async (path, { method = 'POST', json, cookie, origin } = {}) => {
+  const req = Readable.from(json ? [JSON.stringify(json)] : []);
+  req.method = method;
+  req.socket = { remoteAddress };
+  req.headers = { host: 'vdalo.test', 'content-type': 'application/json', cookie, origin };
+  let response;
+  await handleGiftRequest(req, { writeHead(status, headers) { response = { status, headers }; }, end(data) { response.data = response.headers['Content-Type'].startsWith('application/json') ? JSON.parse(data) : data; } }, path, deps);
+  return response;
+ };
+}
 
 test('server uses the agreed distribution over all 100 possible draw tickets', () => {
  const counts = {};
@@ -30,15 +43,7 @@ test('rerolls remain available and CRM receives the prize from the signed draw w
    return new Response(JSON.stringify({ ok: acknowledge }), { status: 200 });
   }
  };
- async function request(path, { method = 'POST', json, cookie, origin } = {}) {
-  const req = Readable.from(json ? [JSON.stringify(json)] : []);
-  req.method = method;
-  req.socket = { remoteAddress: 'gift-test' };
-  req.headers = { host: 'vdalo.test', 'content-type': 'application/json', cookie, origin };
-  let response;
-  await handleGiftRequest(req, { writeHead(status, headers) { response = { status, headers }; }, end(data) { response.data = response.headers['Content-Type'].startsWith('application/json') ? JSON.parse(data) : data; } }, path, deps);
-  return response;
- }
+ const request = giftRequester(deps, 'gift-test');
  const claim = { name: 'Тест VDALO', contact: '050 123 45 67', consent: true, pain: 'підмінений подарунок', utm: { utm_source: 'qa' } };
  const drawn = await request('/api/gifts/draw');
  assert.match(drawn.headers['Set-Cookie'], /HttpOnly; SameSite=Lax/);
@@ -68,12 +73,13 @@ test('rerolls remain available and CRM receives the prize from the signed draw w
  assert.equal(sent.data.confirmation, '/gift-confirmation');
  deferDelivery = null;
  assert.equal(deliveries[0].id, deliveries[1].id);
- assert.equal(deliveries[1].payload.utm.utm_source, 'qa');
- assert.match(deliveries[1].payload.pain, /Сайт і модуль прямих бронювань/);
- assert.match(deliveries[1].payload.pain, /2 місяці безкоштовно/);
- assert.match(deliveries[1].payload.pain, /2027-01-03/);
- assert.match(deliveries[1].payload.pain, /перевірити в CRM/);
- assert.doesNotMatch(deliveries[1].payload.pain, /підмінений/);
+ const intake = parseSiteIntake(deliveries[1].payload, deliveries[1].id);
+ assert.equal(intake.utm.utm_source, 'qa');
+ assert.match(intake.pain, /Сайт і модуль прямих бронювань/);
+ assert.match(intake.pain, /1 місяць безкоштовно/);
+ assert.match(intake.pain, /2027-01-03/);
+ assert.match(intake.pain, /перевірити в CRM/);
+ assert.doesNotMatch(intake.pain, /підмінений/);
  const receiptCookie = sent.headers['Set-Cookie'].split(';')[0];
  const receipt = await request('/gift-confirmation', { method: 'GET', cookie: receiptCookie });
  assert.equal(receipt.status, 200);
@@ -90,7 +96,51 @@ test('rerolls remain available and CRM receives the prize from the signed draw w
  const samePhone = { ...claim, gift_prize_id: another.data.prizeId, gift_draw_id: another.data.drawId };
  assert.equal((await request('/api/gifts/claim', { cookie: `${newCookie}; ${receiptCookie}`, json: samePhone })).status, 200);
  assert.equal(deliveries.length, 3);
- assert.match(deliveries[2].payload.pain, /Персональна гостьова сторінка/);
+ assert.match(parseSiteIntake(deliveries[2].payload, deliveries[2].id).pain, /Персональна гостьова сторінка/);
  time = Date.parse('2027-01-04T10:00:00Z');
  assert.match((await request('/gift-confirmation', { method: 'GET', cookie: receiptCookie })).data, /Строк активації минув/);
+});
+
+test('existing intake renders the source and each prize in Telegram and the original note in CRM', async () => {
+ const crmUrl = 'https://crm.example.invalid/lead/test';
+ const env = { VDALO_FUNNEL_WEBHOOK_URL: 'https://receiver.example.invalid/leads' };
+ for (const ticket of [0, 6, 9, 18, 35, 75]) {
+  const prize = chooseGift(ticket);
+  let intake;
+  const request = giftRequester({
+   env, drawTicket: () => ticket, sendRequest: async (target, call) => {
+    assert.equal(target, env.VDALO_FUNNEL_WEBHOOK_URL);
+    assert.equal(call.headers.Authorization, undefined);
+    intake = parseSiteIntake(JSON.parse(call.body), call.headers['Idempotency-Key']);
+    return new Response('{"ok":true}');
+   }
+  }, 'gift-telegram');
+  const drawn = await request('/api/gifts/draw');
+  const claim = await request('/api/gifts/claim', {
+   cookie: drawn.headers['Set-Cookie'].split(';')[0],
+   json: { name: 'Тест VDALO', contact: '+380000001185', consent: true, gift_prize_id: drawn.data.prizeId, gift_draw_id: drawn.data.drawId }
+  });
+  assert.equal(claim.status, 200);
+  assert.equal(intake.label, `З колеса: ${prize.notification}`);
+  assert.equal(intake.hotelName, null);
+  assert.equal(intake.wantsTrial, false);
+  const alert = intakeAlertText({ ...intake, leadUrl: crmUrl });
+  assert.ok(alert.includes(`З колеса: ${prize.notification}`));
+  assert.ok(alert.includes(crmUrl));
+  assert.ok(intakeEventText(intake, false).includes(prize.title));
+ }
+});
+
+test('a missing CRM channel still allows the draw and never confirms an undelivered application', async () => {
+ const request = giftRequester({ env: {}, drawTicket: () => 10, sendRequest: () => assert.fail('unexpected delivery') }, 'gift-absent-receiver');
+ const drawn = await request('/api/gifts/draw');
+ assert.equal(drawn.status, 200);
+ assert.equal(drawn.data.prizeId, 'guest-page');
+ const claim = await request('/api/gifts/claim', {
+  cookie: drawn.headers['Set-Cookie'].split(';')[0],
+  json: { name: 'Тест VDALO', contact: '+380000001185', consent: true, gift_prize_id: drawn.data.prizeId, gift_draw_id: drawn.data.drawId }
+ });
+ assert.equal(claim.status, 503);
+ assert.equal(claim.data.ok, false);
+ assert.doesNotMatch(claim.headers['Set-Cookie'] || '', /vdalo_gift_receipt/);
 });
