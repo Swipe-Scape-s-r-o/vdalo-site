@@ -73,6 +73,7 @@
    const slide=slides[index];
    const image=new Image(1200,800);
    image.alt=slide.alt;
+   image.dataset.propertyType=slide.key;
    image.decoding='async';
    image.sizes=sizes;
    image.srcset=slide.srcset;
@@ -140,6 +141,41 @@
   slider.querySelector('[data-property-controls]').hidden=false;
   updateToggle();
   schedule();
+ }
+
+ const stories=page.querySelector('[data-home-stories]');
+ if(stories){
+  const track=stories.querySelector('[data-story-track]');
+  const tools=stories.querySelector('[data-story-tools]');
+  const controls=stories.querySelector('[data-story-controls]');
+  const [previous,next]=controls.querySelectorAll('button');
+  const filters=stories.querySelectorAll('[data-story-filter]');
+  const items=[...track.children];
+
+  const updateControls=()=>{
+   const end=track.scrollWidth-track.clientWidth;
+   controls.hidden=end<2;
+   previous.setAttribute('aria-disabled',String(track.scrollLeft<2));
+   next.setAttribute('aria-disabled',String(track.scrollLeft>=end-2));
+  };
+  controls.addEventListener('click',event=>{
+   const button=event.target.closest('[data-story-step]');
+   if(!button||button.getAttribute('aria-disabled')==='true')return;
+   const card=items.find(item=>!item.hidden);
+   const distance=card.getBoundingClientRect().width+parseFloat(getComputedStyle(track).columnGap);
+   track.scrollBy({left:Number(button.dataset.storyStep)*distance,behavior:reduce.matches?'instant':'smooth'});
+  });
+  filters.forEach(button=>button.addEventListener('click',()=>{
+   const category=button.dataset.storyFilter;
+   filters.forEach(filter=>filter.setAttribute('aria-pressed',String(filter===button)));
+   items.forEach(item=>{item.hidden=category!=='all'&&item.dataset.storyKind!==category;});
+   track.scrollTo({left:0,behavior:'instant'});
+   updateControls();
+  }));
+  track.addEventListener('scroll',updateControls,{passive:true});
+  window.addEventListener('resize',updateControls);
+  tools.hidden=false;
+  updateControls();
  }
 
  const productTabs=page.querySelector('.product-tabs');

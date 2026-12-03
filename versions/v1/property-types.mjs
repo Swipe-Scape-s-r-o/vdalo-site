@@ -2,6 +2,11 @@ import {assetUrl} from './assets.mjs';
 
 export const propertyDirectoryPath = '/solutions#property-types';
 
+export const hostelArtwork = {
+  artwork:'hostel-reception',
+  alt:'Рецепція й кухня хостелу з видом на двоярусне ліжко в сусідній кімнаті',
+};
+
 export function propertyArtworkUrl(artwork, width) {
   return `/v1${assetUrl(`home-property-${artwork}-${width}.webp`)}`;
 }
@@ -110,10 +115,9 @@ export const propertyTypes = [
     key:'hostels',
     label:'Хостели',
     singularLabel:'Хостел',
-    artwork:'hostels-vdalo',
+    ...hostelArtwork,
     menuLabel:'Для хостелів',
     href:'/solutions#hostels',
-    alt:'Хостел у розрізі зі спільною спальнею та зоною відпочинку',
     icon:'hostel',
     scenario:'Звірити доступність окремих ліжок і приватних кімнат.'
   }

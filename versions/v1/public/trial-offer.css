@@ -36,9 +36,12 @@ body:has(#home-trial-offer[open]){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){.home-trial-offer[open]{animation:home-offer-enter 200ms cubic-bezier(.23,1,.32,1)}@keyframes home-offer-enter{from{opacity:.6;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}}
 
 .site-contact-widget {
+ --contact-right:max(20px,env(safe-area-inset-right));
+ --gift-arrival-duration:1750ms;
+ --gift-reach-duration:1850ms;
  position:fixed;
  z-index:30;
- inset:auto max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) auto;
+ inset:auto var(--contact-right) max(20px,env(safe-area-inset-bottom)) auto;
  display:grid;
  justify-items:end;
  gap:8px;
@@ -47,7 +50,7 @@ body:has(#home-trial-offer[open]){overflow:hidden}
 }
 .site-contact-widget *, .site-contact-widget { box-sizing:border-box }
 .site-contact-widget[hidden], .site-contact-widget [hidden], body.has-cookie-banner .site-contact-widget { display:none!important }
-.site-contact-widget details { position:relative }
+.site-contact-widget details { position:relative;z-index:1 }
 .site-contact-widget summary {
  display:grid;
  place-items:center;
@@ -57,13 +60,116 @@ body:has(#home-trial-offer[open]){overflow:hidden}
  list-style:none;
  cursor:pointer;
 }
-.site-contact-widget summary img {
+.site-contact-gift-art { position:relative;display:block;width:76px;height:76px }
+.site-contact-gift-art img {
+ display:block;
  width:100%;
  height:100%;
  object-fit:contain;
  filter:drop-shadow(0 3px 4px #180c1f75);
 }
+.site-contact-gift-lights { position:absolute;inset:0;pointer-events:none }
+.site-contact-gift-lights span {
+ position:absolute;
+ left:var(--light-x);
+ top:var(--light-y);
+ width:10px;
+ height:10px;
+ border-radius:50%;
+ transform:translate(-50%,-50%);
+ background:radial-gradient(circle,#fff6cf 0 13%,#ffd486a0 33%,#ffb85b45 51%,transparent 72%);
+ opacity:.22;
+ animation:vdalo-holiday-light 5600ms var(--light-delay) ease-in-out infinite;
+}
+.site-contact-gift-lights span:nth-child(1) { --light-x:11.6%;--light-y:30.1%;--light-delay:0ms }
+.site-contact-gift-lights span:nth-child(2) { --light-x:13.2%;--light-y:51.9%;--light-delay:-900ms }
+.site-contact-gift-lights span:nth-child(3) { --light-x:27.3%;--light-y:85.4%;--light-delay:-1800ms }
+.site-contact-gift-lights span:nth-child(4) { --light-x:52.3%;--light-y:81.2%;--light-delay:-2800ms }
+.site-contact-gift-lights span:nth-child(5) { --light-x:70%;--light-y:74.6%;--light-delay:-3500ms }
+.site-contact-gift-lights span:nth-child(6) { --light-x:83%;--light-y:64.6%;--light-delay:-4500ms }
+.site-contact-gift-lights span:nth-child(7) { --light-x:92.1%;--light-y:37.8%;--light-delay:-5100ms }
 .site-contact-widget summary::-webkit-details-marker { display:none }
+.site-contact-holiday {
+ --sprite-width:152px;
+ position:absolute;
+ right:calc(-1 * var(--contact-right));
+ bottom:-5px;
+ width:min(220px,100vw);
+ height:178px;
+ overflow:clip;
+ pointer-events:none;
+}
+.site-contact-widget:is([data-holiday-motion="reach"],[data-holiday-motion="wag"]) .site-contact-holiday { z-index:2 }
+body:has(dialog[open]) .site-contact-holiday,
+body[data-contact-calendar-visible] .site-contact-holiday,
+.site-contact-widget:has(details[open]) .site-contact-holiday { visibility:hidden }
+.site-contact-holiday img {
+ position:absolute;
+ right:calc(var(--contact-right) + 71px - var(--sprite-width));
+ bottom:10px;
+ display:block;
+ width:var(--sprite-width);
+ height:auto;
+ filter:drop-shadow(0 3px 5px #27122232);
+}
+.site-contact-holiday [data-holiday-sprite="arrival"] {
+ bottom:16px;
+ animation:vdalo-holiday-arrive var(--gift-arrival-duration) ease-in-out both;
+}
+.site-contact-holiday [data-holiday-sprite="reach"] { animation:vdalo-holiday-reach var(--gift-reach-duration) ease-in-out both }
+.site-contact-holiday [data-holiday-sprite="wag"] {
+ bottom:43px;
+ transform-origin:82% 84%;
+ animation:vdalo-holiday-wag 1350ms ease-in-out both;
+}
+.site-contact-widget[data-holiday-motion="arrival"] .site-contact-gift-art {
+ animation:vdalo-holiday-place var(--gift-arrival-duration) ease-out both;
+}
+.site-contact-widget[data-holiday-motion="reach"] .site-contact-gift-art {
+ transform-origin:58% 92%;
+ animation:vdalo-holiday-tug var(--gift-reach-duration) ease-in-out both;
+}
+@keyframes vdalo-holiday-arrive {
+ 0%,100% { transform:translateX(112%) }
+ 28% { transform:translate(16%,-13px) rotate(3deg) }
+ 44% { transform:translate(0,-5px) }
+ 53%,61% { transform:translate(0,0) }
+ 77% { transform:translate(18%,-3px) rotate(3deg) }
+}
+@keyframes vdalo-holiday-place {
+ 0%,16% { opacity:0;transform:translate(var(--contact-right),-17px) rotate(5deg) }
+ 28% { opacity:1;transform:translate(11px,-13px) rotate(5deg) }
+ 44% { opacity:1;transform:translate(2px,-5px) rotate(2deg) }
+ 53% { transform:translateY(1px) }
+ 62%,100% { transform:none }
+}
+@keyframes vdalo-holiday-light {
+ 0%,100% { opacity:.15 }
+ 52% { opacity:.9 }
+}
+@keyframes vdalo-holiday-reach {
+ 0%,100% { transform:translateX(110%) }
+ 29% { transform:translate(24px,-9px) }
+ 45% { transform:translate(0,0) }
+ 56%,64% { transform:translate(6px,-4px) rotate(3deg) }
+ 75% { transform:translate(25px,-3px) rotate(3deg) }
+}
+@keyframes vdalo-holiday-tug {
+ 0%,45% { transform:none }
+ 56%,64% { transform:translate(6px,-4px) rotate(3deg) }
+ 75% { transform:translate(-2px,1px) rotate(-2deg) }
+ 86%,100% { transform:none }
+}
+@keyframes vdalo-holiday-wag {
+ 0%,100% { transform:translateX(110%) }
+ 27%,66% { transform:translateX(0) rotate(-8deg) }
+ 40%,76% { transform:translateX(2%) rotate(9deg) }
+ 53% { transform:translateX(0) rotate(-9deg) }
+}
+@media(prefers-reduced-motion:reduce) {
+ .site-contact-holiday { display:none }
+ .site-contact-gift-lights span,.site-contact-widget[data-holiday-motion] .site-contact-gift-art { animation:none }
+}
 .site-contact-menu {
  position:absolute;
  inset:auto 0 calc(100% + 8px) auto;
@@ -210,7 +316,8 @@ body:has(#site-gift-wheel[open]) { overflow:hidden }
  .gift-wheel-hub { width:36px;height:36px;font-size:19px }
 }
 @media(max-width:767px) {
- .site-contact-widget { right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom)) }
+ .site-contact-widget { --contact-right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom)) }
+ .site-contact-holiday { --sprite-width:137px;height:143px }
  body.pricing-visible .site-contact-widget, body:has(.mobile-cta.visible) .site-contact-widget {
   bottom:calc(86px + env(safe-area-inset-bottom));
  }

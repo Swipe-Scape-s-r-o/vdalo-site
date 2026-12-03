@@ -4,6 +4,8 @@
  const calendar = document.querySelector('.calendar-shell');
  const contactMenu = contact?.querySelector('details');
  const launcher = contactMenu?.querySelector('summary');
+ const holiday = contact?.querySelector('[data-contact-holiday]');
+ const reducedMotion = holiday ? matchMedia('(prefers-reduced-motion: reduce)') : null;
  const session = {
   get(key) { try { return sessionStorage.getItem(key); } catch { return null; } },
   set(key, value) { try { sessionStorage.setItem(key, value); } catch {} }
@@ -139,12 +141,15 @@
  if(contactReady&&contact)contact.hidden=false;
  let finished=seen(),elapsed=savedTime(),activeFrom=document.hidden?null:performance.now(),timer,contactTimer;
  let contactShownAt=-Infinity;
+ let holidayTimer,holidayRequest=0,lastWag=-Infinity;
  const activeTime=()=>Math.min(trialDelay,elapsed+(activeFrom===null?0:performance.now()-activeFrom));
  const checkpoint=()=>{
   elapsed=activeTime();activeFrom=null;
   if(!finished||!contactReady)session.set(elapsedKey,String(elapsed));
   clearTimeout(timer);
   clearTimeout(contactTimer);
+  clearTimeout(holidayTimer);
+  stopHoliday();
  };
  const stop=()=>{finished=true;clearTimeout(timer);session.set(sessionKey,'seen');};
  const dismiss=()=>{stop();if(offer.open)offer.close();};
@@ -157,6 +162,42 @@
   });
   return editing||blocked||contactMenu?.open||interactiveVisible||performance.now()<entryUntil;
  };
+ const stopHoliday=()=>{
+  if(!holiday)return;
+  holidayRequest++;
+  delete contact.dataset.holidayMotion;
+  holiday.hidden=true;
+  for(const sprite of holiday.children)sprite.hidden=true;
+ };
+ const canAnimateHoliday=pose=>holiday&&!reducedMotion.matches&&!contact.hidden&&!document.hidden
+  &&contact.getClientRects().length&&!isBlocked()&&!contact.contains(document.activeElement)
+  &&(pose==='wag'?launcher.matches(':hover'):!contact.matches(':hover'));
+ const playHoliday=async pose=>{
+  if(!canAnimateHoliday(pose))return;
+  stopHoliday();
+  const request=holidayRequest;
+  const sprite=holiday.querySelector(`[data-holiday-sprite="${pose}"]`);
+  sprite.src ||= sprite.dataset.src;
+  try{await sprite.decode();}catch{return;}
+  if(request!==holidayRequest||!canAnimateHoliday(pose))return;
+  if(pose==='wag')lastWag=performance.now();
+  sprite.hidden=false;
+  holiday.hidden=false;
+  contact.dataset.holidayMotion=pose;
+ };
+ if(holiday){
+  holiday.addEventListener('animationend',event=>{
+   if(event.target.dataset.holidaySprite===contact.dataset.holidayMotion)stopHoliday();
+  });
+  launcher.addEventListener('pointerenter',event=>{
+   if(event.pointerType==='mouse'&&performance.now()-lastWag>=8000)void playHoliday('wag');
+  });
+  launcher.addEventListener('pointerleave',()=>{
+   if(contact.dataset.holidayMotion==='wag')stopHoliday();
+  });
+  contact.addEventListener('focusin',stopHoliday);
+  reducedMotion.addEventListener('change',stopHoliday);
+ }
  const attempt=()=>{
   if(finished||document.hidden)return;
   if(seen()){stop();return;}
@@ -164,7 +205,7 @@
   if(!contactReady)showContact();
   const remainingGap=promptGap-(performance.now()-contactShownAt);
   if(remainingGap>0){timer=setTimeout(attempt,remainingGap);return;}
-  stop();offer.showModal();
+  stopHoliday();stop();offer.showModal();
   offer.querySelector('form')?.dispatchEvent(new Event('vdalo:lead-open'));
  };
  const showContact=()=>{
@@ -174,6 +215,10 @@
   contactReady=true;
   contactShownAt=performance.now();
   session.set(contactKey,'seen');
+  if(holiday&&!reducedMotion.matches){
+   void playHoliday('arrival');
+   holidayTimer=setTimeout(()=>void playHoliday('reach'),13000);
+  }
  };
  const arm=()=>{
   clearTimeout(timer);
@@ -196,6 +241,7 @@
   elapsed=Math.max(elapsed,savedTime());activeFrom=document.hidden?null:performance.now();arm();
  });
  document.addEventListener('click',event=>{
+  if(event.target.closest('[data-site-contact]')){clearTimeout(holidayTimer);stopHoliday();}
   if(event.target.closest('[data-open],[data-contact-dialog-trigger],[data-site-contact] summary,[data-site-contact] a,[data-gift-open]'))stop();
  },{capture:true});
  for(const type of ['input','submit'])document.addEventListener(type,event=>{

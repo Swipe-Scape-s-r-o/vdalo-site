@@ -1,6 +1,7 @@
 
 import {assetUrl, assetVersion} from './assets.mjs';
 import {escapeHtml as e} from './content-revisions/html-fragments.mjs';
+import {hostelArtwork} from './property-types.mjs';
 
 const routeIcons = {
   checkin: ['/hotel-self-check-in-kiosk', '/blog/hotel-early-check-in-handoff'],
@@ -49,7 +50,7 @@ const pathVisuals = {
   '/solutions/resort': ['resorts', 'Архітектурна ілюстрація курортного комплексу з басейном і терасами'],
   '/solutions/holiday-park': ['holiday-parks', 'Архітектурна ілюстрація бази відпочинку з будиночками біля води'],
   '/solutions/camping': ['camping', 'Архітектурна ілюстрація кемпінгу з караваном і наметом'],
-  '/solutions/hostel': ['hostels', 'Архітектурна ілюстрація хостелу в розрізі зі спільною спальнею'],
+  '/solutions/hostel': [hostelArtwork.artwork, hostelArtwork.alt],
   '/solutions/cottage-complex': ['cottages', 'Архітектурна ілюстрація окремого дерев’яного котеджу'],
   '#cottage-complex-workflow': ['cottages', 'Архітектурна ілюстрація дерев’яного котеджу з високим дахом'],
   '#aparthotel-workflow': ['aparthotels', 'Архітектурна ілюстрація апарт-готелю з балконами']

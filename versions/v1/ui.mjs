@@ -23,7 +23,17 @@ export const glyphs={
  settings:'<path d="M4 7h16M4 17h16"/><circle cx="8" cy="7" r="3"/><circle cx="16" cy="17" r="3"/>',
  arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
  document:'<path d="M14 3H5v18h14V8zM14 3v5h5M8 12h8m-8 4h6"/>',
- home:'<path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/>'
+ home:'<path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/>',
+ 'property-aparthotels':'<path d="M4 21V4h16v17H4Zm0-11h16M4 16h16M8 7v3m4-3v3m4-3v3m-8 3v3m4-3v3m4-3v3m-6 5v-2h4v2"/>',
+ 'property-hotels':'<path d="M5 21V8h14v13M3 21h18M3 8l9-5 9 5M10 21v-5h4v5M8 12h1m6 0h1m-4-1v2"/>',
+ 'property-holiday-parks':'<path d="M2 14l5-4 5 4m-9-.8V21h8v-7.8M12 12l5-4 5 4m-9-.8V21h8v-9.8M6 21v-4h2v4m8 0v-5h2v5M2 21h20"/>',
+ 'property-cottages':'<path d="M2 21 12 3l10 18H2Zm7 0v-6h6v6m-4-10h2"/>',
+ 'property-guesthouses':'<path d="M4 21v-9m16 9v-9M2 12l10-6 10 6H2Zm5 9v-6m10 6v-6m-5 6v-5M2 21h20M16 8V5h2v4"/>',
+ 'property-apartments':'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M13 5v14m0-7h8M5.5 9.5h5m-5 2h5m-5 4h3"/>',
+ 'property-glamping':'<path d="M3 19v-2a9 9 0 0 1 18 0v2H3Zm5 0 4-11 4 11M5 12l7 3 7-3M2 21h20"/>',
+ 'property-camping':'<path d="M7 17H3V8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v9h-8m8 0 3 2M8 8h6v4H8z"/><circle cx="9" cy="17" r="2"/>',
+ 'property-resorts':'<path d="M4 15V8l5-4 5 4v7m0-5h6v5M8 15v-4h2v4m7-2h1M3 18c2 0 2-1 4-1s2 1 5 1 3-1 5-1 2 1 4 1M3 21c2 0 2-1 4-1s2 1 5 1 3-1 5-1 2 1 4 1"/>',
+ 'property-hostels':'<path d="M4 21V4m16 17V4M4 9h16v3H4m0 5h16v3H4m2-11V6h5v3m-5 8v-3h5v3m5-5v8"/>'
 };
 export function icon(name,extra=''){return `<svg class="ui-icon ${extra}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${glyphs[name]||glyphs.building}</svg>`;}
 export function channelMark(name){

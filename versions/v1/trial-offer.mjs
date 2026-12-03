@@ -48,9 +48,18 @@ export function renderTrialOffer({ improvedCopy = false } = {}) {
 
 function renderSiteContact() {
  const form = callbackForm({ id: 'gift-lead', variant: 'gift-wheel', location: 'contact-widget', button: 'Залишити заявку на подарунок' });
+ const holidaySprites = [['arrival','reach'],['reach','reach'],['wag','wag']].map(([pose, asset]) =>
+  `<img alt="" decoding="async" hidden data-holiday-sprite="${pose}" data-src="/v1${assetUrl(`vdalo-holiday-${asset}.webp`)}">`
+ ).join('');
  return `<div class="site-contact-widget" data-site-contact hidden>
+ <div class="site-contact-holiday" data-contact-holiday aria-hidden="true" hidden>${holidaySprites}</div>
  <details>
- <summary aria-label="Подарунки VDALO" title="Подарунки VDALO"><img src="/v1${assetUrl('vdalo-gift-box.webp')}" width="76" height="76" alt=""></summary>
+ <summary aria-label="Подарунки VDALO" title="Подарунки VDALO">
+ <span class="site-contact-gift-art" aria-hidden="true">
+ <img src="/v1${assetUrl('vdalo-holiday-gift.webp')}" width="76" height="76" alt="">
+ <span class="site-contact-gift-lights">${'<span></span>'.repeat(7)}</span>
+ </span>
+ </summary>
  <div class="site-contact-menu">
  <strong>Заберіть свій подарунок</strong>
  <p>Прокрутіть колесо, щоб дізнатися, який подарунок вам випаде.</p>

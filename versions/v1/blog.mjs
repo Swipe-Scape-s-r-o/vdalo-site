@@ -1,5 +1,5 @@
 import {renderPage, escape as e} from './render.mjs';
-import {assetVersion} from './assets.mjs';
+import {assetUrl,assetVersion} from './assets.mjs';
 import {pmsArticle} from './article-pms.mjs';
 import {pmsChoiceArticle} from './article-pms-choice.mjs';
 import {editorialArticles} from './article-library.mjs';
@@ -38,7 +38,9 @@ function authorCard(author){
  const expertise=author.slug==='kostiantyn-tripailo'?'Напрями: маркетинг і продажі гостинного бізнесу, QR-сценарії та оцінка результатів.':`Напрями: ${author.expertise.join(', ')}.`;
  const articleCount=allArticles.filter(article=>article.authorSlug!==null&&(article.authorSlug||'oleh-stepeniev')===author.slug).length;
  const articlesCopy=articleCount?`${articleCount} ${articleCount===1?'матеріал':articleCount<5?'матеріали':'матеріалів'} VDALO`:'Профіль автора';
- return `<a class="blog-author-card" href="${e(author.profilePath)}"><img src="${e(author.image)}" width="160" height="180" alt="${e(author.name)}" loading="lazy"><span class="blog-author-copy"><span class="blog-author-role">${e(author.role)}</span><strong>${e(author.name)}</strong><span class="blog-author-focus">${e(expertise)}</span><span class="blog-author-link">${e(articlesCopy)} <span aria-hidden="true">↗</span></span></span></a>`;
+ const portrait=author.blogPortrait;
+ const image=portrait?`/v1${assetUrl(portrait.file)}`:author.image;
+ return `<a class="blog-author-card" href="${e(author.profilePath)}"><img src="${e(image)}" width="${portrait?.width??160}" height="${portrait?.height??180}" alt="${e(portrait?.alt??author.name)}" loading="lazy" decoding="async"><span class="blog-author-copy"><span class="blog-author-role">${e(author.role)}</span><strong>${e(author.name)}</strong><span class="blog-author-focus">${e(expertise)}</span><span class="blog-author-link">${e(articlesCopy)} <span aria-hidden="true">↗</span></span></span></a>`;
 }
 
 function categorySection(category){

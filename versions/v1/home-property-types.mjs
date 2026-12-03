@@ -4,9 +4,9 @@ import {propertyArtworkUrl,propertyDirectoryPath,propertyTypes} from './property
 
 const sizes = '(max-width: 700px) calc(100vw - 40px), (max-width: 1320px) 51vw, 635px';
 const widths = [480, 768, 1200];
-const slides = propertyTypes.map(({singularLabel, artwork, alt, href}) => {
+const slides = propertyTypes.map(({key, singularLabel, artwork, alt, href}) => {
   const image = width => propertyArtworkUrl(artwork, width);
-  return {label: singularLabel, alt, href, src: image(768), srcset: widths.map(width => `${image(width)} ${width}w`).join(', ')};
+  return {key, label: singularLabel, alt, href, src: image(768), srcset: widths.map(width => `${image(width)} ${width}w`).join(', ')};
 });
 
 export const homeHeroImage = {...slides[0], sizes};
@@ -15,7 +15,7 @@ export function renderHomePropertyTypes() {
   const hero = homeHeroImage;
   const settings = JSON.stringify(slides).replaceAll('<', '\\u003c');
   return `<section class="home-hero-media home-properties" aria-label="Типи об’єктів гостинності" data-home-properties>
-    <div class="home-properties-frame" data-property-frame><img src="${hero.src}" srcset="${hero.srcset}" sizes="${hero.sizes}" width="1200" height="800" alt="${e(hero.alt)}" fetchpriority="high" decoding="async"></div>
+    <div class="home-properties-frame" data-property-frame><img src="${hero.src}" srcset="${hero.srcset}" sizes="${hero.sizes}" width="1200" height="800" alt="${e(hero.alt)}" data-property-type="${e(hero.key)}" fetchpriority="high" decoding="async"></div>
     <div class="home-properties-details">
       <a data-property-link href="${e(hero.href)}"><span>${e(hero.label)}</span> ${icon('arrow')}</a>
       <span data-property-label hidden>${e(hero.label)}</span>
