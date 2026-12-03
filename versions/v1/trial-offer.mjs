@@ -84,7 +84,6 @@ function renderSiteContact() {
  <p>Залиште ім’я й телефон. Ми отримаємо заявку разом із назвою подарунка та зателефонуємо після перевірки умов.</p>
  ${form}
  <div class="form-success" hidden tabindex="-1"><p>Заявку отримано.</p><a class="home-button" href="/gift-confirmation">Переглянути подарунок</a></div>
- <button class="home-offer-later" type="button" data-gift-respin>Крутити ще раз</button>
  <a class="gift-rules-link" href="${giftRulesPath}" target="_blank" rel="noopener">Правила отримання</a>
  </div>
  </div>

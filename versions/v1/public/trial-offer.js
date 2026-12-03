@@ -20,6 +20,8 @@
   const initialHeading = heading.textContent;
   const status = wheel.querySelector('[data-gift-status]');
   const confirmationPath = '/gift-confirmation';
+  const spinDuration = 4500;
+  const prizePause = 2000;
   let selected = null;
 
   function reveal(focus = false) {
@@ -56,7 +58,9 @@
    launcher.focus();
   });
   async function spinWheel() {
+   if (spin.disabled || selected) return;
    spin.disabled = true;
+   wheel.dataset.giftSpinning = '';
    spin.textContent = 'Визначаємо подарунок…';
    status.textContent = '';
    try {
@@ -68,10 +72,23 @@
      throw new Error('Подарунок не вдалося визначити. Спробуйте ще раз.');
     }
     selected = draw;
-    if (wheel.open && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-     spin.textContent = 'Колесо крутиться…';
-     await disc.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${1440 - index * 360 / segments}deg)` }],
-      { duration: 1800, easing: 'cubic-bezier(.16,.76,.2,1)', fill: 'forwards' }).finished;
+    if (wheel.open) {
+     const segmentAngle = index * 360 / segments;
+     const rotation = `rotate(${1800 - segmentAngle}deg)`;
+     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      disc.style.transform = rotation;
+     } else {
+      spin.textContent = 'Колесо крутиться…';
+      await disc.animate([{ transform: 'rotate(0deg)' }, { transform: rotation }],
+       { duration: spinDuration, easing: 'cubic-bezier(.18,.60,.21,1)', fill: 'forwards' }).finished;
+     }
+     disc.style.setProperty('--gift-caption-turn', `${segmentAngle}deg`);
+    }
+    if (wheel.open) {
+     spin.textContent = 'Ваш подарунок';
+     status.dataset.giftOutcome = '';
+     status.textContent = draw.title;
+     await new Promise(resolve => setTimeout(resolve, prizePause));
     }
     reveal(true);
    } catch (error) {
@@ -79,6 +96,7 @@
      ? 'Не вдалося з’єднатися із сайтом. Спробуйте ще раз.'
      : error.message;
    } finally {
+    delete wheel.dataset.giftSpinning;
     spin.disabled = false;
     spin.textContent = 'Крутити колесо';
    }
@@ -92,6 +110,9 @@
   function resetWheel() {
    selected = null;
    for (const animation of disc.getAnimations()) animation.cancel();
+   disc.style.removeProperty('transform');
+   disc.style.removeProperty('--gift-caption-turn');
+   delete status.dataset.giftOutcome;
    wheel.removeAttribute('data-gift-result-state');
    wheel.setAttribute('aria-describedby', 'site-gift-intro');
    wheel.querySelector('.gift-result').hidden = true;
@@ -100,12 +121,6 @@
    wheel.querySelector('[data-gift-stage]').hidden = false;
    wheel.querySelector('.home-offer-scroll').scrollTop = 0;
   }
-  wheel.querySelector('[data-gift-respin]').addEventListener('click', () => {
-   if (form.hasAttribute('aria-busy')) return;
-   resetWheel();
-   spin.focus();
-   spinWheel();
-  });
   wheel.addEventListener('vdalo:gift-refresh', event => {
    resetWheel();
    status.textContent = event.detail;
@@ -141,7 +156,7 @@
  if(contactReady&&contact)contact.hidden=false;
  let finished=seen(),elapsed=savedTime(),activeFrom=document.hidden?null:performance.now(),timer,contactTimer;
  let contactShownAt=-Infinity;
- let holidayTimer,holidayRequest=0,lastWag=-Infinity;
+ let holidayTimer,hoverTimer,holidayRequest=0;
  const activeTime=()=>Math.min(trialDelay,elapsed+(activeFrom===null?0:performance.now()-activeFrom));
  const checkpoint=()=>{
   elapsed=activeTime();activeFrom=null;
@@ -153,9 +168,10 @@
  };
  const stop=()=>{finished=true;clearTimeout(timer);session.set(sessionKey,'seen');};
  const dismiss=()=>{stop();if(offer.open)offer.close();};
+ const hasOpenLayer=()=>document.querySelector('dialog[open],#navigation.open,#navigation details[open],.modal.open,.modal.is-open,.cookie-consent:not([hidden])');
  const isBlocked=()=>{
   const editing=document.activeElement?.matches('input,textarea,select,[contenteditable="true"]');
-  const blocked=document.querySelector('dialog[open],#navigation.open,#navigation details[open],.modal.open,.modal.is-open,.cookie-consent:not([hidden])');
+  const blocked=hasOpenLayer();
   const interactiveVisible=interactive.some(element=>{
    const rect=element.getBoundingClientRect();
    return rect.height>0&&rect.bottom>0&&rect.top<window.innerHeight;
@@ -164,14 +180,16 @@
  };
  const stopHoliday=()=>{
   if(!holiday)return;
+  clearTimeout(hoverTimer);
   holidayRequest++;
   delete contact.dataset.holidayMotion;
   holiday.hidden=true;
   for(const sprite of holiday.children)sprite.hidden=true;
  };
  const canAnimateHoliday=pose=>holiday&&!reducedMotion.matches&&!contact.hidden&&!document.hidden
-  &&contact.getClientRects().length&&!isBlocked()&&!contact.contains(document.activeElement)
-  &&(pose==='wag'?launcher.matches(':hover'):!contact.matches(':hover'));
+  &&contact.getClientRects().length&&(pose==='wag'
+   ?launcher.matches(':hover')&&!contactMenu.open&&!hasOpenLayer()
+   :!isBlocked()&&!contact.contains(document.activeElement)&&!contact.matches(':hover'));
  const playHoliday=async pose=>{
   if(!canAnimateHoliday(pose))return;
   stopHoliday();
@@ -180,7 +198,6 @@
   sprite.src ||= sprite.dataset.src;
   try{await sprite.decode();}catch{return;}
   if(request!==holidayRequest||!canAnimateHoliday(pose))return;
-  if(pose==='wag')lastWag=performance.now();
   sprite.hidden=false;
   holiday.hidden=false;
   contact.dataset.holidayMotion=pose;
@@ -190,12 +207,21 @@
    if(event.target.dataset.holidaySprite===contact.dataset.holidayMotion)stopHoliday();
   });
   launcher.addEventListener('pointerenter',event=>{
-   if(event.pointerType==='mouse'&&performance.now()-lastWag>=8000)void playHoliday('wag');
+   if(event.pointerType!=='mouse'||!canAnimateHoliday('wag')||contact.dataset.holidayMotion==='wag')return;
+   hoverTimer=setTimeout(()=>{
+    if(!canAnimateHoliday('wag'))return;
+    clearTimeout(holidayTimer);
+    void playHoliday('wag');
+   },120);
   });
   launcher.addEventListener('pointerleave',()=>{
-   if(contact.dataset.holidayMotion==='wag')stopHoliday();
+   clearTimeout(hoverTimer);
+   if(!contact.dataset.holidayMotion)holidayRequest++;
   });
-  contact.addEventListener('focusin',stopHoliday);
+  contact.addEventListener('focusin',()=>{
+   clearTimeout(holidayTimer);
+   stopHoliday();
+  });
   reducedMotion.addEventListener('change',stopHoliday);
  }
  const attempt=()=>{
@@ -216,6 +242,10 @@
   contactShownAt=performance.now();
   session.set(contactKey,'seen');
   if(holiday&&!reducedMotion.matches){
+   if(matchMedia('(any-hover: hover)').matches){
+    const wag=holiday.querySelector('[data-holiday-sprite="wag"]');
+    wag.src ||= wag.dataset.src;
+   }
    void playHoliday('arrival');
    holidayTimer=setTimeout(()=>void playHoliday('reach'),13000);
   }

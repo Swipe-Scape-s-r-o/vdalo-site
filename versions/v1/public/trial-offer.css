@@ -88,6 +88,8 @@ body:has(#home-trial-offer[open]){overflow:hidden}
 .site-contact-gift-lights span:nth-child(5) { --light-x:70%;--light-y:74.6%;--light-delay:-3500ms }
 .site-contact-gift-lights span:nth-child(6) { --light-x:83%;--light-y:64.6%;--light-delay:-4500ms }
 .site-contact-gift-lights span:nth-child(7) { --light-x:92.1%;--light-y:37.8%;--light-delay:-5100ms }
+.site-contact-widget details[open] .site-contact-gift-lights span,
+body:has(dialog[open]) .site-contact-gift-lights span { animation-play-state:paused }
 .site-contact-widget summary::-webkit-details-marker { display:none }
 .site-contact-holiday {
  --sprite-width:152px;
@@ -101,7 +103,7 @@ body:has(#home-trial-offer[open]){overflow:hidden}
 }
 .site-contact-widget:is([data-holiday-motion="reach"],[data-holiday-motion="wag"]) .site-contact-holiday { z-index:2 }
 body:has(dialog[open]) .site-contact-holiday,
-body[data-contact-calendar-visible] .site-contact-holiday,
+body[data-contact-calendar-visible] .site-contact-widget:not([data-holiday-motion="wag"]) .site-contact-holiday,
 .site-contact-widget:has(details[open]) .site-contact-holiday { visibility:hidden }
 .site-contact-holiday img {
  position:absolute;
@@ -137,7 +139,7 @@ body[data-contact-calendar-visible] .site-contact-holiday,
  77% { transform:translate(18%,-3px) rotate(3deg) }
 }
 @keyframes vdalo-holiday-place {
- 0%,16% { opacity:0;transform:translate(var(--contact-right),-17px) rotate(5deg) }
+ 0%,16% { opacity:.8;transform:translate(var(--contact-right),-17px) rotate(5deg) }
  28% { opacity:1;transform:translate(11px,-13px) rotate(5deg) }
  44% { opacity:1;transform:translate(2px,-5px) rotate(2deg) }
  53% { transform:translateY(1px) }
@@ -264,7 +266,7 @@ body:has(#site-gift-wheel[open]) { overflow:hidden }
  width:27%;
  font:650 clamp(10px,2.9vw,13px)/1.12 Inter,Arial,sans-serif;
  text-align:center;
- transform:translate(-50%,-50%);
+ transform:translate(-50%,-50%) rotate(var(--gift-caption-turn,0deg));
 }
 .gift-wheel-segment .ui-icon { width:20px;height:20px }
 .gift-wheel-segment small { font-size:.92em }
@@ -275,6 +277,16 @@ body:has(#site-gift-wheel[open]) { overflow:hidden }
 .gift-wheel-segment:nth-child(5) { --gift-segment-angle:240deg }
 .gift-wheel-segment:nth-child(6) { --gift-segment-angle:300deg }
 .site-gift-dialog [data-gift-spin] { max-width:315px;margin-inline:auto }
+.site-gift-dialog[data-gift-spinning] [data-gift-status] {
+ display:grid;
+ place-items:center;
+ width:min(315px,100%);
+ min-height:calc(2.7em + 26px);
+ line-height:1.35;
+ text-align:center;
+}
+.site-gift-dialog[data-gift-spinning] [data-gift-status]:empty { visibility:hidden }
+.site-gift-dialog [data-gift-outcome] { color:#39233e;font-weight:700;text-align:center }
 .gift-rules-link { display:block;width:fit-content;margin:11px auto 0;font-size:13px }
 .gift-prizes-heading { margin-bottom:6px }
 .gift-prizes-heading h3 { margin:0;font:750 19px/1.2 'Inter Tight',Inter,Arial,sans-serif }
@@ -289,13 +301,16 @@ body:has(#site-gift-wheel[open]) { overflow:hidden }
 .site-gift-dialog[data-gift-result-state][open] { width:min(540px,calc(100% - 32px)) }
 .site-gift-dialog[data-gift-result-state] h2 { text-align:left }
 .gift-result { margin-top:16px }
+@media(prefers-reduced-motion:no-preference) {
+ .site-gift-dialog[data-gift-result-state][open] .gift-result:not([hidden]) { animation:gift-result-enter 200ms ease-out both }
+ @keyframes gift-result-enter { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
+}
 .gift-award { display:flex;align-items:center;gap:12px;margin:14px 0;padding:14px;border-radius:14px;background:#f0e2f5 }
 .gift-award :is(h2,h3) { margin:0;font:750 21px/1.2 'Inter Tight',Inter,Arial,sans-serif }
 .gift-award p { margin:4px 0 0;font-size:13px }
 .gift-award .gift-prize-icon { background:#e4cdea }
 .gift-result>p { margin:8px 0 16px;font-size:14px;color:#66546a }
 .gift-result .form-success { margin-top:12px }
-.gift-result:has(form[aria-busy]) [data-gift-respin] { visibility:hidden }
 .gift-document { margin:0;background:#f4eaf0;color:#39233e }
 .gift-document-header { padding:18px max(16px,calc((100% - 670px)/2));background:#35213b }
 .gift-document-header img { display:block;object-fit:contain }
