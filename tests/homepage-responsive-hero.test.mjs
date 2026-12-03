@@ -9,6 +9,32 @@ const staticHero = html => html.match(/data-property-frame>\s*(<img\b[^>]*>)/)?.
 const slidesFrom = html => JSON.parse(html.match(/<script type="application\/json" data-property-slides>([\s\S]*?)<\/script>/)?.[1]);
 const sources = srcset => srcset.split(',').map(entry => entry.trim().split(/\s+/)[0]);
 
+test('homepage social cards share the new public cover and current preview copy', async () => {
+ const {html}=await renderRouteForReview('/');
+ const tags=elements(html).filter(node=>node.tag==='meta');
+ const content=key=>{
+  const matching=tags.filter(({attrs})=>(attrs.property||attrs.name)===key);
+  assert.equal(matching.length,1,key);
+  return matching[0].attrs.content;
+ };
+ const image=content('og:image');
+ assert.match(image,/^https:\/\/www\.vdalo\.tech\/v1\/assets\/vdalo-social-hospitality-v1\.jpg\?v=[0-9a-f]{12}$/);
+ assert.equal(content('twitter:image'),image);
+ assert.equal(content('og:image:type'),'image/jpeg');
+ assert.equal(content('og:image:width'),'1200');
+ assert.equal(content('og:image:height'),'630');
+ assert.equal(content('og:image:alt'),content('twitter:image:alt'));
+ assert.equal(content('og:title'),'VDALO · Операційна система для гостинності');
+ assert.equal(content('twitter:title'),content('og:title'));
+ assert.match(content('og:description'),/^Бронювання, оплати й готовність номерів/);
+ assert.equal(content('twitter:description'),content('og:description'));
+ assert.equal(content('og:url'),'https://www.vdalo.tech/');
+ const {pathname,search}=new URL(image);
+ const cover=await renderRouteForReview(pathname+search);
+ assert.equal(cover.status,200);
+ assert.equal(cover.headers['Content-Type'],'image/jpeg');
+});
+
 test('homepage preloads only the displayed responsive property illustration',()=>{
  const html=renderPage({origin:'https://www.vdalo.tech',full:true,homepage:true});
  const preloads=[...html.matchAll(/<link\b[^>]*rel="preload"[^>]*as="image"[^>]*>/g)].map(match=>match[0]);
