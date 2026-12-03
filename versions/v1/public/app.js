@@ -280,7 +280,7 @@ function validate(kind,data) {
  return errors;
 }
 function showErrors(form,errors) {
- for(const name of ['name','property','contact','email','phone','city','property_type','units','consent']) {
+ for(const name of ['name','property','contact','email','phone','city','property_type','units','consent','pain']) {
   const field=form.elements[name],errorId=field?.getAttribute('aria-describedby')?.split(/\s+/).find(id=>id.endsWith('-error')),error=errorId?document.getElementById(errorId):null;
   if(field)field.setAttribute('aria-invalid',String(Boolean(errors[name])));
   if(error)error.textContent=errors[name]||'';
@@ -326,6 +326,11 @@ document.querySelectorAll('form[data-kind]').forEach(form=>{
   const params=new URLSearchParams(location.search);
   for(const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']) if(params.get(key)) data.utm[key]=params.get(key).slice(0,150);
   const errors=validate(kind,data);
+  if(form.dataset.formVariant==='homepage-faq'){
+   const question=raw.pain.trim();
+   if(!question)errors.pain='Напишіть ваше запитання.';
+   else data.pain=`Запитання з FAQ сайту\n${question}`;
+  }
   if(form.dataset.requireProperty==='true'&&data.property.length<2)errors.property='Вкажіть назву готелю або об’єкта.';
   showErrors(form,errors);
   const status=form.querySelector('.form-status');
