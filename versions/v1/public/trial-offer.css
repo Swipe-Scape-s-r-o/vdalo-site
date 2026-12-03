@@ -149,6 +149,8 @@ body:has(#site-gift-wheel[open]) { overflow:hidden }
 }
 .gift-wheel-segment {
  position:absolute;
+ left:calc(50% + sin(var(--gift-segment-angle)) * 31.8%);
+ top:calc(50% - cos(var(--gift-segment-angle)) * 31.8%);
  display:grid;
  place-items:center;
  width:45px;
@@ -158,12 +160,12 @@ body:has(#site-gift-wheel[open]) { overflow:hidden }
  transform:translate(-50%,-50%);
 }
 .gift-wheel-segment .ui-icon { width:24px;height:24px }
-.gift-wheel-segment:nth-child(1) { top:17%;left:50% }
-.gift-wheel-segment:nth-child(2) { top:33.5%;left:79% }
-.gift-wheel-segment:nth-child(3) { top:66.5%;left:79% }
-.gift-wheel-segment:nth-child(4) { top:83%;left:50% }
-.gift-wheel-segment:nth-child(5) { top:66.5%;left:21% }
-.gift-wheel-segment:nth-child(6) { top:33.5%;left:21% }
+.gift-wheel-segment:nth-child(1) { --gift-segment-angle:0deg }
+.gift-wheel-segment:nth-child(2) { --gift-segment-angle:60deg }
+.gift-wheel-segment:nth-child(3) { --gift-segment-angle:120deg }
+.gift-wheel-segment:nth-child(4) { --gift-segment-angle:180deg }
+.gift-wheel-segment:nth-child(5) { --gift-segment-angle:240deg }
+.gift-wheel-segment:nth-child(6) { --gift-segment-angle:300deg }
 .site-gift-dialog [data-gift-spin] { max-width:315px;margin-inline:auto }
 .gift-rules-link { display:block;width:fit-content;margin:11px auto 0;font-size:13px }
 .gift-prizes-heading { margin-bottom:6px }
