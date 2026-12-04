@@ -23,13 +23,13 @@ function callbackForm({ id, variant, location, context = '', button, note = '' }
 }
 
 export function renderTrialOffer({ improvedCopy = false } = {}) {
- const heading = improvedCopy ? 'Спробуйте VDALO на своєму об’єкті' : 'Спробуйте VDALO 14 днів';
+ const heading = 'Допоможемо почати 14-денний тест';
  const intro = improvedCopy
   ? 'За 14 безкоштовних днів перевірте, як вести бронювання, бачити оплати й готувати номери до заїзду в одній системі.'
   : 'Залиште контакти. Команда допоможе розпочати тестування у вашому готелі.';
  const form = callbackForm({
   id: 'home-offer', variant: 'timed-trial', location: 'site-timed-trial',
-  context: 'Заявка на 14-денний тест VDALO з попапу', button: 'Залишити заявку на тест',
+  context: 'Заявка на 14-денний тест VDALO з попапу', button: 'Попросити допомогу зі стартом',
   note: improvedCopy ? 'Картка не потрібна. Зателефонуємо й допоможемо почати.' : 'Без банківської картки. Команда погодить початок тесту.'
  });
  return `<dialog id="home-trial-offer" class="home-trial-offer" data-site-trial-offer aria-labelledby="home-trial-offer-title" aria-describedby="home-trial-offer-copy">

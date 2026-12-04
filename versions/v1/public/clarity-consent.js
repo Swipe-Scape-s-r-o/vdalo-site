@@ -16,7 +16,7 @@
   window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
   const googleConsent = preferences => ({analytics_storage: preferences.analytics ? 'granted' : 'denied',
     ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
-  // Synchronous before the consent-gated GTM bootstrap, including on return visits.
+  // Apply the stored consent before requesting measurement scripts.
   window[`ga-disable-${googleId}`] = !choice?.analytics;
   window.gtag('consent', 'default', googleConsent(choice || emptyChoice()));
   window.gtag('set', 'ads_data_redaction', true);
@@ -67,7 +67,6 @@
     if (!ui) return;
     ui.banner.hidden = !visible;
     document.body.classList.toggle('has-cookie-banner', visible);
-    if (visible) document.documentElement.style.setProperty('--cookie-banner-space', `${ui.banner.getBoundingClientRect().height + 24}px`);
   };
   const closeSettings = () => {
     if (ui.dialog.open) ui.dialog.close();
@@ -91,6 +90,7 @@
     ui.dialog.showModal(); updateSaveLabel();
   };
   window.vdaloConsent = Object.freeze({getPreferences: () => ({...(choice || emptyChoice())}), openSettings});
+  if (choice?.analytics) window.__vdaloLoadGoogleTags?.();
   if (choice?.replay) loadClarity();
   if (!choice?.analytics || !choice?.replay) clearMeasurementCookies(choice || emptyChoice());
   const mount = () => {
@@ -128,7 +128,10 @@
     ui.analytics.addEventListener('change', updateSaveLabel); ui.replay.addEventListener('change', updateSaveLabel);
     ui.save.addEventListener('click', () => saveChoice({analytics: ui.analytics.checked, replay: ui.replay.checked}));
     document.addEventListener('click', event => { if (event.target.closest('[data-open-cookie-settings]')) { event.preventDefault(); openSettings(); } });
-    if (typeof ResizeObserver === 'function') new ResizeObserver(() => { if (!banner.hidden) document.documentElement.style.setProperty('--cookie-banner-space', `${banner.getBoundingClientRect().height + 24}px`); }).observe(banner);
+    if (typeof ResizeObserver === 'function') new ResizeObserver(([entry]) => {
+      const height = entry.borderBoxSize?.[0]?.blockSize;
+      if (!banner.hidden && height > 0) document.documentElement.style.setProperty('--cookie-banner-space', `${Math.ceil(height) + 24}px`);
+    }).observe(banner, {box: 'border-box'});
     setBannerVisible(!choice);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, {once: true}); else mount();

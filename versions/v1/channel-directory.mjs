@@ -13,6 +13,10 @@ const channelsWithoutLogo = new Set(['Hookusbookus', 'HRS Australia', 'Ratedock'
 const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const priorityNames = ['Booking.com', 'Airbnb', 'Expedia', 'Google Hotels & Vacation Rentals', 'Hostelworld', 'VRBO', 'Trip.com', 'Agoda'];
 const groupIds = ['international','outdoors','europe','other-markets','distribution','ukraine'];
+const publishedStatus = {
+  Agoda: 'Нові підключення Agoda у VDALO наразі на паузі',
+  'Hotels24.ua': 'Обмін перевірено · запуск через команду VDALO'
+};
 const searchAliases = {
   'Booking.com': 'букінг|букінг ком',
   Airbnb: 'аірбнб|ейрбнб|аербнб',
@@ -43,6 +47,7 @@ function channelCard([name,description,guide]){
   return `<li class="sales-channel-card" id="channel-${slug(name)}" data-sales-channel data-search-aliases="${e(searchAliases[name] ?? '')}">
     ${logos.has(name) ? `<div class="sales-channel-logo">${channelLogo(name)}</div>` : ''}
     <h4>${e(name)}</h4>
+    <p><strong>${e(publishedStatus[name] ?? 'Сумісність для об’єкта перевіряємо окремо')}</strong></p>
     <p>${e(description)}</p>
     ${guide ? `<a href="${guide}">Як працює підключення ${e(name)}</a>` : ''}
   </li>`;

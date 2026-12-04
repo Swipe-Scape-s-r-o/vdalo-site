@@ -91,8 +91,8 @@ test('unrevised pages retain their content apart from approved shared changes',a
    .replace(/<header class="header">[\s\S]*?<\/header>/,'')
    // Approved shared invitation is outside all original page content/forms.
    .replace(/<link rel="stylesheet" href="\/v1\/trial-offer\.css\?v=[a-f0-9]{12}"><script src="\/v1\/trial-offer\.js\?v=[a-f0-9]{12}" defer><\/script>/g,'')
-   // Consent assets now use content hashes. Keep the historical fixture's
-   // version token while continuing to compare every other markup byte.
+   // Normalize the consent asset hashes and deferred loading for this content snapshot.
+   .replace(/(clarity-consent\.js\?v=[a-f0-9]{12}") defer(?=>)/g,'$1')
    .replace(/(clarity-consent\.(?:css|js)\?v=)[a-f0-9]{12}\b/g,(_,prefix)=>prefix+'3')
    .replace(/<li class="nav-item nav-item-level-2"><a href="\/partners">Партнери та інтегратори<\/a><\/li>/g,'')
    .replace(/<a href="\/partners">Партнери та інтегратори<\/a>/g,'')

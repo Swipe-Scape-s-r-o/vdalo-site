@@ -2,8 +2,13 @@ import {calendar} from './experience.mjs';
 import {pmsScreens,productFigure} from './product-figure.mjs';
 import {escapeHtml} from './content-revisions/html-fragments.mjs';
 import {hostelArtwork} from './property-types.mjs';
+import {pricingPropertyTypes} from './public/pricing-2027-model.js';
 
 const backToPropertyTypes = '<a class="property-workflow-back" href="#property-types">До всіх типів об’єктів</a>';
+const propertyPriceLink = key => {
+  const {id} = pricingPropertyTypes.find(type => type.key === key);
+  return `<a class="property-workflow-back" href="/pricing?property=${id}#pricing-calculator">Розрахувати вартість</a>`;
+};
 
 export const independentHotelWorkflow = ['ДЛЯ НЕЗАЛЕЖНИХ ГОТЕЛІВ', 'Як готель готує номер до раннього заїзду', `
 <p>У незалежному готелі рецепція, прибирання й керуючий працюють з одним списком заїздів. У цьому навчальному прикладі попередній гість виїжджає з номера 101 об 11:00, а наступний просить заселитися о 12:00.</p>
@@ -20,7 +25,7 @@ ${productFigure(...pmsScreens.housekeeping)}
 <p><a href="/tools/front-desk-shift-handover/">Відкрити журнал передачі зміни</a> · <a href="/blog/hotel-early-check-in-handoff">Прочитати інструкцію з раннього заїзду</a></p>
 <h3>Що перевірити перед запуском PMS у готелі</h3>
 <p>Візьміть один заїзд із виїздом у той самий день. Попросіть адміністратора знайти бронювання, команду прибирання оновити стан номера, а іншу зміну перевірити, хто й коли відповідає гостю. Для невеликої рецепції почніть із календаря, підготовки заїзду й передачі статусу номера. Якщо продаєте через онлайн-канал, окремо звірте підключення. <a href="/hotel-pms">Переглянути можливості PMS для рецепції</a>.</p>
-${backToPropertyTypes}
+${propertyPriceLink('hotels')}${backToPropertyTypes}
 `,'independent-hotel-workflow'];
 
 export const publicPropertyWorkflows = [
@@ -146,7 +151,7 @@ export const publicPropertyWorkflows = [
  label, title, `
   <p>${lead}</p>
   <ol class="workflow-steps">${steps.map(([heading, copy]) => `<li><strong>${heading}.</strong> ${copy}</li>`).join('')}</ol>
-  <div class="property-workflow-next"><p>${next}</p><a class="button" href="${href}"${contactInterest ? ` data-open="audit" data-location="property-workflow" data-interest="${escapeHtml(contactInterest)}" data-form-context="property-workflow"` : ''}>${action}</a>${backToPropertyTypes}</div>
+  <div class="property-workflow-next"><p>${next}</p><a class="button" href="${href}"${contactInterest ? ` data-open="audit" data-location="property-workflow" data-interest="${escapeHtml(contactInterest)}" data-form-context="property-workflow"` : ''}>${action}</a>${propertyPriceLink(id)}${backToPropertyTypes}</div>
  `, id
 ]);
 
