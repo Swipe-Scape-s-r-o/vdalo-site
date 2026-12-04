@@ -21,7 +21,7 @@ function setup({stored=null,blocked=false,cookies='_ga=test; _clck=test; functio
  const localStorage={getItem:key=>{if(blocked)throw Error('blocked');return values.get(key)||null;},setItem:(key,value)=>{if(blocked)throw Error('blocked');values.set(key,value);},removeItem:key=>values.delete(key)};
  const window={addEventListener:(type,fn)=>listeners[type]=fn,dispatchEvent(){}};
  const context={window,document,location,localStorage,CustomEvent:class{},Date,ResizeObserver:undefined};
- runInNewContext(source,context);runInNewContext(bootstrap,context);listeners.DOMContentLoaded();
+ runInNewContext(bootstrap,context);runInNewContext(source,context);listeners.DOMContentLoaded();
  const [banner,dialog,status]=nodes;
  const click=(root,selector)=>root.querySelector(selector).events.click();
  return {window,banner,dialog,status,scripts,writes,values,listeners,click,get reloads(){return reloads;}};
@@ -68,9 +68,9 @@ test('unavailable storage and dismissing settings do not silently grant consent'
  const app=setup({blocked:true});app.click(app.banner,'[data-cookie-settings]');app.dialog.querySelector('.cookie-close').events.click();assert.equal(app.scripts.length,0);assert.equal(app.banner.hidden,false);
  app.click(app.banner,'[data-cookie-reject]');assert.equal(app.scripts.length,0);assert.match(app.status.textContent,/не дозволив зберегти/);
 });
-test('consent bootstraps before GTM with no no-script tracking bypass',()=>{
+test('consent script is deferred and GTM has no no-script tracking bypass',()=>{
  assert.ok(server.includes('opening+calloPrelude+consentAssets+gtmHead'));
- assert.match(server,/clarity-consent\.js\?v=\$\{assetVersion\('clarity-consent\.js'\)\}/);
+ assert.match(server,/clarity-consent\.js\?v=\$\{assetVersion\('clarity-consent\.js'\)\}" defer/);
  assert.match(server,/clarity-consent\.css\?v=\$\{assetVersion\('clarity-consent\.css'\)\}/);
  assert.doesNotMatch(server,/googletagmanager.com\/ns.html/);
 });

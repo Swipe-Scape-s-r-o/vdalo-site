@@ -291,6 +291,7 @@ body.homepage-shell{background:#fcf9f8;color:#39233e}
 .homepage-2026 .home-calendar .reservation-grid{min-width:388px;grid-template-columns:73px repeat(7,minmax(45px,1fr));grid-template-rows:40px repeat(4,52px)}
 .homepage-2026 .home-calendar .reservation{margin:4px 2px;padding:3px 6px;gap:2px;border-color:transparent;transform:none}
 .homepage-2026 .home-calendar .reservation>span,.homepage-2026 .home-calendar .reservation>small{flex-shrink:0;font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.homepage-2026 .home-calendar .reservation>small{opacity:1}
 .homepage-2026 .home-calendar .reservation[data-status="Підтверджено"],.home-calendar .calendar-status-confirmed{background:#e5e2ff;color:#352675}
 .homepage-2026 .home-calendar .reservation[data-status="Очікується заїзд"],.home-calendar .calendar-status-arrival{background:#ffedc8;color:#754308}
 .homepage-2026 .home-calendar .reservation[data-status="Гість проживає"],.home-calendar .calendar-status-stay{background:#d6efdf;color:#235a38}

@@ -131,7 +131,7 @@ function withSocialMetadata(html){
 function withTagManager(html){
  const withSocial=withSocialMetadata(html);
  const withFavicon=withSocial.replace(/<head(?:\s[^>]*)?>/i,opening=>opening+(/<link\b[^>]*\brel=["'][^"']*\bicon\b[^"']*["'][^>]*>/i.test(withSocial)?'':faviconLink));
- const consentAssets=`<link rel="stylesheet" href="/v1/clarity-consent.css?v=${assetVersion('clarity-consent.css')}"><script src="/v1/clarity-consent.js?v=${assetVersion('clarity-consent.js')}"></script>`;
+ const consentAssets=`<link rel="stylesheet" href="/v1/clarity-consent.css?v=${assetVersion('clarity-consent.css')}"><script src="/v1/clarity-consent.js?v=${assetVersion('clarity-consent.js')}" defer></script>`;
  const calloPrelude=/<body[^>]*\bdata-code=/i.test(withFavicon)?calloAttributionPrelude:'';
  return withFavicon.replace(/<head(?:\s[^>]*)?>/i,opening=>opening+calloPrelude+consentAssets+gtmHead);
 }
@@ -380,7 +380,7 @@ const server=http.createServer(async(req,res)=>{
   if(pathname==='/')return sendCompressed(req,res,200,prefix(firstPage({origin:'https://www.vdalo.tech',full:true,homepage:true}),'v1'),'text/html; charset=utf-8');
   if(pathname==='/robots.txt')return send(res,200,res._isStagingHost?'User-agent: *\nDisallow: /\n':'User-agent: *\nAllow: /\nSitemap: https://www.vdalo.tech/sitemap.xml\n','text/plain; charset=utf-8');
   if(pathname==='/sitemap.xml')return send(res,200,res._isStagingHost?'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>':sitemapXml(),'application/xml; charset=utf-8');
-  if(pathname==='/llms.txt')return send(res,200,`# VDALO\n\n> Українська платформа для керування готельними бронюваннями та щоденними процесами.\n\n## Основні сторінки\n\n${publicSitemapRoutes.map(route=>`- https://www.vdalo.tech${route}`).join('\n')}\n\n## Дані про сайт\n\n- Мова основного сайту: українська.\n- Довідник туристичного збору містить сторінки з перевіреними ставками та окремо позначені попередні сторінки, що проходять перевірку.\n- Перед застосуванням ставки звіряйте місцеве рішення та офіційні джерела на відповідній сторінці.\n- XML sitemap: https://www.vdalo.tech/sitemap.xml\n`,'text/plain; charset=utf-8');
+  if(pathname==='/llms.txt')return send(res,200,await readFile(path.join(root,'versions','v1','llms.txt'),'utf8'),'text/plain; charset=utf-8');
   if(pathname==='/funnel')return send(res,200,renderDirectory());
   if(pathname==='/funnel/privacy')return send(res,200,renderFunnelPrivacy());
   if(pathname==='/q/') {res.writeHead(308,{Location:'/q'+url.search,'Cache-Control':'public, max-age=300'});return res.end();}

@@ -10,6 +10,21 @@ const decode = value => value
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)));
 const normalized = value => decode(value).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
+test('llms.txt has titled Markdown links to public VDALO resources', async () => {
+  const {status, headers, html} = await renderRouteForReview('/llms.txt');
+  assert.equal(status, 200);
+  assert.match(headers['Content-Type'], /^text\/plain\b/);
+  assert.match(html, /^# VDALO\r?\n/);
+  const resources = [...html.matchAll(/^- \[[^\]\n]+\]\((https:\/\/www\.vdalo\.tech\/[^)\s]*)\): .+$/gm)]
+    .map(([,href]) => new URL(href).pathname);
+  for (const route of ['/pricing', '/hotel-channel-manager', '/hotel-direct-booking', '/contact']) {
+    assert.ok(resources.includes(route), route);
+  }
+  for (const route of resources) {
+    assert.equal((await renderRouteForReview(route)).status, 200, route);
+  }
+});
+
 test('every sitemap page has distinct, concise search metadata and an H1', async () => {
   const sitemap = await renderRouteForReview('/sitemap.xml');
   assert.equal(sitemap.status, 200);
