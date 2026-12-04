@@ -42,6 +42,21 @@ test('homepage social cards share the new public cover and current preview copy'
   assert.deepEqual(values,[image],key);
  }
  assert.equal(legacyTags.find(({attrs})=>attrs.name==='robots')?.attrs.content,'noindex,nofollow');
+ const stagingHost='staging.vdalo.tech';
+ const stagingImage=`https://${stagingHost}${pathname}${search}`;
+ for(const route of ['/','/v1/']) {
+  const staging=await renderRouteForReview(route,undefined,{host:stagingHost});
+  assert.equal(staging.status,200);
+  assert.equal(staging.headers['X-Robots-Tag'],'noindex, nofollow');
+  const stagingTags=elements(staging.html).filter(node=>node.tag==='meta');
+  for(const key of ['og:image','twitter:image']) {
+   const values=stagingTags.filter(({attrs})=>(attrs.property||attrs.name)===key).map(({attrs})=>attrs.content);
+   assert.deepEqual(values,[stagingImage],key);
+  }
+ }
+ const stagingCover=await renderRouteForReview(pathname+search,undefined,{host:stagingHost});
+ assert.equal(stagingCover.status,200);
+ assert.equal(stagingCover.headers['Content-Type'],'image/jpeg');
 });
 
 test('homepage preloads only the displayed responsive property illustration',()=>{

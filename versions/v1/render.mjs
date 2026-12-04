@@ -42,9 +42,8 @@ export function withCurrentNavigation(html, pathname) {
 function hero() { return renderHero(); }
 function livingHotel() { return readFileSync(new URL('./public/living-hotel.section.html', import.meta.url), 'utf8'); }
 function livingHotelMobile() { return readFileSync(new URL('./public/living-hotel-mobile.section.html', import.meta.url), 'utf8'); }
-export function renderPage({ origin = '', full = false, homepage = false, showMerchantDetails = false } = {}) {
+export function renderPage({ origin = '', full = false, homepage = false, showMerchantDetails = false, socialOrigin = origin || (homepage ? 'https://www.vdalo.tech' : '') } = {}) {
  const canonical = origin ? `<link rel="canonical" href="${e(origin)}/"><meta property="og:url" content="${e(origin)}/">` : '';
- const socialOrigin = origin || (homepage ? 'https://www.vdalo.tech' : '');
  const socialImage = socialOrigin ? e(socialOrigin) + '/v1' + (homepage ? assetUrl('vdalo-social-hospitality-v2.jpg') : '/assets/og-1200x630.png') : '';
  const socialImageAlt = 'VDALO. Керуйте гостинністю вдало. Світлий готель на сливовому тлі.';
  const socialImageMeta = socialImage ? `<meta property="og:image" content="${socialImage}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">` : '';
