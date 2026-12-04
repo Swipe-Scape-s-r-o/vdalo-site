@@ -18,7 +18,7 @@ test('homepage social cards share the new public cover and current preview copy'
   return matching[0].attrs.content;
  };
  const image=content('og:image');
- assert.match(image,/^https:\/\/www\.vdalo\.tech\/v1\/assets\/vdalo-social-hospitality-v1\.jpg\?v=[0-9a-f]{12}$/);
+ assert.match(image,/^https:\/\/www\.vdalo\.tech\/v1\/assets\/vdalo-social-hospitality-v2\.jpg\?v=[0-9a-f]{12}$/);
  assert.equal(content('twitter:image'),image);
  assert.equal(content('og:image:type'),'image/jpeg');
  assert.equal(content('og:image:width'),'1200');
@@ -33,6 +33,30 @@ test('homepage social cards share the new public cover and current preview copy'
  const cover=await renderRouteForReview(pathname+search);
  assert.equal(cover.status,200);
  assert.equal(cover.headers['Content-Type'],'image/jpeg');
+ assert.match(cover.headers['Cache-Control'],/immutable/);
+ const legacy=await renderRouteForReview('/v1/');
+ assert.equal(legacy.status,200);
+ const legacyTags=elements(legacy.html).filter(node=>node.tag==='meta');
+ for(const key of ['og:image','twitter:image']) {
+  const values=legacyTags.filter(({attrs})=>(attrs.property||attrs.name)===key).map(({attrs})=>attrs.content);
+  assert.deepEqual(values,[image],key);
+ }
+ assert.equal(legacyTags.find(({attrs})=>attrs.name==='robots')?.attrs.content,'noindex,nofollow');
+ const stagingHost='staging.vdalo.tech';
+ const stagingImage=`https://${stagingHost}${pathname}${search}`;
+ for(const route of ['/','/v1/']) {
+  const staging=await renderRouteForReview(route,undefined,{host:stagingHost});
+  assert.equal(staging.status,200);
+  assert.equal(staging.headers['X-Robots-Tag'],'noindex, nofollow');
+  const stagingTags=elements(staging.html).filter(node=>node.tag==='meta');
+  for(const key of ['og:image','twitter:image']) {
+   const values=stagingTags.filter(({attrs})=>(attrs.property||attrs.name)===key).map(({attrs})=>attrs.content);
+   assert.deepEqual(values,[stagingImage],key);
+  }
+ }
+ const stagingCover=await renderRouteForReview(pathname+search,undefined,{host:stagingHost});
+ assert.equal(stagingCover.status,200);
+ assert.equal(stagingCover.headers['Content-Type'],'image/jpeg');
 });
 
 test('homepage preloads only the displayed responsive property illustration',()=>{
