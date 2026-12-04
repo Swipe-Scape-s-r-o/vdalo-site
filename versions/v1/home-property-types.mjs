@@ -2,7 +2,8 @@ import {icon} from './ui.mjs';
 import {escapeHtml as e} from './content-revisions/html-fragments.mjs';
 import {propertyArtworkUrl,propertyDirectoryPath,propertyTypes} from './property-types.mjs';
 
-const sizes = '(max-width: 700px) calc(100vw - 40px), (max-width: 1320px) 51vw, 635px';
+// The mobile frame is letterboxed. The 3:2 artwork fills the frame height.
+const sizes = '(max-width: 700px) clamp(216px, 67.5vw, 285px), (max-width: 1320px) 51vw, 635px';
 const widths = [480, 768, 1200];
 const slides = propertyTypes.map(({key, singularLabel, artwork, alt, href}) => {
   const image = width => propertyArtworkUrl(artwork, width);

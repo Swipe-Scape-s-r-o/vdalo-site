@@ -83,7 +83,7 @@ export const productReleasePages = {
   },
   '/solutions/glamping': {
     contactContext: "Підготуйте перелік будиночків і каналів продажу та дати найближчих вихідних. Звіримо доступність і скільки часу є на підготовку між заїздами.",
-    sectionLinks: [["#cottage-complex-workflow","Якщо здаєте цілий котедж"],["/cases/direct-bookings-calendar","Кейс глемпінгу"]],
+    sectionLinks: [["#cottage-complex-workflow","Якщо здаєте цілий котедж"],["/pricing?property=glamping#pricing-calculator","Розрахувати вартість для глемпінгу"],["/cases/direct-bookings-calendar","Кейс глемпінгу"]],
     title: 'PMS для глемпінгу: бронювання будиночків | VDALO',
     description: 'Керуйте бронюваннями будиночків, доступністю й цінами глемпінгу у VDALO. Подивіться, як перевірити дві заявки на вихідні та підготувати заїзд.',
     h1: 'PMS для глемпінгів і будиночків відпочинку',

@@ -70,7 +70,7 @@ export function renderGiftPage(receipt = null, today = '') {
  return `<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
  <title>${title} | VDALO</title><meta name="robots" content="noindex,follow">
  <link rel="stylesheet" href="/v1/site.css"><link rel="stylesheet" href="/v1/trial-offer.css?v=${assetVersion('trial-offer.css')}"></head>
- <body class="gift-document"><header class="gift-document-header"><a href="/" aria-label="VDALO, на головну"><img src="/v1${assetUrl('vdalo-canonical-496.png')}" alt="VDALO" width="124" height="41"></a></header>
+ <body class="gift-document"><header class="gift-document-header"><a href="/" aria-label="VDALO, на головну"><img src="/v1${assetUrl('vdalo-canonical-496.webp')}" alt="VDALO" width="124" height="41"></a></header>
  <main id="main" class="gift-document-main">
  <h1>${title}</h1>
  ${confirmed ? `<div class="gift-award">${prizeIcon(prize)}<div><h2>${prize.title}</h2><p>${prize.detail}</p></div></div>

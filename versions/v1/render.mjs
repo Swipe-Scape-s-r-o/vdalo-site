@@ -11,7 +11,7 @@ const e = escape;
 export const button = (kind, text, location, style = '') => `<button class="button ${style}" type="button" data-open="${kind}" data-location="${location}">${e(text)}</button>`;
 const logo = homepage => homepage
  ? `<img src="${assetUrl('vdalo-home-wordmark.svg')}" width="124" height="34" alt="VDALO" decoding="async">`
- : `<img src="${assetUrl('vdalo-canonical-496.png')}" width="124" height="41" alt="VDALO®" decoding="async">`;
+ : `<img src="${assetUrl('vdalo-canonical-496.webp')}" width="124" height="41" alt="VDALO®" decoding="async">`;
 function header({full=false,homepage=false}={}) {
  const sectionLink=url=>!full&&url.startsWith('#')?`/${url}`:url;
  const navItems=(items,level=1)=>items.map(item=>{

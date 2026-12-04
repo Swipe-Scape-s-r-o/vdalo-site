@@ -93,8 +93,7 @@ function pricing(){
  // outer section ID changes because the compact summary owns the public anchor.
  let detail=renderPricing().replace('id="pricing"','id="home-pricing-detail"');
  detail=editElements(detail,n=>hasClass(n,'eyebrow'),()=> '');
- detail=detail.replaceAll('Підключення без оплати','Умови підключення погодимо окремо');
- return `<section class="home-section home-pricing" id="pricing" aria-labelledby="price-selection-title"><div class="home-wrap"><div class="price-home-panel">${renderPricingSelection({home:true})}</div><details class="home-price-details" data-pricing-current><summary>Переглянути чинні тарифи й оплату ${icon('arrow')}</summary><div class="home-price-content" data-ui>${detail}</div></details></div></section>`;
+ return `<section class="home-section home-pricing" id="pricing" aria-labelledby="price-selection-title"><div class="home-wrap"><div class="price-home-panel">${renderPricingSelection({home:true})}</div><details class="home-price-details" data-pricing-current><summary>Тарифи для онлайн-оплати через WayForPay ${icon('arrow')}</summary><div class="home-price-content" data-ui>${detail}</div></details></div></section>`;
 }
 
 function restoreSection(html,heading,lead){

@@ -11,7 +11,7 @@ const pricingTypesByKey = new Map(pricingPropertyTypes.map(type=>[type.key,type]
 const fixedPricePeriod = `до ${pricing2027Terms.fixedUntil} включно`;
 
 function renderPriceGuarantee() {
- return `<p class="price-guarantee"><strong>Гарантія ціни ${fixedPricePeriod}.</strong> Фіксуємо сьогоднішні ціни на базову PMS і платні модулі VDALO.</p>`;
+ return `<p class="price-guarantee"><strong>Гарантія ціни ${fixedPricePeriod}.</strong> Ціни на базову PMS і платні модулі за моделлю 2027 залишаються фіксованими.</p>`;
 }
 
 function renderPropertyOptions() {
@@ -46,7 +46,7 @@ export function renderPricingSelection({home=false}={}) {
   ${renderPriceGuarantee()}
   <form class="price-selection" action="/pricing#pricing-modules" method="get" data-price-selection>
    <fieldset class="price-property-picker">
-    <legend>Яким об’єктом ви керуєте?</legend>
+    <legend>Оберіть тип об’єкта</legend>
     <div class="price-properties-grid">${renderPropertyOptions()}</div>
    </fieldset>
    <div class="price-selection-footer">
@@ -60,13 +60,13 @@ export function renderPricingSelection({home=false}={}) {
     <div class="price-base">
      <span>Базова PMS</span>
      <output data-price-base for="price-unit-count price-extra-count" aria-live="polite">Вкажіть кількість</output>
-     <small>Попередній розрахунок за моделлю 2027</small>
+     <small>Оцінка за моделлю 2027</small>
     </div>
     <div class="price-selection-actions">
-     <a class="button" data-price-free href="${e(signupHref(home?'home_pricing_free':'pricing_free'))}" hidden>Почати безкоштовно</a>
+     <a class="button" data-price-free href="${e(signupHref(home?'home_pricing_free':'pricing_free'))}" hidden>Зареєструвати об’єкт безкоштовно</a>
      <button type="submit" class="button" data-price-next disabled>Далі до модулів <span aria-hidden="true">→</span></button>
-     <a class="button outline" data-price-consult href="/contact" hidden>Уточнити розрахунок</a>
-     <a class="price-link-control" data-price-large href="/contact" hidden>Обговорити впровадження</a>
+     <a class="button outline" data-price-consult data-open="audit" data-location="pricing-individual" href="/contact#contact-request" hidden>Уточнити розрахунок</a>
+     <a class="price-link-control" data-price-large data-open="audit" data-location="pricing-large" href="/contact#contact-request" hidden>Обговорити впровадження</a>
     </div>
    </div>
    <noscript><p>Для розрахунку увімкніть JavaScript або <a href="/contact">зверніться до нас</a>.</p></noscript>
@@ -112,7 +112,7 @@ export function renderPricingModulesHandoff() {
       <div class="honey" aria-hidden="true"><label for="price-request-website">Вебсайт</label><input id="price-request-website" name="website" tabindex="-1" autocomplete="off"></div>
       <fieldset disabled>
        <legend>Заявка на підключення</legend>
-       <p>Збережемо обраний набір і зателефонуємо вам, щоб узгодити підключення.</p>
+       <p>Передамо ваш розрахунок команді. Вам зателефонують, щоб узгодити умови підключення.</p>
        <div class="field">
         <label for="price-request-name">Ваше ім’я</label>
         <input id="price-request-name" name="name" autocomplete="name" required minlength="2" maxlength="100" aria-describedby="price-request-name-error">

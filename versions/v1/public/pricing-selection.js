@@ -76,6 +76,13 @@ function initPricingSelection(form) {
   free.hidden = !isFree;
   consult.hidden = !estimate?.personal;
   large.hidden = !estimate || estimate.personal || estimate.units <= 150;
+  for (const link of [consult, large]) {
+   if (!link.hidden) {
+    const quantities = [`${type.quantity}: ${first}`];
+    if (hasExtra) quantities.push(`${type.extra || type.optional}: ${second}`);
+    link.dataset.interest = `Розрахунок VDALO для «${selected.textContent}». ${quantities.join(', ')}.`;
+   } else delete link.dataset.interest;
+  }
   if (handoff) {
    updateModules(estimate && !estimate.personal ? {
     units:estimate.units,type:type.id,propertyLabel:selected.textContent,quantity:first,extraQuantity:hasExtra ? second : null
