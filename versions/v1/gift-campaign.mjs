@@ -46,13 +46,6 @@ export function renderGiftWheel() {
  </div>`;
 }
 
-function renderPrizeList() {
- return `<div class="gift-prizes-heading"><h3>Що може випасти</h3></div>
- <ul class="gift-prize-list">${giftPrizes.map(prize => `<li>
- ${prizeIcon(prize)}<div><strong>${prize.title}</strong><small>${prize.detail}</small></div>
- </li>`).join('')}</ul>`;
-}
-
 function renderRules() {
  return `<ul class="gift-rules">
  <li>Колесо можна крутити кілька разів. Клієнт може отримати один подарунок протягом 12 місяців від дати попередньої заявки, за якою він отримав подарунок. Команда VDALO перевіряє це за номером телефону перед активацією.</li>
@@ -77,7 +70,7 @@ export function renderGiftPage(receipt = null, today = '') {
  <p>Команда VDALO перевірить умови участі й зателефонує на вказаний номер.</p>
  <p class="gift-activation">${today > receipt.activateUntil ? 'Строк активації минув. Останній день – ' : 'Якщо умови участі виконані, активуйте подарунок до '}<time datetime="${receipt.activateUntil}">${dateLabel.format(new Date(receipt.activateUntil))}</time>${today > receipt.activateUntil ? '.' : ' включно.'}</p>
  <h2>Правила отримання</h2>` : '<p>Залиште ім’я та телефон після обертання, щоб подати заявку на подарунок. Команда VDALO допоможе з активацією.</p>'}
- ${renderRules()}${confirmed ? `<p><a href="${giftRulesPath}">Усі подарунки й правила</a></p>` : renderPrizeList()}
+ ${renderRules()}${confirmed ? `<p><a href="${giftRulesPath}">Правила отримання подарунка</a></p>` : ''}
  <a class="gift-action" href="/">Повернутися до сайту</a>
  </main></body></html>`;
 }

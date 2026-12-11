@@ -102,9 +102,9 @@ test('gift wheel names all six prizes without exposing draw probabilities',async
  assert.match(wheel,/href="\/gift-rules"/);
  const rules=await renderRouteForReview('/gift-rules');
  assert.equal(rules.status,200);
- assert.match(rules.html,/Знижка 16% на базову PMS/);
- assert.match(rules.html,/Персональна гостьова сторінка/);
- assert.match(rules.html,/Сайт і модуль прямих бронювань<\/strong><small>1 місяць безкоштовно/);
+ assert.doesNotMatch(rules.html,/Що може випасти|gift-prize-list|gift-prizes-heading/);
+ assert.match(rules.html,/<ul class="gift-rules">[\s\S]*12 місяців/);
+ assert.match(rules.html,/<a class="gift-action" href="\/">Повернутися до сайту<\/a>/);
  for(const html of [wheel,rules.html]){
   assert.doesNotMatch(html,/gift-odds|Шанс|\b2 місяці|два місяці|\b(?:3|6|9|17|25|40)%/iu);
  }

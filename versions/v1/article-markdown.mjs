@@ -11,7 +11,8 @@ function safeHref(value) {
   }
 }
 
-function inlineMarkdown(value) {
+function inlineMarkdown(value, nofollowExternalLinks) {
+  const externalRel = nofollowExternalLinks ? 'nofollow noopener noreferrer' : 'noopener noreferrer';
   const tokens=[];
   const token=html=>{const id=tokens.push(html)-1;return `\u0001${id}\u0002`;};
   let source=value.replace(/`([^`]+)`/g,(_match,code)=>token(`<code>${escapeHtml(code)}</code>`));
@@ -19,11 +20,11 @@ function inlineMarkdown(value) {
     const href = safeHref(rawHref);
     if (!href) return label;
     const external = /^https?:/i.test(href);
-    return token(`<a href="${escapeHtml(href)}"${external ? ' rel="noopener noreferrer"' : ''}>${escapeHtml(label)}</a>`);
+    return token(`<a href="${escapeHtml(href)}"${external ? ` rel="${externalRel}"` : ''}>${escapeHtml(label)}</a>`);
   });
   source=source.replace(/https?:\/\/[^\s<>\u0001\u0002]+/g,url=>{
     const trimmed=url.replace(/[.,;:]$/,'');
-    return token(`<a href="${escapeHtml(trimmed)}" rel="noopener noreferrer">${escapeHtml(trimmed)}</a>`)+url.slice(trimmed.length);
+    return token(`<a href="${escapeHtml(trimmed)}" rel="${externalRel}">${escapeHtml(trimmed)}</a>`)+url.slice(trimmed.length);
   });
   let html=escapeHtml(source);
   html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
@@ -47,7 +48,10 @@ function isTableDivider(line) {
   return /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(line.trim());
 }
 
-export function renderArticleMarkdown(markdown,{focusSections=false}={}) {
+const articleFigure = /^!\[([^\]]+)\]\((\/assets\/[\w.-]+)\)$/;
+
+export function renderArticleMarkdown(markdown,{focusSections=false,nofollowExternalLinks=false,figures={}}={}) {
+  const renderInline = value => inlineMarkdown(value, nofollowExternalLinks);
   const lines = markdown.replace(/^\uFEFF/, '').replace(/\r/g, '').split('\n');
   const html = [];
   const toc = [];
@@ -75,11 +79,11 @@ export function renderArticleMarkdown(markdown,{focusSections=false}={}) {
       const id = count === 1 ? base : `${base}-${count}`;
       if (level === 2) {
         if (sectionOpen) html.push('</section>');
-        html.push(`<section id="${escapeHtml(id)}"${focusSections?' tabindex="-1"':''}><h2>${inlineMarkdown(title)}</h2>`);
+        html.push(`<section id="${escapeHtml(id)}"${focusSections?' tabindex="-1"':''}><h2>${renderInline(title)}</h2>`);
         sectionOpen = true;
         toc.push([title, id]);
       } else {
-        html.push(`<h3 id="${escapeHtml(id)}">${inlineMarkdown(title)}</h3>`);
+        html.push(`<h3 id="${escapeHtml(id)}">${renderInline(title)}</h3>`);
       }
       index++;
       continue;
@@ -100,17 +104,26 @@ export function renderArticleMarkdown(markdown,{focusSections=false}={}) {
       const rows = [];
       while (index < lines.length && lines[index].trim().startsWith('|')) rows.push(splitTableRow(lines[index++]));
       html.push('<div class="article-table-wrap" role="region" aria-label="Таблиця з горизонтальною прокруткою" tabindex="0"><table><thead><tr>');
-      html.push(header.map(cell => `<th scope="col">${inlineMarkdown(cell)}</th>`).join(''));
+      html.push(header.map(cell => `<th scope="col">${renderInline(cell)}</th>`).join(''));
       html.push('</tr></thead><tbody>');
-      html.push(rows.map(row => `<tr>${header.map((_cell, cellIndex) => `<td>${inlineMarkdown(row[cellIndex] ?? '')}</td>`).join('')}</tr>`).join(''));
+      html.push(rows.map(row => `<tr>${header.map((_cell, cellIndex) => `<td>${renderInline(row[cellIndex] ?? '')}</td>`).join('')}</tr>`).join(''));
       html.push('</tbody></table></div>');
+      continue;
+    }
+
+    const image = articleFigure.exec(line);
+    if (image && Object.hasOwn(figures, image[2])) {
+      const [, alt, src] = image;
+      const {width, height, caption} = figures[src];
+      html.push(`<figure class="article-figure article-data-figure"><img src="${escapeHtml(src)}" width="${width}" height="${height}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async"><figcaption>${renderInline(caption)}</figcaption></figure>`);
+      index++;
       continue;
     }
 
     if (line.startsWith('>')) {
       const quote = [];
       while (index < lines.length && lines[index].trim().startsWith('>')) quote.push(lines[index++].trim().replace(/^>\s?/, ''));
-      html.push(`<blockquote><p>${quote.map(inlineMarkdown).join('<br>')}</p></blockquote>`);
+      html.push(`<blockquote><p>${quote.map(renderInline).join('<br>')}</p></blockquote>`);
       continue;
     }
 
@@ -124,9 +137,9 @@ export function renderArticleMarkdown(markdown,{focusSections=false}={}) {
         const task = /^\[([ xX])\]\s+(.*)$/.exec(match[1]);
         if (task) {
           const checked = task[1].toLowerCase() === 'x';
-          items.push(`<li class="article-task"><label><input type="checkbox"${checked ? ' checked' : ''}><span>${inlineMarkdown(task[2])}</span></label></li>`);
+          items.push(`<li class="article-task"><label><input type="checkbox"${checked ? ' checked' : ''}><span>${renderInline(task[2])}</span></label></li>`);
         } else {
-          items.push(`<li>${inlineMarkdown(match[1])}</li>`);
+          items.push(`<li>${renderInline(match[1])}</li>`);
         }
         index++;
       }
@@ -136,8 +149,12 @@ export function renderArticleMarkdown(markdown,{focusSections=false}={}) {
 
     const paragraph = [line];
     index++;
-    while (index < lines.length && lines[index].trim() && !/^(#{1,6}\s|```|\s*\||>\s?|[-*+]\s+|\d+\.\s+)/.test(lines[index].trim()) && !/^(?:-{3,}|\*{3,}|_{3,})$/.test(lines[index].trim())) paragraph.push(lines[index++].trim());
-    html.push(`<p>${inlineMarkdown(paragraph.join(' '))}</p>`);
+    while (index < lines.length && lines[index].trim() && !/^(#{1,6}\s|```|\s*\||>\s?|[-*+]\s+|\d+\.\s+)/.test(lines[index].trim()) && !/^(?:-{3,}|\*{3,}|_{3,})$/.test(lines[index].trim())) {
+      const nextImage = articleFigure.exec(lines[index].trim());
+      if (nextImage && Object.hasOwn(figures, nextImage[2])) break;
+      paragraph.push(lines[index++].trim());
+    }
+    html.push(`<p>${renderInline(paragraph.join(' '))}</p>`);
   }
 
   if (sectionOpen) html.push('</section>');

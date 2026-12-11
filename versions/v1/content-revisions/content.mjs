@@ -159,7 +159,7 @@ const serviceShortcuts={
  '/about':[['Місія, візія та цінності','#місія-візія-та-цінності'],['Що поєднує PMS','#що-ми-поєднуємо-у-pms'],['Досвід засновника','#досвід-засновника'],['Знайти свій тип об’єкта','/solutions#property-types']],
  '/contact':[['З чим звернутися','#оберіть-тему'],['Що вказати у зверненні','#що-вказати-в-першому-зверненні'],['Є замовлення або збій','#якщо-питання-стосується-чинного-замовлення']],
  '/sign-up':[['Створити обліковий запис',signupHref('prepared_content')],['Підготуватися до тесту','#що-перевірити-перед-стартом'],['Увійти до кабінету','https://app.vdalo.tech/app/login']],
- '/hotel-automation':[['Обрати процес','#приклади-задач-для-розбору'],['Перевірити результат','#як-оцінювати-малий-тест'],['Підготуватися до розмови','#що-підготувати']],
+ '/hotel-automation':[['Обрати процес','#приклади-задач-для-розбору'],['Перевірити результат','#yak-otsinyty-rezultat'],['Підготуватися до розмови','#що-підготувати']],
  '/pricing':[['Готелі','#базові-тарифи-для-готелів'],['Апартаменти','#апартаменти-й-сезонна-пауза'],['Модулі','#додаткові-модулі'],['Склад платежу','#що-має-містити-остаточний-розрахунок']],
 };
 const shortcutNav=(label,links)=>`<nav class="prepared-shortcuts" aria-label="${e(label)}">${links.map(([title,href])=>`<a href="${e(href)}">${e(title)}</a>`).join('')}</nav>`;
@@ -201,7 +201,10 @@ function renderServicePanels(page){
   groups.at(-1).sections.push(section.markdown);
  }
  const panels=groups.map(({type,sections})=>{
-  const body=md(sections.join('\n'),true);
+  let body=md(sections.join('\n'),true);
+  if(page.route==='/hotel-automation'){
+   body=body.replace('<section id="як-перевірити-результат-після-впровадження" tabindex="-1"><h2>','<section id="як-оцінювати-малий-тест" tabindex="-1"><h2 id="yak-otsinyty-rezultat" tabindex="-1">');
+  }
   return type?`<div class="service-section-group service-group-${type}">${body}</div>`:body;
  }).join('');
  return `<div class="prepared-copy prepared-service service-layout">${panels}</div>`;

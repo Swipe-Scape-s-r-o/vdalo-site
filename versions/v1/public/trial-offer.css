@@ -326,12 +326,6 @@ body:has(#site-gift-wheel[open]) { overflow:hidden }
 .site-gift-dialog[data-gift-spinning] [data-gift-status]:empty { visibility:hidden }
 .site-gift-dialog [data-gift-outcome] { color:#39233e;font-weight:700;text-align:center }
 .gift-rules-link { display:block;width:fit-content;margin:11px auto 0;font-size:13px }
-.gift-prizes-heading { margin-bottom:6px }
-.gift-prizes-heading h3 { margin:0;font:750 19px/1.2 'Inter Tight',Inter,Arial,sans-serif }
-.gift-prize-list { margin:0;padding:0;border-top:1px solid #e6d3e2;list-style:none }
-.gift-prize-list li { display:grid;grid-template-columns:34px minmax(0,1fr);gap:9px;align-items:center;margin:0;padding:8px 0;border-bottom:1px solid #e6d3e2;min-height:53px;list-style:none }
-.gift-prize-list strong,.gift-prize-list small { display:block;font-size:13px;line-height:1.25 }
-.gift-prize-list small { margin-top:3px;font-size:11.5px;color:#66546a }
 .gift-prize-icon { display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#ffe4ef;color:#4b2b4d }
 .gift-prize-icon[data-gift-tone="guest"] { background:#f6e8df }
 .gift-prize-icon[data-gift-tone="calendar"],.gift-prize-icon[data-gift-tone="handoff"] { background:#ede0f5 }

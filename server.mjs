@@ -377,7 +377,11 @@ const server=http.createServer(async(req,res)=>{
   if(pathname==='/privacy')return send(res,200,prefix(privacyPage(),'v1'));
   if(pathname==='/offer')return send(res,200,prefix(renderOfferPage(),'v1'));
   if(pathname==='/refunds')return send(res,200,prefix(renderRefundPage(),'v1'));
-  if(pathname==='/')return sendCompressed(req,res,200,prefix(firstPage({origin:'https://www.vdalo.tech',full:true,homepage:true}),'v1'),'text/html; charset=utf-8');
+  if(pathname==='/'||pathname==='/v1/'){
+   const origin=pathname==='/'?'https://www.vdalo.tech':'';
+   const socialOrigin=res._isStagingHost?'https://staging.vdalo.tech':undefined;
+   return sendCompressed(req,res,200,prefix(firstPage({origin,full:true,homepage:true,socialOrigin}),'v1'),'text/html; charset=utf-8');
+  }
   if(pathname==='/robots.txt')return send(res,200,res._isStagingHost?'User-agent: *\nDisallow: /\n':'User-agent: *\nAllow: /\nSitemap: https://www.vdalo.tech/sitemap.xml\n','text/plain; charset=utf-8');
   if(pathname==='/sitemap.xml')return send(res,200,res._isStagingHost?'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>':sitemapXml(),'application/xml; charset=utf-8');
   if(pathname==='/llms.txt')return send(res,200,await readFile(path.join(root,'versions','v1','llms.txt'),'utf8'),'text/plain; charset=utf-8');
@@ -433,7 +437,6 @@ const server=http.createServer(async(req,res)=>{
   const version=route[1],relative=route[2]||'/';
   if(!route[2]){res.writeHead(307,{Location:`/${version}/`});return res.end();}
   if(version!=='v1' && !(version==='v3' && (/^\/assets\/[a-zA-Z0-9_.-]+$/.test(relative)||relative==='/editorial.css')))return send(res,404,'Сторінку не знайдено.','text/plain; charset=utf-8');
-  if(version==='v1' && relative==='/')return sendCompressed(req,res,200,prefix(firstPage({origin:'',full:true,homepage:true}),'v1'),'text/html; charset=utf-8');
   if(version==='v1' && relative==='/privacy')return send(res,200,prefix(privacyPage(),'v1'));
   if(!/^\/(assets\/[a-zA-Z0-9_.-]+|author-page\.css|blog\.css|article-guides\.css|editorial-seo\.css|reading-layout\.css|reserve-log\.(?:css|js)|prepared-content\.css|partners\.(?:css|js)|homepage\.(?:css|js)|trial-offer\.(?:css|js)|tools\.(?:css|js)|pms-budget\.js|operation-calculators\.js|tool-field-validation\.js|seo-pages\.css|channel-catalog\.js|page-design\.css|integration-channels\.css|pricing\.(?:css|js)|pricing-core\.js|pricing-selection\.(?:css|js)|pricing-2027-model\.js|site-config\.js|styles\.css|site\.css|home\.css|design-system-2\.css|dark-edition\.css|polish\.css|refinement\.css|cases\.css|editorial\.css|experience\.css|experience\.js|app\.js|clarity-consent\.(?:css|js)|living-hotel(?:-mobile|-dispatch)?\.(?:css|js))$/.test(relative))return send(res,404,'Сторінку не знайдено.','text/plain; charset=utf-8');
   const file=path.join(root,'versions',version,'public',relative.slice(1));
