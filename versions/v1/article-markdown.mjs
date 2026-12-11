@@ -48,7 +48,9 @@ function isTableDivider(line) {
   return /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(line.trim());
 }
 
-export function renderArticleMarkdown(markdown,{focusSections=false,nofollowExternalLinks=false}={}) {
+const articleFigure = /^!\[([^\]]+)\]\((\/assets\/[\w.-]+)\)$/;
+
+export function renderArticleMarkdown(markdown,{focusSections=false,nofollowExternalLinks=false,figures={}}={}) {
   const renderInline = value => inlineMarkdown(value, nofollowExternalLinks);
   const lines = markdown.replace(/^\uFEFF/, '').replace(/\r/g, '').split('\n');
   const html = [];
@@ -109,6 +111,15 @@ export function renderArticleMarkdown(markdown,{focusSections=false,nofollowExte
       continue;
     }
 
+    const image = articleFigure.exec(line);
+    if (image && Object.hasOwn(figures, image[2])) {
+      const [, alt, src] = image;
+      const {width, height, caption} = figures[src];
+      html.push(`<figure class="article-figure article-data-figure"><img src="${escapeHtml(src)}" width="${width}" height="${height}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async"><figcaption>${renderInline(caption)}</figcaption></figure>`);
+      index++;
+      continue;
+    }
+
     if (line.startsWith('>')) {
       const quote = [];
       while (index < lines.length && lines[index].trim().startsWith('>')) quote.push(lines[index++].trim().replace(/^>\s?/, ''));
@@ -138,7 +149,11 @@ export function renderArticleMarkdown(markdown,{focusSections=false,nofollowExte
 
     const paragraph = [line];
     index++;
-    while (index < lines.length && lines[index].trim() && !/^(#{1,6}\s|```|\s*\||>\s?|[-*+]\s+|\d+\.\s+)/.test(lines[index].trim()) && !/^(?:-{3,}|\*{3,}|_{3,})$/.test(lines[index].trim())) paragraph.push(lines[index++].trim());
+    while (index < lines.length && lines[index].trim() && !/^(#{1,6}\s|```|\s*\||>\s?|[-*+]\s+|\d+\.\s+)/.test(lines[index].trim()) && !/^(?:-{3,}|\*{3,}|_{3,})$/.test(lines[index].trim())) {
+      const nextImage = articleFigure.exec(lines[index].trim());
+      if (nextImage && Object.hasOwn(figures, nextImage[2])) break;
+      paragraph.push(lines[index++].trim());
+    }
     html.push(`<p>${renderInline(paragraph.join(' '))}</p>`);
   }
 

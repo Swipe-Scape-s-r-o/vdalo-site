@@ -114,7 +114,7 @@ export function renderBookingGuide(article){
   :'Розкажіть про свій об’єкт і канали бронювання. Разом визначимо, які сценарії варто перевірити.');
  const context=pageContexts[article.slug];
  const showMobileContents=Boolean(context||article.category);
- const rendered=renderArticleMarkdown(article.body,{focusSections:showMobileContents,nofollowExternalLinks:article.nofollowExternalLinks});
+ const rendered=renderArticleMarkdown(article.body,{focusSections:showMobileContents,nofollowExternalLinks:article.nofollowExternalLinks,figures:article.figures});
  const lastSection=rendered.toc.at(-1);
  const contextId=context&&lastSection?.[0]===context[0]?lastSection[1]:null;
  const contextStart=contextId?rendered.html.lastIndexOf(`<section id="${e(contextId)}" tabindex="-1">`):-1;

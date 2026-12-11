@@ -318,6 +318,37 @@ test('WEF guides are discoverable and their in-article handoffs resolve',async()
  for(const html of [adminHtml,trendsHtml])assert.match(html,/class="reader-author" href="\/authors"[\s\S]*?<strong>Редакція VDALO<\/strong>/);
 });
 
+test('WEF data figures use local images, descriptive alternatives and page-level citations',async()=>{
+ const cases=[
+  ['/blog/oboviazky-administratora-hoteliu',[
+   ['tourism-training',990,302,['37%','31%','19%','13%']],
+  ]],
+  ['/blog/trendy-gotelnoho-biznesu',[
+   ['tourism-workforce',862,301,['57%','42%','72%']],
+   ['ukraine-workforce',722,220,['91%','71%']],
+  ]],
+ ];
+ for(const [route,expected] of cases){
+  const {status,html}=await renderRouteForReview(route);
+  assert.equal(status,200,route);
+  const body=html.match(/<article class="article-body">[\s\S]*?<\/article>/)?.[0]??'';
+  const figures=[...body.matchAll(/<figure class="article-figure article-data-figure">([\s\S]*?)<\/figure>/g)];
+  assert.equal(figures.length,expected.length,route);
+  for(const [index,[name,height,page,values]] of expected.entries()){
+   const figure=figures[index][1];
+   const image='/v1/assets/wef-2027-'+name+'-vdalo.webp';
+   assert.ok(figure.includes('src="'+image+'" width="1000" height="'+height+'"'),image);
+   assert.ok(figure.includes('loading="lazy" decoding="async"'),image);
+   const alt=figure.match(/alt="([^"]+)"/)?.[1]??'';
+   for(const value of values)assert.ok(alt.includes(value),image+' alt includes '+value);
+   assert.ok(figure.includes('<figcaption>')&&figure.includes('.pdf#page='+page+'"'),image);
+   const response=await renderRouteForReview(image);
+   assert.equal(response.status,200,image);
+   assert.equal(response.headers['Content-Type']??response.headers['content-type'],'image/webp',image);
+  }
+ }
+});
+
 test('Airbnb hotel guide qualifies official sources and links to the channel setup form',async()=>{
  const route='/blog/airbnb-hotels-2026-yak-dodaty-gotel';
  const {status,html}=await renderRouteForReview(route);
