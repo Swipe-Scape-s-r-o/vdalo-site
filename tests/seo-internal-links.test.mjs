@@ -321,11 +321,11 @@ test('WEF guides are discoverable and their in-article handoffs resolve',async()
 test('WEF data figures use local images, descriptive alternatives and page-level citations',async()=>{
  const cases=[
   ['/blog/oboviazky-administratora-hoteliu',[
-   ['tourism-training',990,302,['37%','31%','19%','13%']],
+   ['tourism-training',760,302,['37%','31%','19%','13%']],
   ]],
   ['/blog/trendy-gotelnoho-biznesu',[
-   ['tourism-workforce',862,301,['57%','42%','72%']],
-   ['ukraine-workforce',722,220,['91%','71%']],
+   ['tourism-workforce',706,301,['57%','42%','72%']],
+   ['ukraine-workforce',650,220,['91%','71%']],
   ]],
  ];
  for(const [route,expected] of cases){

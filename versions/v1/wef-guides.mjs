@@ -10,7 +10,7 @@ const guides=[
   imageAlt:'Орися позначає готовність номера 204 у чеклісті заїздів на рецепції.',
   figures:{
    '/assets/wef-2027-tourism-training-vdalo.webp':{
-    width:1000, height:990,
+    width:1000, height:760,
     caption:'Прогноз навчання працівників туризму до 2032 року. Графіка VDALO за [галузевим профілем WEF, с. 302](https://www3.weforum.org/docs/WEF_Future_of_Jobs_Report_2027.pdf#page=302).',
    },
   },
@@ -33,11 +33,11 @@ const guides=[
   imageAlt:'Орися та керуюча Соломія звіряють часи заїздів у друкованому плані зміни.',
   figures:{
    '/assets/wef-2027-tourism-workforce-vdalo.webp':{
-    width:1000, height:862,
+    width:1000, height:706,
     caption:'Очікування роботодавців у галузі подорожей і туризму. Графіка VDALO за [галузевим профілем WEF, с. 301–302](https://www3.weforum.org/docs/WEF_Future_of_Jobs_Report_2027.pdf#page=301).',
    },
    '/assets/wef-2027-ukraine-workforce-vdalo.webp':{
-    width:1000, height:722,
+    width:1000, height:650,
     caption:'Частка опитаних роботодавців, які вважають кадрові обмеження важливими або дуже важливими для адаптації. Графіка VDALO за [профілем України WEF, с. 220](https://www3.weforum.org/docs/WEF_Future_of_Jobs_Report_2027.pdf#page=220).',
    },
   },
