@@ -25,6 +25,7 @@ export function readerContents(links,{kind='article',includeMobile=true}={}){
 }
 export function readerAuthorCard(authorSlug='oleh-stepeniev'){
  const author=getAuthor(authorSlug);
+ if(author.schemaType==='Organization')return `<section class="reader-author-card" aria-label="Про редакцію"><img src="${author.image}" width="64" height="64" alt="" loading="lazy"><div><p class="reader-contents-label">Про редакцію</p><h2><a href="${author.profilePath}">${e(author.name)}</a></h2><p>Готуємо практичні матеріали для команд у сфері гостинності.</p></div></section>`;
  const description=authorSlug==='kostiantyn-tripailo'?'Маркетинг, контент, SEO та AI у продажах. Досвід автора й опубліковані матеріали зібрані у профілі.':'Засновник VDALO. Пише про готельні процеси на основі підприємницького досвіду та роботи з об’єктами розміщення.';
  return `<section class="reader-author-card" aria-label="Про автора"><img src="${author.image}" width="64" height="64" alt="Портрет автора: ${e(author.name)}" aria-hidden="true" loading="lazy"><div><p class="reader-contents-label">Про автора</p><h2><a href="${author.profilePath}">${e(author.name)}</a></h2><p>${description}</p><a class="reader-author-link" href="${author.profilePath}">Досвід і матеріали автора <span aria-hidden="true">↗</span></a></div></section>`;
 }

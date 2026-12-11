@@ -59,7 +59,7 @@ test('author article cards agree with their rendered article title, reading time
    assert.equal(item?.author?.url,`https://www.vdalo.tech${profile}`,route);
   }
  }
- assert.deepEqual(displayed.sort(),[...preparedPages.map(page=>page.route).filter(route=>route.startsWith('/blog/')),...bookingGuides.filter(article=>!article.column).map(article=>article.slug)].sort());
+ assert.deepEqual(displayed.sort(),[...preparedPages.map(page=>page.route).filter(route=>route.startsWith('/blog/')),...bookingGuides.filter(article=>!article.column&&article.authorSlug!=='redaktsiia-vdalo').map(article=>article.slug)].sort());
 });
 
 test('fiscalization guidance distinguishes payment methods and links to tax authority explanations',async()=>{
@@ -110,8 +110,13 @@ test('migration, website and automation guidance reaches the relevant practical 
  assert.match(migration,/iCal може використовуватися для обміну календарною доступністю, але не гарантує перенесення всієї історії чи фінансових даних/);
  assert.doesNotMatch(migration,/У коді VDALO передбачені окремі сценарії/);
  const automation=(await renderRouteForReview('/hotel-automation')).html;
- assert.match(automation,/60 повторюваних операцій[\s\S]*300 хвилин[\s\S]*5 годин[\s\S]*одну годину[\s\S]*4 години/u);
- assert.equal(60*(10-5)/60-1,4);
+ const measurement=automation.match(/<h2 id="yak-otsinyty-rezultat"[\s\S]*?<\/section>/)?.[0]??'';
+ const rows=[...measurement.matchAll(/<td>(\d+) хв<\/td><td>(\d+) хв<\/td><td>(\d+) хв<\/td>/g)]
+  .map(([,setup,verification,total])=>[Number(setup),Number(verification),Number(total)]);
+ assert.deepEqual(rows,[[18,4,22],[7,9,16],[7,12,19]]);
+ assert.ok(rows.every(([setup,verification,total])=>setup+verification===total));
+ assert.match(measurement,/вивільнити шість активних хвилин/);
+ assert.equal(rows[0][2]-rows[1][2],6);
  const roles=(await renderRouteForReview('/hotel-multi-property')).html;
  assert.match(roles,/тестовий акаунт рецепції/);
  assert.match(roles,/Фактичні дозволи залежать від конфігурації/);
@@ -286,4 +291,29 @@ test('every published city SEO block links to the city directory and both tax gu
     assert.ok(cityLinks.length>0,`${route} should cross-link to at least one other published city`);
     assert.ok(!cityLinks.some(href=>href===route),`${route} should not link to itself`);
   }
+});
+
+test('WEF guides are discoverable and their in-article handoffs resolve',async()=>{
+ const admin='/blog/oboviazky-administratora-hoteliu';
+ const trends='/blog/trendy-gotelnoho-biznesu';
+ const audit='/hotel-automation';
+ const measure='yak-otsinyty-rezultat';
+ const ai='/blog/yak-pereviryty-ai-pomichnyka-hoteliu';
+ const shift='/blog/yak-pryiniaty-zminu-na-retseptsii';
+ const routes=[admin,trends,audit,ai,shift,'/blog','/sitemap.xml'];
+ const [adminHtml,trendsHtml,auditHtml,aiHtml,shiftHtml,blog,sitemap]=await Promise.all(routes.map(async route=>{
+  const page=await renderRouteForReview(route);
+  assert.equal(page.status,200,route);
+  return page.html;
+ }));
+ for(const route of routes.slice(0,5))assert.ok(sitemap.includes('https://www.vdalo.tech'+route+'</loc>'),route);
+ for(const route of [admin,trends])assert.equal(blog.split('class="blog-featured" href="'+route+'"').length,2,route);
+ assert.ok(internalHrefs(adminHtml).includes(trends));
+ assert.ok(internalHrefs(trendsHtml).includes(admin));
+ assert.ok(internalHrefs(trendsHtml).includes(audit+'#'+measure));
+ assert.ok(internalHrefs(aiHtml).includes(audit+'#'+measure));
+ assert.ok(internalHrefs(shiftHtml).includes(admin));
+ assert.equal(auditHtml.split('<h2 id="'+measure+'"').length,2);
+ assert.ok(auditHtml.includes('id="як-оцінювати-малий-тест"'));
+ for(const html of [adminHtml,trendsHtml])assert.match(html,/class="reader-author" href="\/authors"[\s\S]*?<strong>Редакція VDALO<\/strong>/);
 });
