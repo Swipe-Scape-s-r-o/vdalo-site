@@ -9,6 +9,7 @@ import {pageContexts,renderPageContext} from './page-context.mjs';
 import {editorialGuides} from './editorial-columns.mjs';
 import {seoPackageArticles} from './seo-package-articles.mjs';
 import {reserveLogGuide} from './reserve-log-guide.mjs';
+import {wefGuides} from './wef-guides.mjs';
 
 const origin='https://www.vdalo.tech';
 const coverImages={
@@ -67,7 +68,31 @@ export const overbookingArticles=definitions.map(([filename,slug,title,descripti
  return Object.freeze({slug:`/blog/${slug}`,title,description,headline:h1[1].trim(),lead:description,image,imageAlt,imageWidth,imageHeight,minutes,body,authorSlug,pendingPublicationDate:true});
 });
 
-export const bookingGuides=[...overbookingArticles,...frontDeskGuides,...editorialGuides,...seoPackageArticles,reserveLogGuide];
+const airbnbHotelsArticle=Object.freeze({
+ slug:'/blog/airbnb-hotels-2026-yak-dodaty-gotel',
+ title:'Як додати готель на Airbnb у 2026 році | VDALO',
+ headline:'Як додати готель на Airbnb у 2026 році',
+ description:'Airbnb розширив добірку незалежних готелів. Як подати заявку, додати апартамент чи котедж і перевірити комісію та синхронізацію бронювань.',
+ image:'/assets/airbnb-independent-hotels-2026-vdalo.webp',
+ imageAlt:'Ключі та дзвінок на рецепції. Поруч логотип Airbnb і напис «Як додати готель чи інший об’єкт».',
+ imageWidth:1672,
+ imageHeight:941,
+ minutes:9,
+ topic:'Бронювання, PMS і канали',
+ category:'booking-pms',
+ authorSlug:'oleh-stepeniev',
+ pendingPublicationDate:true,
+ nofollowExternalLinks:true,
+ nextAction:{
+  href:'/contact#contact-request',
+  label:'Обговорити підключення каналів',
+  copy:'Розкажіть, який у вас об’єкт і де вже приймаєте бронювання. Перевіримо сумісність з Airbnb, Booking.com чи іншим майданчиком. Якщо підключення доступне, налаштуємо відповідність номерів і тарифів та разом пройдемо тестове бронювання.',
+  heading:'Підключіть Airbnb та інші канали бронювання з VDALO',
+ },
+ body:readFileSync(new URL('./content/airbnb-hotels-2026-yak-dodaty-gotel.md',import.meta.url),'utf8'),
+});
+
+export const bookingGuides=[...wefGuides,airbnbHotelsArticle,...overbookingArticles,...frontDeskGuides,...editorialGuides,...seoPackageArticles,reserveLogGuide];
 
 export function renderOverbookingArticle(slug){
  const article=overbookingArticles.find(item=>item.slug===slug);
@@ -84,12 +109,12 @@ export function renderBookingGuide(article){
   ? `<section class="reader-author-card" aria-label="Про рубрику"><img src="${e(column.image)}" width="64" height="64" alt="" loading="lazy"><div><p class="reader-contents-label">Вигаданий персонаж · ${e(column.name)}</p><h2><a href="${e(column.profilePath)}">${e(column.title)}</a></h2><p>${e(column.description)}</p><a class="reader-author-link" href="${e(column.profilePath)}">Переглянути профіль рубрики <span aria-hidden="true">↗</span></a></div></section>`
   : readerAuthorCard(article.authorSlug);
  const nextAction=bookingNextActions[article.slug.slice('/blog/'.length)];
- const conclusion=nextAction?.[2] ?? (article.topic
+ const conclusion=article.nextAction?.copy ?? nextAction?.[2] ?? (article.topic
   ?'Опишіть задачу рецепції або готельної команди. Разом визначимо, який робочий сценарій перевірити.'
   :'Розкажіть про свій об’єкт і канали бронювання. Разом визначимо, які сценарії варто перевірити.');
  const context=pageContexts[article.slug];
  const showMobileContents=Boolean(context||article.category);
- const rendered=renderArticleMarkdown(article.body,{focusSections:showMobileContents});
+ const rendered=renderArticleMarkdown(article.body,{focusSections:showMobileContents,nofollowExternalLinks:article.nofollowExternalLinks,figures:article.figures});
  const lastSection=rendered.toc.at(-1);
  const contextId=context&&lastSection?.[0]===context[0]?lastSection[1]:null;
  const contextStart=contextId?rendered.html.lastIndexOf(`<section id="${e(contextId)}" tabindex="-1">`):-1;
@@ -117,7 +142,7 @@ export function renderBookingGuide(article){
   .replace(/<link rel="canonical" href="[^"]*">/,`<link rel="canonical" href="${origin}${article.slug}">`)
   .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,`<script type="application/ld+json">${schema}</script>`)
   .replace('</head>',`<meta property="og:image:alt" content="${e(article.imageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${imageUrl}"><link rel="stylesheet" href="/v1/editorial-seo.css">${readingStyles}${mark ? pageDesignStyles : ''}${worksheet?.assets||''}</head>`);
- const content=`<main id="main" class="pms-article-page editorial-reading article-reader${mark ? ' article-guide-designed' : ''}"><div class="article-wrap"><nav class="article-breadcrumbs" aria-label="Навігаційний ланцюжок"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><span aria-current="page">${e(topic)}</span></nav><div class="reader-hero"><header class="article-header"><p class="article-eyebrow">${mark}ПРАКТИЧНИЙ ПОСІБНИК · ${article.topic?e(topic.toLocaleUpperCase('uk')):'БРОНЮВАННЯ'}</p><h1>${e(article.headline)}</h1><p class="article-lead">${e(article.description)}</p>${readerByline({authorSlug:article.authorSlug,minutes:`${article.minutes} хв читання`})}${columnLink}${action}${mobileContents}</header><figure class="article-cover"><img src="${article.image}" width="${article.imageWidth}" height="${article.imageHeight}" alt="${e(article.imageAlt)}" fetchpriority="high"></figure></div><div class="article-layout">${readerContents(contents,{includeMobile:!showMobileContents})}<article class="article-body">${body}${downloadBlock}${worksheet?.render()||''}<section class="article-conclusion"><h2>${nextAction?'Що перевірити далі':'Обговоріть процес із командою VDALO'}</h2><p>${e(conclusion)}</p><a class="button" href="${e(nextAction?.[0]||'/contact')}">${e(nextAction?.[1]||'Зв’язатися з командою')}</a></section></article></div></div><div class="reader-author-end">${authorCard}</div></main>`;
+ const content=`<main id="main" class="pms-article-page editorial-reading article-reader${mark ? ' article-guide-designed' : ''}"><div class="article-wrap"><nav class="article-breadcrumbs" aria-label="Навігаційний ланцюжок"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><span aria-current="page">${e(topic)}</span></nav><div class="reader-hero"><header class="article-header"><p class="article-eyebrow">${mark}ПРАКТИЧНИЙ ПОСІБНИК · ${article.topic?e(topic.toLocaleUpperCase('uk')):'БРОНЮВАННЯ'}</p><h1>${e(article.headline)}</h1><p class="article-lead">${e(article.description)}</p>${readerByline({authorSlug:article.authorSlug,minutes:`${article.minutes} хв читання`})}${columnLink}${action}${mobileContents}</header><figure class="article-cover"><img src="${article.image}" width="${article.imageWidth}" height="${article.imageHeight}" alt="${e(article.imageAlt)}" fetchpriority="high"></figure></div><div class="article-layout">${readerContents(contents,{includeMobile:!showMobileContents})}<article class="article-body">${body}${downloadBlock}${worksheet?.render()||''}<section class="article-conclusion"><h2>${e(article.nextAction?.heading ?? (nextAction?'Що перевірити далі':'Обговоріть процес із командою VDALO'))}</h2><p>${e(conclusion)}</p><a class="button" href="${e(article.nextAction?.href ?? nextAction?.[0] ?? '/contact')}">${e(article.nextAction?.label ?? nextAction?.[1] ?? 'Зв’язатися з командою')}</a></section></article></div></div><div class="reader-author-end">${authorCard}</div></main>`;
  html=html.replace(/<main id="main">[\s\S]*?<\/main>/,content);
  return html.replace(/<nav id="navigation"[\s\S]*?<\/nav>/,nav=>nav.replace(/href="#([^"]+)"/g,'href="/#$1"'))
   .replace(/<footer[\s\S]*?<\/footer>/,footer=>footer.replace(/href="#([^"]+)"/g,'href="/#$1"'));

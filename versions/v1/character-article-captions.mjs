@@ -1,4 +1,6 @@
 export const characterArticleCaptions = {
+  '/blog/oboviazky-administratora-hoteliu': 'Ілюстрація VDALO. Орися перевіряє чекліст перед заїздом.',
+  '/blog/trendy-gotelnoho-biznesu': 'Ілюстрація VDALO. Орися й Соломія погоджують план зміни.',
   '/blog/airbnb-zvirka-ogoloshen-apartamentiv': 'Під час звірки оголошення перевірте фото, адресу й номер, до якого надходить бронювання.',
   '/blog/prybyrannia-zaselennia-apartamentiv-dvi-adresy': 'Список підготовки прив’язують до адреси, щоб команда знала, які апартаменти готові до заїзду.',
   '/blog/matrytsia-rolei-apartamenty-kilka-adres': 'Розділіть доступ за адресами й визначте, хто видає ключі, приймає гостей і контролює готовність.',
