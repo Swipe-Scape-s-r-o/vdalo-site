@@ -104,6 +104,7 @@ test('gift wheel names all six prizes without exposing draw probabilities',async
  assert.equal(rules.status,200);
  assert.doesNotMatch(rules.html,/Що може випасти|gift-prize-list|gift-prizes-heading/);
  assert.match(rules.html,/<ul class="gift-rules">[\s\S]*12 місяців/);
+ assert.match(rules.html,/протягом одного календарного місяця від дати подання заявки/);
  assert.match(rules.html,/<a class="gift-action" href="\/">Повернутися до сайту<\/a>/);
  for(const html of [wheel,rules.html]){
   assert.doesNotMatch(html,/gift-odds|Шанс|\b2 місяці|два місяці|\b(?:3|6|9|17|25|40)%/iu);
