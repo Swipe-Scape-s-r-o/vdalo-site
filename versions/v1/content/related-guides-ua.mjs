@@ -2,6 +2,10 @@ import {newPageGuides} from './new-page-guides-ua.mjs';
 import {readingGuides} from './reading-guides-ua.mjs';
 
 export const relatedGuides = {
+ '/blog/airbnb-hotels-2026-yak-dodaty-gotel': [
+  'Що звірити перед підключенням Airbnb',
+  'Під час перевірки одного підключення Airbnb у VDALO електронна адреса гостя не надійшла до PMS. Перед запуском звірте, як рецепція зв’язуватиметься з гостем, якщо потрібного поля немає. Цей приклад стосується оголошення житла та описаний у [перевірці інтеграції Airbnb з VDALO](/integrations/airbnb). Для готелю окремо звірте, які поля передає саме його підключення.',
+ ],
  '/blog/oboviazky-administratora-hoteliu': [
   'Що включити в нічну контрольну зміну',
   'Підготуйте один пізній заїзд зі зміною номера. Попросіть адміністратора уточнити дію, час відповіді гостю й резервний контакт за [чеклістом нічної рецепції](/blog/night-front-desk).',

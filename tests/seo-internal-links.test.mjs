@@ -317,3 +317,18 @@ test('WEF guides are discoverable and their in-article handoffs resolve',async()
  assert.ok(auditHtml.includes('id="як-оцінювати-малий-тест"'));
  for(const html of [adminHtml,trendsHtml])assert.match(html,/class="reader-author" href="\/authors"[\s\S]*?<strong>Редакція VDALO<\/strong>/);
 });
+
+test('Airbnb hotel guide qualifies official sources and links to the channel setup form',async()=>{
+ const route='/blog/airbnb-hotels-2026-yak-dodaty-gotel';
+ const {status,html}=await renderRouteForReview(route);
+ assert.equal(status,200);
+ const body=html.match(/<article class="article-body">[\s\S]*?<\/article>/)?.[0]??'';
+ const anchors=[...body.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)];
+ const sources=anchors.filter(([,href])=>/^https:\/\/(?:www|news)\.airbnb\.com\//.test(href));
+ assert.ok(sources.length>=3,route);
+ assert.ok(sources.every(([tag])=>/rel="nofollow noopener noreferrer"/.test(tag)));
+ assert.ok(anchors.filter(([,href])=>href.startsWith('/')).every(([tag])=>!tag.includes('nofollow')));
+ assert.match(body,/href="\/integrations\/airbnb"/);
+ assert.match(body,/<a class="button" href="\/contact#contact-request">Обговорити підключення каналів<\/a>/);
+ assert.match((await renderRouteForReview('/contact')).html,/id="contact-request"/);
+});

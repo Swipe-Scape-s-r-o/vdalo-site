@@ -68,7 +68,31 @@ export const overbookingArticles=definitions.map(([filename,slug,title,descripti
  return Object.freeze({slug:`/blog/${slug}`,title,description,headline:h1[1].trim(),lead:description,image,imageAlt,imageWidth,imageHeight,minutes,body,authorSlug,pendingPublicationDate:true});
 });
 
-export const bookingGuides=[...wefGuides,...overbookingArticles,...frontDeskGuides,...editorialGuides,...seoPackageArticles,reserveLogGuide];
+const airbnbHotelsArticle=Object.freeze({
+ slug:'/blog/airbnb-hotels-2026-yak-dodaty-gotel',
+ title:'Як додати готель на Airbnb у 2026 році | VDALO',
+ headline:'Як додати готель на Airbnb у 2026 році',
+ description:'Airbnb розширив добірку незалежних готелів. Як подати заявку, додати апартамент чи котедж і перевірити комісію та синхронізацію бронювань.',
+ image:'/assets/airbnb-independent-hotels-2026-vdalo.webp',
+ imageAlt:'Ключі та дзвінок на рецепції. Поруч логотип Airbnb і напис «Як додати готель чи інший об’єкт».',
+ imageWidth:1672,
+ imageHeight:941,
+ minutes:9,
+ topic:'Бронювання, PMS і канали',
+ category:'booking-pms',
+ authorSlug:'oleh-stepeniev',
+ pendingPublicationDate:true,
+ nofollowExternalLinks:true,
+ nextAction:{
+  href:'/contact#contact-request',
+  label:'Обговорити підключення каналів',
+  copy:'Розкажіть, який у вас об’єкт і де вже приймаєте бронювання. Перевіримо сумісність з Airbnb, Booking.com чи іншим майданчиком. Якщо підключення доступне, налаштуємо відповідність номерів і тарифів та разом пройдемо тестове бронювання.',
+  heading:'Підключіть Airbnb та інші канали бронювання з VDALO',
+ },
+ body:readFileSync(new URL('./content/airbnb-hotels-2026-yak-dodaty-gotel.md',import.meta.url),'utf8'),
+});
+
+export const bookingGuides=[...wefGuides,airbnbHotelsArticle,...overbookingArticles,...frontDeskGuides,...editorialGuides,...seoPackageArticles,reserveLogGuide];
 
 export function renderOverbookingArticle(slug){
  const article=overbookingArticles.find(item=>item.slug===slug);
@@ -90,7 +114,7 @@ export function renderBookingGuide(article){
   :'Розкажіть про свій об’єкт і канали бронювання. Разом визначимо, які сценарії варто перевірити.');
  const context=pageContexts[article.slug];
  const showMobileContents=Boolean(context||article.category);
- const rendered=renderArticleMarkdown(article.body,{focusSections:showMobileContents});
+ const rendered=renderArticleMarkdown(article.body,{focusSections:showMobileContents,nofollowExternalLinks:article.nofollowExternalLinks});
  const lastSection=rendered.toc.at(-1);
  const contextId=context&&lastSection?.[0]===context[0]?lastSection[1]:null;
  const contextStart=contextId?rendered.html.lastIndexOf(`<section id="${e(contextId)}" tabindex="-1">`):-1;
