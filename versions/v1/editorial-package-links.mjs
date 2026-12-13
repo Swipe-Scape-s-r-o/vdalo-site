@@ -2,6 +2,30 @@ import {renderArticleMarkdown} from './article-markdown.mjs';
 import {elements,hasClass,inner,textOf} from './content-revisions/html-fragments.mjs';
 
 const placements = new Map([
+  ["/tools/hotel-website-checklist/", [
+    "Як користуватися чеклістом",
+    "Якщо за результатами перевірки замовляєте доопрацювання, перенесіть спостереження й очікуваний результат у [шаблон технічного завдання на сайт готелю](/blog/tekhnichne-zavdannia-na-sait-hoteliu).",
+  ]],
+  ["/hotel-direct-booking", [
+    "Як рецепція бачить бронювання",
+    "Для сайту, який уже працює, перегляньте, [як встановити модуль бронювання](/blog/yak-vstanovyty-modul-broniuvannia-na-sait-hoteliu) й звірити контрольний запис.",
+  ]],
+  ["/hotel-online-payments", [
+    "Що робити, якщо статус оплати відрізняється",
+    "Порядок дій для рецепції та навчальний розрахунок за тарифом зібрали в посібнику про те, [як налаштувати передоплату і звіряти платежі](/blog/yak-pryimaty-peredoplatu-za-broniuvannia-hoteliu).",
+  ]],
+  ["/hotel-site-builder", [
+    "Що перевірити на сайті перед публікацією",
+    "Для нового проєкту скористайтеся [планом створення сайту готелю з бронюванням](/blog/yak-stvoryty-sait-hoteliu-z-broniuvanniam). Під час вибору виконавця зіставте [кошториси сайту на перший рік](/blog/vartist-stvorennia-saitu-hoteliu).",
+  ]],
+  ["/blog/hotel-website-conversion", [
+    "Позначте події від пошуку до фактичного результату",
+    "Якщо гість зупиняється ще до вибору дат, перевірте фото, місткість і видимість кнопки за [прикладами сторінок номера](/blog/yak-oformyty-storinku-nomera-hoteliu).",
+  ]],
+  ["/blog/pryami-bronyuvannya-ta-vidzhet-gotelyu", [
+    "Телефон, месенджер і віджет в одному обліку",
+    "Для трафіку з соцмереж перевірте, [як відстежувати бронювання з Instagram](/blog/broniuvannia-z-instagram-dlia-hoteliu) та звіряти джерело переходу з каналом оформлення.",
+  ]],
   ["/hotel-erp", [
     "Що можна робити у VDALO",
     "Перевірте цей зв’язок на одному бронюванні з додатковою послугою та оплатою. Покроковий сценарій і критерії вибору зібрали в [посібнику про ERP для готелю](/blog/shcho-take-erp-dlya-gotelyu).",
@@ -40,7 +64,7 @@ const placements = new Map([
   ]],
   ["/solutions/glamping", [
     "Дати й доступність",
-    "У [посібнику з керування глемпінгом](/blog/broniuvannia-ta-keruvannia-glempinhom) є приклад спільного фонду для кількох пропозицій. На день заїздів підготуйте [чекліст приймання будиночків](/blog/pidhotovka-budynochkiv-do-zaizdiv-na-vykhidnykh).",
+    "У [посібнику з керування глемпінгом](/blog/broniuvannia-ta-keruvannia-glempinhom) є приклад спільного фонду для кількох пропозицій. На день заїздів підготуйте [чекліст приймання будиночків](/blog/pidhotovka-budynochkiv-do-zaizdiv-na-vykhidnykh). Для продажу конкретного житла через власний сайт скористайтеся [посібником про прямі бронювання котеджів і глемпінгу](/blog/priami-broniuvannia-kotedzhiv-i-hlempinhu).",
   ]],
   ["/integrations/airbnb", [
     "Зіставте оголошення з житлом",
@@ -60,7 +84,7 @@ const placements = new Map([
   ]],
   ["/cases/direct-bookings-calendar", [
     "Як перевірити подібний маршрут",
-    "Якщо житло є ще й на Airbnb, пройдіть окрему звірку ID оголошення, квартири й найближчих дат. Скористайтеся [інструкцією зі звірки Airbnb після підключення](/blog/airbnb-zvirka-ogoloshen-apartamentiv).",
+    "Якщо житло є ще й на Airbnb, пройдіть окрему звірку ID оголошення, квартири й найближчих дат. Скористайтеся [інструкцією зі звірки Airbnb після підключення](/blog/airbnb-zvirka-ogoloshen-apartamentiv). Якщо сайт ще проєктується, пройдіть [повний план запуску сайту готелю з бронюванням](/blog/yak-stvoryty-sait-hoteliu-z-broniuvanniam).",
   ]],
   ["/cases/hotel-booking-reconciliation", [
     "Де залишається контроль людини",

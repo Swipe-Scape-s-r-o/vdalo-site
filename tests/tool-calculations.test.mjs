@@ -241,8 +241,8 @@ test('new calculators have canonical metadata, visible controls, honest wording 
  assert.ok(index.includes('/resources'));
 });
 
-test('public resource library exposes exactly 28 allowlisted files with the packaged bytes',async()=>{
- assert.equal(publicResources.length,28);
+test('public resource library exposes all 29 allowlisted files with the packaged bytes',async()=>{
+ assert.equal(publicResources.length,29);
  const html=renderResourceLibrary();
  assert.match(html,/<link rel="canonical" href="https:\/\/www\.vdalo\.tech\/resources">/);
  assert.match(html,/<meta name="robots" content="index,follow">/);
