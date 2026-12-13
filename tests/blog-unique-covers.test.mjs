@@ -128,6 +128,10 @@ test('new covers are consistent in cards, articles and social metadata',async()=
   const post=schemas.flatMap(schema=>schema['@graph']??[schema]).find(node=>node['@type']==='BlogPosting');
   assert.ok(post,slug);
   assert.ok((Array.isArray(post.image)?post.image:[post.image]).includes(imageUrl),slug);
+  if(siteBookingGuides.some(guide=>guide.slug===slug)){
+   assert.equal(post.datePublished,'2026-12-13',slug);
+   assert.match(html,/<time datetime="2026-12-13">Опубліковано 13 грудня 2026/u,slug);
+  }
   assert.equal((await renderRouteForReview(expected)).status,200,slug);
   const image=await readFile(new URL(`../versions/v1/public${expected.replace('/v1','')}`,import.meta.url));
   const hash=createHash('sha256').update(image).digest('hex');
