@@ -2,6 +2,38 @@ import {newPageGuides} from './new-page-guides-ua.mjs';
 import {readingGuides} from './reading-guides-ua.mjs';
 
 export const relatedGuides = {
+ '/blog/yak-stvoryty-sait-hoteliu-z-broniuvanniam': [
+  'Перевірте шлях гостя перед стартом',
+  'Підготуйте один тариф і пройдіть його на телефоні. Зафіксуйте фактичний результат у [чеклісті сайту готелю](/tools/hotel-website-checklist/).',
+ ],
+ '/blog/tekhnichne-zavdannia-na-sait-hoteliu': [
+  'Зберіть вимоги в один документ',
+  'Завантажте [заповнюваний шаблон ТЗ](/downloads/hotel/VDALO-TZ-sait-hoteliu.md) і додайте відповідальних, тарифи для тестування й критерії приймання.',
+ ],
+ '/blog/yak-vstanovyty-modul-broniuvannia-na-sait-hoteliu': [
+  'Перевірте запис після монтажу',
+  'Зіставте дати, категорію й стан оплати у віджеті та [навчальному календарі бронювань](/hotel-booking-calendar).',
+ ],
+ '/blog/yak-pryimaty-peredoplatu-za-broniuvannia-hoteliu': [
+  'Звірте залишок перед виїздом',
+  'Після отримання передоплати перевірте всі нарахування за [чеклістом звірки фоліо](/blog/yak-zviryty-folio-gostia).',
+ ],
+ '/blog/priami-broniuvannia-kotedzhiv-i-hlempinhu': [
+  'Узгодьте розклад житла й послуг',
+  'Перевірте сценарій з окремим запитом на послугу за [кейсом гостьового каталогу глемпінгу](/cases/guest-services-glamping).',
+ ],
+ '/blog/vartist-stvorennia-saitu-hoteliu': [
+  'Додайте витрати на впровадження PMS',
+  'Зіставте разове налаштування, навчання й регулярні платежі в [калькуляторі вартості PMS](/tools/pms-cost-calculator/).',
+ ],
+ '/blog/yak-oformyty-storinku-nomera-hoteliu': [
+  'Перевірте перехід від опису до дат',
+  'Після оновлення картки простежте шлях за [посібником з вимірювання конверсії сайту](/blog/hotel-website-conversion).',
+ ],
+ '/blog/broniuvannia-z-instagram-dlia-hoteliu': [
+  'Звірте рекламу з витратами прямого каналу',
+  'Підставте фактичні показники кампанії та комісії в [калькулятор витрат прямих бронювань](/tools/direct-booking-cost-calculator/).',
+ ],
  '/blog/airbnb-hotels-2026-yak-dodaty-gotel': [
   'Що звірити перед підключенням Airbnb',
   'Під час перевірки одного підключення Airbnb у VDALO електронна адреса гостя не надійшла до PMS. Перед запуском звірте, як рецепція зв’язуватиметься з гостем, якщо потрібного поля немає. Цей приклад стосується оголошення житла та описаний у [перевірці інтеграції Airbnb з VDALO](/integrations/airbnb). Для готелю окремо звірте, які поля передає саме його підключення.',

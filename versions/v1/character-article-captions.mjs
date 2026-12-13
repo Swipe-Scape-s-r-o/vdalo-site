@@ -1,4 +1,12 @@
 export const characterArticleCaptions = {
+  '/blog/yak-stvoryty-sait-hoteliu-z-broniuvanniam': 'Соломія перевіряє шлях від сторінки номера до вибору дат. На екрані ілюстративний сайт.',
+  '/blog/tekhnichne-zavdannia-na-sait-hoteliu': 'У технічному завданні зафіксуйте сторінки, сценарій бронювання та критерії приймання.',
+  '/blog/yak-vstanovyty-modul-broniuvannia-na-sait-hoteliu': 'Орися звіряє запис у календарі. На екрані ілюстративний інтерфейс VDALO PMS.',
+  '/blog/yak-pryimaty-peredoplatu-za-broniuvannia-hoteliu': 'Підтвердження передоплати на телефоні. Сума з навчального прикладу.',
+  '/blog/priami-broniuvannia-kotedzhiv-i-hlempinhu': 'Якщо будинки відрізняються за оснащенням або розташуванням, покажіть, який саме будинок обирає гість.',
+  '/blog/vartist-stvorennia-saitu-hoteliu': 'Соломія звіряє кошторис сайту. Розробку й регулярну підтримку варто порахувати окремо.',
+  '/blog/yak-oformyty-storinku-nomera-hoteliu': 'На фото сімейного номера видно, як розташовані дві кімнати та спальні місця.',
+  '/blog/broniuvannia-z-instagram-dlia-hoteliu': 'Зі Stories гість переходить до перевірки дат. Екран ілюструє маршрут.',
   '/blog/oboviazky-administratora-hoteliu': 'Ілюстрація VDALO. Орися перевіряє чекліст перед заїздом.',
   '/blog/trendy-gotelnoho-biznesu': 'Ілюстрація VDALO. Орися й Соломія погоджують план зміни.',
   '/blog/airbnb-zvirka-ogoloshen-apartamentiv': 'Під час звірки оголошення перевірте фото, адресу й номер, до якого надходить бронювання.',

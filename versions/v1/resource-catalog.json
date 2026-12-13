@@ -429,5 +429,21 @@
     "file": "VDALO_Hotel_Cash_Flow_13_Weeks_UA.xlsx",
     "sha256": "a21f5c0d30feea46757b9ab10ff2bfb15eca7a04d3e0dfff0488693a4343cad6",
     "guide": "/tools/hotel-cash-flow-budget/"
+  },
+  {
+    "id": "RS29",
+    "title": "Технічне завдання на створення сайту готелю",
+    "description": "Редагований шаблон для вимог до сайту, бронювання, інтеграцій і приймання робіт.",
+    "category": "website",
+    "format": "md",
+    "language": "uk",
+    "preview": [
+      "Каталог і тарифи",
+      "Інтеграції та відповідальні",
+      "Протокол приймання і кошторис"
+    ],
+    "file": "VDALO-TZ-sait-hoteliu.md",
+    "sha256": "0b7bb9500bab853d3a2876b0fc8aa2a915a57a9033d8fec94ff9b86bfaa44ba7",
+    "guide": "/blog/tekhnichne-zavdannia-na-sait-hoteliu"
   }
 ]
