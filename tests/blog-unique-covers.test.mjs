@@ -5,9 +5,10 @@ import {readFile} from 'node:fs/promises';
 import {renderRouteForReview} from '../scripts/review-render.mjs';
 import {characterArticleCaptions} from '../versions/v1/character-article-captions.mjs';
 import {overbookingArticles} from '../versions/v1/overbooking-articles.mjs';
+import {siteBookingGuides} from '../versions/v1/site-booking-guides.mjs';
 import {editorialColumns,editorialGuides} from '../versions/v1/editorial-columns.mjs';
 
-const expectedBlogCards=77;
+const expectedBlogCards=77+siteBookingGuides.length;
 
 const decode=value=>value.replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
 const attr=(tag,name)=>decode(tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1]||'');
@@ -105,7 +106,7 @@ test('all blog and case covers match their cards and use distinct image files',a
 
 test('new covers are consistent in cards, articles and social metadata',async()=>{
  const blog=(await renderRouteForReview('/blog')).html;
- const slugs=[...overbookingArticles.map(article=>article.slug),'/blog/qr-kody-dlya-restoranu'];
+ const slugs=[...overbookingArticles.map(article=>article.slug),...siteBookingGuides.map(article=>article.slug),'/blog/qr-kody-dlya-restoranu'];
  const hashes=new Set();
  for(const slug of slugs){
   const card=[...blog.matchAll(/<a class="blog-featured" href="([^"#]+)">(<img\b[^>]*>)/g)].find(match=>match[1]===slug);
