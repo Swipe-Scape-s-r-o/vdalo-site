@@ -89,7 +89,24 @@
     ui.analytics.checked = !!choice?.analytics; ui.replay.checked = !!choice?.replay;
     ui.dialog.showModal(); updateSaveLabel();
   };
-  window.vdaloConsent = Object.freeze({getPreferences: () => ({...(choice || emptyChoice())}), openSettings});
+  // The GTM container loads the Google tag. Send only the funnel's predefined fields,
+  // without form contents or lead IDs. Do not replay actions before consent.
+  const fields = {
+    pricing_view: ['property_type','price_step'],
+    pricing_select: ['preset','module_id','selected','period_months'],
+    pricing_share: ['period_months'],
+    signup_click: [],
+    generate_lead: ['form_variant'],
+  };
+  const measure = (event, values = {}) => {
+    if (!choice?.analytics || !Object.hasOwn(fields,event)) return;
+    const data = {send_to:googleId};
+    for (const key of fields[event]) {
+      if (Object.hasOwn(values,key) && /^[a-z0-9_-]{1,48}$/.test(String(values[key]))) data[key] = values[key];
+    }
+    try { window.gtag('event', event, data); } catch { /* Analytics cannot block a form. */ }
+  };
+  window.vdaloConsent = Object.freeze({getPreferences: () => ({...(choice || emptyChoice())}), openSettings, measure});
   if (choice?.analytics) window.__vdaloLoadGoogleTags?.();
   if (choice?.replay) loadClarity();
   if (!choice?.analytics || !choice?.replay) clearMeasurementCookies(choice || emptyChoice());

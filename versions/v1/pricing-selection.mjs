@@ -45,13 +45,16 @@ export function renderPricingSelection({home=false}={}) {
   <p class="price-selection-intro">${e(home ? 'Оберіть тип об’єкта й кількість, щоб побачити базову ціну. Для 1–2 одиниць розміщення базова PMS безкоштовна. Потрібні платні модулі можна вибрати далі.' : pricing2027FreeCopy)}</p>
   ${renderPriceGuarantee()}
   <form class="price-selection" action="/pricing#pricing-modules" method="get" data-price-selection>
-   <fieldset class="price-property-picker">
+   <div class="price-selection-summary" hidden>
+    <strong data-price-selected></strong>
+    <button type="button" class="price-link-control" data-change-property aria-controls="price-picker">Змінити тип</button>
+   </div>
+   <fieldset class="price-property-picker" id="price-picker">
     <legend>Оберіть тип об’єкта</legend>
     <div class="price-properties-grid">${renderPropertyOptions()}</div>
    </fieldset>
    <div class="price-selection-footer">
     <div class="price-quantities">
-     <strong class="price-selected-property" data-price-selected hidden></strong>
      ${renderQuantityInput('price-unit-count','quantity')}
      ${renderQuantityInput('price-extra-count','extraQuantity',true)}
      <button type="button" class="price-link-control" data-price-mixed aria-expanded="false" aria-controls="price-extra-row" hidden>Додати інший тип житла</button>
@@ -88,12 +91,16 @@ export function renderPricingModulesHandoff() {
   <div class="price-module-layout" data-price-config hidden>
    <div>
     <fieldset class="price-presets"><legend>Готові набори</legend>${pricing2027Presets.map((preset,i)=>`<label><input type="radio" name="price-preset" value="${preset.id}"${i===0?' checked':''}><span><strong>${e(preset.name)}</strong><small>${e(preset.description)}</small></span><strong data-preset-rate="${preset.id}"></strong></label>`).join('')}</fieldset>
+    <div class="price-compact-total">
+     <span data-compact-total></span>
+     <a href="#price-quote">До підсумку ↓</a>
+    </div>
     <details class="price-custom-modules">
      <summary>Зібрати свій набір</summary>
      ${Object.entries(pricing2027Groups).map(([group,label])=>`<fieldset class="price-module-group"><legend>${e(label)}</legend>${pricing2027Modules.filter(item=>item.group===group).map(renderModuleOption).join('')}</fieldset>`).join('')}
     </details>
    </div>
-   <aside class="price-quote" aria-labelledby="price-quote-title">
+   <aside class="price-quote" id="price-quote" tabindex="-1" aria-labelledby="price-quote-title">
     <h3 id="price-quote-title">Ваш розрахунок</h3>
     <label class="price-period">Період оплати
      <select data-quote-period><option value="1">Щомісяця</option><option value="6">6 місяців · знижка на PMS ${pricing2027Terms.periodDiscounts[6]}%</option><option value="12">12 місяців · знижка на PMS ${pricing2027Terms.periodDiscounts[12]}%</option></select>
@@ -103,7 +110,12 @@ export function renderPricingModulesHandoff() {
      <span data-quote-total-label>Разом за місяць</span>
      <strong data-quote-total></strong>
     </div>
-    <p class="price-quote-note"><strong>Ціни VDALO зафіксовано ${fixedPricePeriod}.</strong> Комісії провайдерів і додаткові роботи узгоджуються окремо.</p>
+    <div class="price-share">
+     <button type="button" class="button" data-share-quote>Поділитися розрахунком</button>
+     <input aria-label="Посилання на розрахунок" data-share-link hidden readonly>
+     <span role="status" data-share-status></span>
+    </div>
+    <p class="price-quote-note"><span data-price-date></span> <strong>Ціни VDALO зафіксовано ${fixedPricePeriod}.</strong> Комісії провайдерів і додаткові роботи узгоджуються окремо.</p>
     <div class="price-quote-request">
      <form data-price-request data-kind="contact" data-form-variant="pricing-connection" data-clarity-mask="true" method="post" action="/api/leads/audit" novalidate>
       <input type="hidden" name="property_type">

@@ -71,6 +71,33 @@ export const pricing2027Presets = [
  {id:'channels',name:'Сайт, бронювання й канали',description:'Онлайн-бронювання, преміумсайт і Channel Manager',modules:['booking','website','channels']},
 ];
 
+// Only product identifiers and quantities are portable. Recalculate every price locally.
+export function pricingSharePath({type,quantity,extraQuantity}, selection, months) {
+ const query = new URLSearchParams({property:type,quantity:String(quantity)});
+ if (extraQuantity != null) query.set('extraQuantity', String(extraQuantity));
+ const items = pricing2027Modules.filter(m=>!m.status && Object.hasOwn(selection,m.id))
+  .map(m=>m.count ? m.id+':'+selection[m.id] : m.id);
+ if (items.length) query.set('modules',items.join(','));
+ if (months !== 1) query.set('months',String(months));
+ return '/pricing?'+query+'#pricing-modules';
+}
+
+export function readSharedModules(params) {
+ const months = Number(params.get('months') ?? '1');
+ const selection = {};
+ const raw = params.get('modules');
+ if (![1,6,12].includes(months)) return null;
+ for (const token of raw ? raw.split(',') : []) {
+  const [id,number,...rest] = token.split(':');
+  const item = pricing2027Modules.find(m=>m.id===id && !m.status);
+  if (!item || rest.length || Object.hasOwn(selection,id)) return null;
+  const count = item.count ? readPricingQuantity(number) : number===undefined ? 1 : null;
+  if (!count) return null;
+  selection[id] = count;
+ }
+ return {months,selection};
+}
+
 export const pricing2027Groups = {sales:'Продажі',guest:'Гостьовий сервіс і зв’язок',operations:'Робота команди та фінанси'};
 export const pricing2027FreeCopy = 'Базова PMS безкоштовна для 1–2 номерів, будиночків або інших окремих одиниць розміщення. З 3 одиниць база платна. Додаткові модулі оплачуються окремо навіть для одного будиночка.';
 
