@@ -141,8 +141,15 @@
  }
  const pricing=['[data-price-selection]','#pricing-modules','#catalog-pricing-2027','.product-path','#channel-search-matches','.channel-missing'].map(selector=>document.querySelector(selector)).filter(Boolean);
  const interactive=calendar ? [calendar,...pricing] : pricing;
- // Protect demo details on narrow screens without delaying the desktop launcher.
+ // Cover the whole catalog, including shortcuts before the first search.
+ // Keep these display-only guards separate from the invitation timers.
  const protectedAreas=[...pricing,document.querySelector('.product-peek')].filter(Boolean);
+ if(document.querySelector('#sales-channel-catalog')||document.querySelector('#catalog-pricing-2027')){
+  for(const selector of ['.seo-hero','#channel-sync-example','#sales-channel-catalog','#module-daily-work','#module-beta','#module-roadmap']){
+   const section=document.querySelector(selector);
+   if(section)protectedAreas.push(section);
+  }
+ }
  if(contact&&protectedAreas.length&&'IntersectionObserver' in window){
   const visible=new Set();
   const observer=new IntersectionObserver(entries=>{
