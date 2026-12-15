@@ -3,6 +3,14 @@ import {escapeHtml as e} from './content-revisions/html-fragments.mjs';
 import {pmsScreens} from './product-figure.mjs';
 
 const roomPhoto='vdalo-draft-linden-rooms.jpg';
+export function channelFinder(path){
+ if(path!=='/hotel-channel-manager')return '';
+ return `<form class="channel-finder" role="search" aria-label="Швидка перевірка каналу" hidden>
+  <label for="quick-channel">Де у вас бронюють гості?</label>
+  <div><input type="search" id="quick-channel" maxlength="100" placeholder="Booking.com, Airbnb…" autocomplete="off" required>
+  <button class="button" type="submit">Перевірити</button></div>
+ </form>`;
+}
 export const productPreviewTargets={
  '/hotel-site-builder':'#site-widget-example',
  '/hotel-direct-booking':'#direct-booking-in-pms',

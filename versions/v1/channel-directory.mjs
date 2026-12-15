@@ -81,6 +81,9 @@ export function renderSalesChannelDirectory(){
     </div>
     <ul class="sales-channel-grid" id="channel-search-matches" aria-label="Результати пошуку" hidden></ul>
     <div class="channel-missing" hidden><p>Залиште запит, і ми перевіримо можливість підключення.</p><a href="/contact" data-open="audit" data-location="channel-search" data-form-context="channels" class="button">Уточнити підключення ↗</a></div>
+    <aside class="channel-rate" data-channel-rate hidden>
+     <p></p><a data-module-link="channels" href="/pricing?modules=channels#pricing-calculator">Переглянути розрахунок</a>
+    </aside>
     <nav class="sales-channel-shortcuts" aria-label="Групи каналів">${shortcuts}</nav>
     <div data-channel-priority>
     <div data-channel-advice>

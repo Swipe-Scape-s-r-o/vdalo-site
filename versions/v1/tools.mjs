@@ -618,10 +618,17 @@ export function renderToolsIndex(){
  const links=`<nav class="tool-group-nav" aria-label="Знайти інструмент за задачею">${groups.map(([id,label])=>`<a href="#${id}">${esc(label)}</a>`).join('')}</nav>`;
  const toolReference=`<article class=\"tool-card\"><span class=\"tool-card-tag\">ДОВІДНИК І КАЛЬКУЛЯТОР</span>${toolCatalogIconForHref('/tourist-tax/')}<h3>Туристичний збір за громадою</h3><p>Перевірте місцеве джерело, ставку та період її дії. Розрахунок доступний для перевірених правил.</p><a class=\"tool-primary\" href=\"/tourist-tax/\">Перейти до туристичного збору <span aria-hidden=\"true\">↗</span></a></article>`;
  const sections=groups.map(([id,label,cards])=>`<section class="tool-group" id="${id}" tabindex="-1" aria-labelledby="${id}-title"><h2 id="${id}-title">${esc(label)}</h2><div class="tool-catalog-grid">${renderToolCards(cards)}</div></section>`).join('');
- const html=headMeta(shell(),{title:'Інструменти для готельєрів | VDALO',description:'Практичні інструменти VDALO: калькулятори для готелю, чекліст вибору PMS, QR Studio та бібліотека готових шаблонів для команди.',path:'/tools/'});
+ const html=headMeta(shell(),{title:'Інструменти для готельєрів | VDALO',description:'Практичні інструменти VDALO: калькулятори для готелю, чекліст вибору PMS, QR Studio та бібліотека готових шаблонів для команди.',path:'/tools/'})
+  .replace('</head>',`<link rel="stylesheet" href="/v1/assets/tool-filter.css?v=${assetVersion('assets/tool-filter.css')}"><script src="/v1/assets/tool-filter.js?v=${assetVersion('assets/tool-filter.js')}" defer></script></head>`);
  return html.replace(/<main id="main">[\s\S]*?<\/main>/,`<main id="main" class="tool-page tool-hub-page"><div class="tool-wrap">
   ${breadcrumb()}<header class="tool-hero"><p class="tool-kicker">ПРАКТИЧНІ ІНСТРУМЕНТИ VDALO</p><h1>Практичні інструменти для готельєрів</h1><p>Оберіть задачу. Під назвою кожного інструмента є підказка, який результат ви отримаєте.</p></header>
-  <div class="tool-catalog">${links}${sections}
+  <div class="tool-catalog">
+   <div data-tool-filter role="search" aria-label="Знайти інструмент" hidden>
+    <label for="find-tool">Що хочете зробити?</label>
+    <div><input id="find-tool" type="search" placeholder="Наприклад, порахувати витрати" maxlength="90" autocomplete="off"><button type="button" hidden>Очистити</button></div>
+    <p role="status" aria-live="polite"></p>
+   </div>
+   ${links}${sections}
   <section class="tool-library-link"><h2>Бібліотека матеріалів</h2><p>Перегляньте вміст файлу, виберіть потрібний формат і завантажте матеріал у <a href="/resources">бібліотеці шаблонів для готелю</a>.</p></section>
   <div class="tool-catalog-grid">${toolReference}</div></div>
  </div></main>`);

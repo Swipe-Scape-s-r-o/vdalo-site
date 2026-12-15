@@ -57,7 +57,7 @@ export function preparePageBrief(base, pathname, {preview, product}) {
     const target = id === '03' ? 'aparthotel-booking-check' : id === '07' ? 'guest-request-handoff' : 'hotels24-manual-check';
     const practice = practiceSection(id, brief, target, true);
     const [label, href] = brief.action;
-    practice[2] += faqHtml(brief.faq) + `<p><a class="button" data-location="seo-brief-example" href="${e(href)}">${e(label)}</a></p>`;
+    practice[2] += faqHtml(brief.faq) + `<p><a class="button" data-location="seo-brief-example" href="${e(href)}"${id==='16'&&href==='/contact'?' data-open="audit" data-interest="Підключення Hotels24.ua" data-form-context="channels"':''}>${e(label)}</a></p>`;
     return {...base, briefSection: practice};
   }
 

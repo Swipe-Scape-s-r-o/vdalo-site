@@ -154,7 +154,7 @@ function reviseCase(html,page){
  html=editElements(html,node=>hasClass(node,'reader-duration'),()=>`<span class="reader-duration">${page.minutes} хв читання</span>`);
  return updateRevisionDate(html,page);
 }
-const requestCta=(kind='audit')=>`<section class="prepared-request"><div><p class="prepared-kicker">НАСТУПНИЙ КРОК</p><h2>${kind==='trial'?'Перевірте VDALO на процесі свого об’єкта':'Обговоріть процес із командою VDALO'}</h2><p>${kind==='trial'?'Створіть обліковий запис і підтвердьте email. Тест почнеться автоматично й триватиме 14 днів без банківської картки.':'Залиште контакт і назву об’єкта. Команда уточнить запит та погодить наступні дії.'}</p></div>${kind==='trial'?`<a class="button" href="${signupHref('prepared_content')}">Створити обліковий запис <span aria-hidden="true">↗</span></a>`:`<button class="button" type="button" data-open="${kind}" data-location="prepared-content">Обговорити процес <span aria-hidden="true">↗</span></button>`}</section>`;
+const requestCta=(kind='audit')=>`<section class="prepared-request"><div><p class="prepared-kicker">НАСТУПНИЙ КРОК</p><h2>${kind==='trial'?'Перевірте VDALO на процесі свого об’єкта':'Обговоріть процес із командою VDALO'}</h2><p>${kind==='trial'?'Створіть обліковий запис і підтвердьте email. Тест почнеться автоматично й триватиме 14 днів без банківської картки.':'Залиште контакт і назву об’єкта. Команда уточнить запит та погодить наступні дії.'}</p></div>${kind==='trial'?`<div class="prepared-start"><a class="button" href="${signupHref('prepared_content')}">Створити обліковий запис <span aria-hidden="true">↗</span></a><button type="button" class="prepared-help" data-open="audit" data-form-context="test-help" data-location="prepared-content" data-interest="Допомога зі стартом тесту">Попросити допомогу з тестом</button></div>`:`<button class="button" type="button" data-open="${kind}" data-location="prepared-content">Обговорити процес <span aria-hidden="true">↗</span></button>`}</section>`;
 const serviceShortcuts={
  '/about':[['Місія, візія та цінності','#місія-візія-та-цінності'],['Що поєднує PMS','#що-ми-поєднуємо-у-pms'],['Досвід засновника','#досвід-засновника'],['Знайти свій тип об’єкта','/solutions#property-types']],
  '/contact':[['З чим звернутися','#оберіть-тему'],['Що вказати у зверненні','#що-вказати-в-першому-зверненні'],['Є замовлення або збій','#якщо-питання-стосується-чинного-замовлення']],
@@ -180,7 +180,7 @@ const servicePanelStarts={
   ['Корисні матеріали','links'],
  ],
  '/hotel-automation':[
-  ['Що обговорюємо спочатку','split'],
+  ['Як зміниться робота рецепції','split'],
   ['Приклади задач для розбору','feature'],
   ['Яке рішення приймати після розбору','split'],
   ['Що підготувати','feature'],
@@ -397,7 +397,7 @@ function updateCards(html){
   const link=elements(fragment).find(node=>node.tag==='a'&&/^\/(?:cases|blog)\/[a-z0-9-]+$/.test(node.attrs.href??''));
   const page=link?byRoute.get(link.attrs.href):null;
   if(!page)return fragment;
-  fragment=editElements(fragment,node=>hasClass(node,'case-card-metric'),()=> '');
+  if(fragment.includes('class="case-card"'))return fragment;
   const description=elements(fragment).find(node=>node.tag==='p'&&!hasClass(node,'eyebrow')&&!hasClass(node,'blog-tag')&&!hasClass(node,'author-article-tag')&&!hasClass(node,'blog-card-tag'));
   if(description)fragment=replaceInner(fragment,description,e(page.description));
   return fragment;
@@ -444,6 +444,7 @@ export function applyPreparedContent(html,route){
  const canonicalRoute=aliases[route]??route;
  const page=byRoute.get(canonicalRoute);
  if(!page)return addArticleGuide(html,canonicalRoute);
+ if(page.route==='/blog'&&html.includes('data-blog-results'))return updateCards(html);
  // The compact home owns its narrative. Keep metadata without reinserting retired sections.
  const compactHome=page.route==='/' && html.includes('data-homepage="compact-v1"');
  if(!compactHome)html=updateHero(html,page);
