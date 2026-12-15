@@ -79,6 +79,29 @@ test('gift clearance covers the preview and remains active through the pricing l
  pricing.notify([{target:link,isIntersecting:false}]);
  assert.equal(active(),false);
 });
+test('the gift clears catalog shortcuts before search and while results are cleared',()=>{
+ const hero={},example={},catalog={},matches={};
+ const pricing={elements:new Map([['.seo-hero',hero],['#channel-sync-example',example],['#sales-channel-catalog',catalog],['#channel-search-matches',matches]]),attributes:new Map(),observed:[]};
+ setup({withContact:true,pricing,values:new Map([['vdalo-site-contact-visible-v1','seen']])});
+ assert.deepEqual(pricing.observed,[matches,hero,example,catalog]);
+ const active=()=>pricing.attributes.get('data-contact-pricing-visible');
+ pricing.notify([{target:catalog,isIntersecting:true}]);
+ assert.equal(active(),true);
+ pricing.notify([{target:matches,isIntersecting:true}]);
+ pricing.notify([{target:matches,isIntersecting:false}]);
+ assert.equal(active(),true);
+ pricing.notify([{target:catalog,isIntersecting:false}]);
+ assert.equal(active(),false);
+});
+test('the module catalog protects its intro and feature cards, not unrelated page headers',()=>{
+ const areas=['.seo-hero','#catalog-pricing-2027','#module-daily-work','#module-beta','#module-roadmap'];
+ for(const modules of [true,false]){
+  const elements=new Map(areas.filter(s=>modules||s==='.seo-hero').map(s=>[s,{}]));
+  const pricing={elements,attributes:new Map(),observed:[]};
+  setup({withContact:true,pricing});
+  assert.deepEqual(new Set(pricing.observed),modules?new Set(elements.values()):new Set());
+ }
+});
 test('a visible calendar defers the first appearance of the gift launcher',()=>{
  const app=setup({withContact:true,withCalendar:true});
  app.setCalendarRect(50,450);
