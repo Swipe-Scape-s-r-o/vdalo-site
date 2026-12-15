@@ -139,7 +139,20 @@
   if(contact)contact.hidden=false;
   return;
  }
- const interactive=[calendar,document.querySelector('[data-price-selection]'),document.querySelector('#pricing-modules')].filter(Boolean);
+ const pricing=[document.querySelector('[data-price-selection]'),document.querySelector('#pricing-modules')].filter(Boolean);
+ const interactive=calendar ? [calendar,...pricing] : pricing;
+ // A returning visitor may already have the launcher when opening a shared quote.
+ if(contact&&pricing.length&&'IntersectionObserver' in window){
+  const visible=new Set();
+  const observer=new IntersectionObserver(entries=>{
+   for(const {target,isIntersecting} of entries){
+    if(isIntersecting)visible.add(target);
+    else visible.delete(target);
+   }
+   document.body.toggleAttribute('data-contact-pricing-visible',visible.size>0);
+  });
+  pricing.forEach(element=>observer.observe(element));
+ }
  const hash=window.location?.hash;
  const entryTarget=hash ? document.getElementById(hash.slice(1)) : null;
  const entersInteractive=entryTarget && interactive.some(element=>element.contains(entryTarget)||entryTarget.contains(element));

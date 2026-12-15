@@ -6,7 +6,7 @@ import {renderTrialOffer} from '../versions/v1/trial-offer.mjs';
 
 const source=readFileSync(new URL('../versions/v1/public/trial-offer.js',import.meta.url),'utf8');
 const markup=renderTrialOffer();
-function setup({values=new Map(),blockedStorage=false,withCalendar=false,withContact=false,anchor=false}={}){
+function setup({values=new Map(),blockedStorage=false,withCalendar=false,withContact=false,anchor=false,pricing=null}={}){
  let now=0,nextId=0,editing=false,blocked=false,calendarRect;
  const jobs=new Map(),listeners={};
  class Node{
@@ -27,6 +27,15 @@ function setup({values=new Map(),blockedStorage=false,withCalendar=false,withCon
  const dispatch=(type,event={})=>{for(const fn of listeners[type]||[])fn(event);};
  const context={document,Event,window:{innerHeight:800,location:{hash:anchor?'#pms':''}},addEventListener:(type,handler)=>{(listeners[type]??=[]).push(handler);},performance:{now:()=>now},sessionStorage:{getItem:key=>{if(blockedStorage)throw Error('blocked');return values.get(key);},setItem:(key,value)=>{if(blockedStorage)throw Error('blocked');values.set(key,value);}},
   setTimeout:(fn,delay)=>{const id=++nextId;jobs.set(id,{fn,at:now+delay});return id;},clearTimeout:id=>jobs.delete(id)};
+ if(pricing){
+  const query=document.querySelector;
+  document.querySelector=selector=>pricing.elements.get(selector)??query(selector);
+  document.body={toggleAttribute:(name,on)=>{pricing.attributes.set(name,on);}};
+  context.IntersectionObserver=context.window.IntersectionObserver=class {
+   constructor(callback){pricing.notify=callback;}
+   observe(target){pricing.observed.push(target);}
+  };
+ }
  runInNewContext(source,context);
  const advance=ms=>{const target=now+ms;while(true){const job=[...jobs].sort((a,b)=>a[1].at-b[1].at)[0];if(!job||job[1].at>target)break;now=job[1].at;jobs.delete(job[0]);job[1].fn();}now=target;};
  return {offer,close,later,form,title,copy,contact,values,advance,dispatch,setBlocked:value=>{blocked=value;},setCalendarRect:(top,bottom)=>{calendarRect={top,bottom,height:bottom-top};},setEditing:value=>{editing=value;},setHidden:value=>{document.hidden=value;dispatch('visibilitychange');},requestContact:()=>dispatch('click',{target:{closest:()=>({})}})};
@@ -40,6 +49,22 @@ test('gift launcher appears after 15 active seconds and stays available across p
  app.advance(1);assert.equal(app.contact.hidden,false);assert.equal(app.offer.open,false);
  const next=setup({withContact:true,values:app.values});
  assert.equal(next.contact.hidden,false);assert.equal(next.offer.open,false);
+});
+test('a returning gift stays clear until both the property picker and quote leave view',()=>{
+ const picker={},modules={};
+ const pricing={elements:new Map([['[data-price-selection]',picker],['#pricing-modules',modules]]),attributes:new Map(),observed:[]};
+ const values=new Map([['vdalo-site-contact-visible-v1','seen']]);
+ const app=setup({withContact:true,pricing,values});
+ assert.equal(app.contact.hidden,false);
+ assert.deepEqual(pricing.observed,[picker,modules]);
+ const active=()=>pricing.attributes.get('data-contact-pricing-visible');
+ pricing.notify([{target:picker,isIntersecting:false},{target:modules,isIntersecting:true}]);
+ assert.equal(active(),true);
+ pricing.notify([{target:picker,isIntersecting:true}]);
+ pricing.notify([{target:modules,isIntersecting:false}]);
+ assert.equal(active(),true);
+ pricing.notify([{target:picker,isIntersecting:false}]);
+ assert.equal(active(),false);
 });
 test('a visible calendar defers the first appearance of the gift launcher',()=>{
  const app=setup({withContact:true,withCalendar:true});
