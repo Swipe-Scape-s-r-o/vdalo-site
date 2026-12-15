@@ -116,7 +116,7 @@ const auditContexts=new Map([
   copy:[
    'VDALO / Канали бронювання',
    'Обговорити підключення каналів',
-   'Вкажіть канал і формат об’єкта. Команда уточнить сумісність і дані, якими може обмінюватися ваш канал.',
+   'Зв’яжемося з вами й уточнимо, які дані може передавати ваш канал.',
    'Назва каналу й тип об’єкта',
    'Команда VDALO зв’яжеться з вами, щоб уточнити канал і погодити наступний крок підключення.'
   ],
@@ -126,7 +126,7 @@ const auditContexts=new Map([
   copy:[
    'VDALO / Прямі бронювання',
    'Обговорити віджет бронювання',
-   'Якщо у вас уже є сайт, додайте його адресу. Команда допоможе звірити шлях від вибору житла до запису в календарі.',
+   'Зв’яжемося з вами й підкажемо, як приймати бронювання на вашому сайті.',
    'Адреса сайту й формат об’єкта',
    'Команда VDALO зв’яжеться з вами, щоб обговорити підключення віджета для вашого сайту.'
   ],
@@ -136,7 +136,7 @@ const auditContexts=new Map([
   copy:[
    'VDALO / Онлайн-оплата',
    'Обговорити підключення WayForPay',
-   'Вкажіть формат об’єкта та яку оплату хочете приймати у віджеті. Платіжні реквізити й дані карток у формі не потрібні.',
+   'Підкажемо, як приймати передоплату через віджет. Дані картки не потрібні.',
    'Формат об’єкта й умови оплати',
    'Команда VDALO зв’яжеться з вами, щоб обговорити підключення WayForPay до віджета.'
   ],
@@ -146,7 +146,7 @@ const auditContexts=new Map([
   copy:[
    'VDALO / Сайт для об’єкта',
    'Обговорити сайт для об’єкта',
-   'Розкажіть, яке житло ви здаєте й чи потрібні на сайті прямі бронювання. Команда підкаже, як почати роботу у VDALO.',
+   'Підкажемо, як створити сайт для вашого об’єкта й додати прямі бронювання.',
    'Формат об’єкта й задача для сайту',
    'Команда VDALO зв’яжеться з вами, щоб обговорити сайт і модуль бронювання для вашого об’єкта.'
   ],
@@ -179,7 +179,7 @@ function openForm(kind,source,interest='',mode='start',context='') {
   form.dataset.formContext=auditContext?context:'';
   const copy=auditContext?.copy??defaultAuditCopy;
   auditCopyFields.forEach((field,index)=>{field.textContent=copy[index];});
-  form.querySelector('.form-optional').open=Boolean(auditContext);
+  form.querySelector('.form-optional').open=false;
   form.elements.pain.placeholder=auditContext?.placeholder??'';
   form.elements.pain.maxLength=auditNoteLimit;
  }
@@ -197,7 +197,7 @@ function openForm(kind,source,interest='',mode='start',context='') {
  }
  if(interest && (!form.elements.pain.value || form.elements.pain.value===form.dataset.autoInterest)) {
   const value=`Хочу перевірити сценарій: ${interest}`;
-  if(auditContext)form.elements.pain.maxLength=auditNoteLimit-value.length-1;
+  if(kind==='audit')form.elements.pain.maxLength=auditNoteLimit-value.length-1;
   else form.elements.pain.value=value;
   form.dataset.autoInterest=value;
   const selectedInterest=dialog.querySelector('.selected-interest');
@@ -230,6 +230,12 @@ function openContactDialog(control) {
  requestAnimationFrame(()=>dialog.querySelector('#contact-name').focus());
 }
 function closeForm(dialog) { dialog.close(); }
+document.addEventListener('click',event=>{
+ const link=event.target.closest('a[href]');
+ if (!event.defaultPrevented && link?.origin==='https://app.vdalo.tech' && link.pathname==='/signup') {
+  window.vdaloConsent?.measure?.('signup_click');
+ }
+});
 document.querySelectorAll('a[data-location="product-page"][data-cta-placement]').forEach(link=>link.addEventListener('click',()=>{
  track('primary_cta_click',{path:location.pathname,location:link.dataset.ctaPlacement,label:link.dataset.ctaLabel});
 }));
@@ -316,7 +322,7 @@ document.querySelectorAll('form[data-kind]').forEach(form=>{
   const submit=form.querySelector('[type=submit]');
   if(submit.disabled) return;
   const raw=Object.fromEntries(new FormData(form));
-  if(form.dataset.formContext){
+  if(kind==='audit' && form.dataset.autoInterest){
    const context=form.dataset.autoInterest;
    if(context)raw.pain=[context,raw.pain?.trim()].filter(Boolean).join('\n');
   }
@@ -342,6 +348,9 @@ document.querySelectorAll('form[data-kind]').forEach(form=>{
    const result=await(gift?submitLead(kind,data,'/api/gifts/claim'):kind==='trial'?submitTrialLead(data):submitAuditLead(data,kind));
    if(gift&&result.confirmation!=='/gift-confirmation')throw new Error('Не вдалося підтвердити отримання заявки. Спробуйте ще раз.');
    track(`${kind}_form_submit_success`,{...eventContext,lead_id:result.leadId});
+   if(result.leadId) window.vdaloConsent?.measure?.('generate_lead',{
+    form_variant:form.dataset.formVariant || form.dataset.formContext || kind
+   });
    if(kind==='trial')try{sessionStorage.removeItem('vdalo-quiz-context');}catch{}
    form.hidden=true;
    const success=form.parentElement.querySelector('.form-success');
