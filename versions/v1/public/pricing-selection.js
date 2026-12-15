@@ -1,10 +1,25 @@
 const modelUrl = new URL('./pricing-2027-model.js', import.meta.url);
 const modelVersion = new URL(import.meta.url).searchParams.get('model');
 if (modelVersion) modelUrl.searchParams.set('v', modelVersion);
-const {pricingPropertyTypes, pricingQuantityLimit, pricingEstimate, readPricingQuantity, pricing2027Presets, pricing2027Quote, pricingMoney, pricing2027Modules, pricingSharePath, readSharedModules} = await import(modelUrl.href);
+const {pricingPropertyTypes, pricingQuantityLimit, pricingEstimate, readPricingQuantity, pricing2027Presets, pricing2027Quote, pricingMoney, pricing2027Modules, pricingSharePath, readSharedModules,rememberProperty,propertyContext} = await import(modelUrl.href);
 
 const form = globalThis.document?.querySelector('[data-price-selection]');
 if (form) initPricingSelection(form);
+
+if(globalThis.document?.querySelector('[data-module-link]')){
+ const updateLinks=()=>{
+  const context=propertyContext(new URLSearchParams(location.search));
+  const type=pricingPropertyTypes.find(t=>t.id===context.get('property'));
+  const estimate=type && pricingEstimate(type,readPricingQuantity(context.get('quantity')),readPricingQuantity(context.get('extraQuantity')??'0'));
+  for(const a of document.querySelectorAll('[data-module-link]')){
+   const params=new URLSearchParams(context);
+   params.set('modules',a.dataset.moduleLink);
+   a.href='/pricing?'+params+(estimate&&!estimate.personal?'#pricing-modules':'#pricing-calculator');
+  }
+ };
+ updateLinks();
+ window.addEventListener('pageshow',updateLinks);
+}
 
 function initPricingSelection(form) {
  const primary = form.elements.namedItem('quantity');
@@ -25,6 +40,15 @@ function initPricingSelection(form) {
  const modules = document.getElementById('pricing-modules');
  const params = new URLSearchParams(location.search);
  const quotePanel = modules ? initPricingModules(modules,params) : null;
+ const incoming=form.querySelector('[data-incoming-modules]');
+ if(incoming && params.has('modules')){
+  const shared=readSharedModules(params);
+  const items=pricing2027Modules.filter(m=>shared?.selection[m.id]).map(m=>m.name);
+  if(items.length){
+   incoming.hidden=false;
+   incoming.textContent='У розрахунку · '+items.join(' + ');
+  }
+ }
  const radios = [...form.querySelectorAll('input[name="property"]')];
  const stepButtons = [...form.querySelectorAll('[data-price-step]')];
  const number = new Intl.NumberFormat('uk-UA');
@@ -65,6 +89,8 @@ function initPricingSelection(form) {
   const first = quantity(primary);
   const second = hasExtra ? quantity(extra) : 0;
   const estimate = type ? pricingEstimate(type, first, second) : null;
+  if(type)rememberProperty(type.id,first,hasExtra?second:null);
+  if(incoming)incoming.hidden=Boolean(estimate)||!incoming.textContent;
   observePrice?.disconnect();
   if (estimate && !estimate.personal) {
    observePrice?.observe(price);
@@ -371,7 +397,7 @@ function initPricingModules(section,params) {
    const url = new URL(location.href);
    const current = form.elements.namedItem('property').value;
    if (current) url.searchParams.set('property',current);
-   for (const key of ['quantity','extraQuantity','months','modules']) url.searchParams.delete(key);
+   for (const key of ['quantity','extraQuantity']) url.searchParams.delete(key);
    if (url.hash==='#pricing-modules' || url.hash==='#price-quote') url.hash='pricing-calculator';
    if (url.href!==location.href) history.replaceState(history.state,'',url);
   }

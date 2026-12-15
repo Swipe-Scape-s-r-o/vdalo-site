@@ -139,7 +139,7 @@
   if(contact)contact.hidden=false;
   return;
  }
- const pricing=[document.querySelector('[data-price-selection]'),document.querySelector('#pricing-modules')].filter(Boolean);
+ const pricing=['[data-price-selection]','#pricing-modules','#catalog-pricing-2027','.product-path','#channel-search-matches','.channel-missing'].map(selector=>document.querySelector(selector)).filter(Boolean);
  const interactive=calendar ? [calendar,...pricing] : pricing;
  // A returning visitor may already have the launcher when opening a shared quote.
  if(contact&&pricing.length&&'IntersectionObserver' in window){

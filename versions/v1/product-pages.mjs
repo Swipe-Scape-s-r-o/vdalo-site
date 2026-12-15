@@ -33,7 +33,27 @@ const moduleStatusIcons = {
   qrAnalytics: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zm5 0h2m-7 5h3m2-2v4"/>',
   receipt: '<path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6m-6 4h6m-6 4h4"/>'
 };
-const moduleFeature = (icon, title, copy, href, linkLabel = 'Детальніше') => `<article class="module-feature-card"><span class="module-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${moduleIcons[icon] ?? moduleStatusIcons[icon]}</svg></span><h3>${title}</h3><p>${copy}</p><a href="${href}">${linkLabel} <span aria-hidden="true">↗</span></a></article>`;
+const moduleConditions = {
+ 'Календар і бронювання':['У базовій PMS'],
+ 'Незламність':['Умови офлайн-режиму уточніть для об’єкта'],
+ 'Канали продажу':['Оплачується окремо','channels'],
+ 'Профіль гостя':['Картка гостя в базовій PMS'],
+ 'Прибирання та готовність':['Статуси в базі · задачі окремо','tasks'],
+ 'Онлайн-оплата бронювання':['Потрібні віджет і WayForPay','booking'],
+ 'AI-помічник для працівників':['Окремі умови підключення'],
+ 'Тарифи й правила проживання':['Базові тарифи в PMS'],
+ 'Фінансові операції':['Розширений облік окремо','finance'],
+ 'Туристичний збір':['Залежить від налаштувань об’єкта'],
+ 'Сторінка гостя та QR':['Персональна сторінка окремо','guest-page'],
+ 'Сайт для об’єкта':['Вітрина в базі · преміумсайт окремо','website'],
+ 'Кілька об’єктів і ролі':['Конфігурацію погоджуємо окремо']
+};
+function moduleTerms(title) {
+ if(!Object.hasOwn(moduleConditions,title))return '';
+ const [label,id]=moduleConditions[title];
+ return `<span class="module-plan">${label}</span>${id?`<a class="module-to-rate" href="#option-${id}">Ціна й розрахунок ↑</a>`:''}`;
+}
+const moduleFeature = (icon, title, copy, href, linkLabel = 'Детальніше') => `<article class="module-feature-card"><span class="module-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${moduleIcons[icon] ?? moduleStatusIcons[icon]}</svg></span><h3>${title}</h3><p>${copy}</p><a href="${href}">${linkLabel} <span aria-hidden="true">↗</span></a>${moduleTerms(title)}</article>`;
 const moduleFeatureGrid = (items) => `<div class="module-feature-grid">${items.join('')}</div>`;
 const moduleStatusCard = (icon, title, copy, status) => `<article class="module-status-card"><span class="module-status-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${moduleStatusIcons[icon]}</svg></span><div><p class="module-status-label">${status}</p><h3>${title}</h3><p>${copy}</p></div></article>`;
 const moduleStatusGrid = (items) => `<div class="module-status-grid">${items.map(item => moduleStatusCard(...item)).join('')}</div>`;
@@ -93,7 +113,7 @@ export const productFeaturePages = [
     description:'Додайте віджет на свій сайт. Прямі бронювання потрапляють у календар VDALO, а за підключеного WayForPay гість може оплатити карткою.',
     heroCta:'Обговорити віджет для мого сайту',
     heroSecondary:'Подивитися шлях бронювання', heroSecondaryHref:'#direct-booking-example',
-    sectionLinks:[['#direct-booking-in-pms','Побачити бронювання в PMS'],['/hotel-site-builder#booking-journey-demo','Пройти інтерактивне демо']],
+    sectionLinks:[['/hotel-site-builder#booking-journey-demo','Пройти інтерактивне демо']],
     nextStep:['Віджет бронювання для вашого сайту','Покажіть нам сайт і розкажіть, як зараз підтверджуєте бронювання. Розберемо шлях від вибору дат до запису в календарі VDALO.','Уточнити підключення віджета'],
     heroPreview:{
       caption:'Від сайту готелю до календаря', icon:'direct',
@@ -103,7 +123,7 @@ export const productFeaturePages = [
       ],
       note:'З підключеним WayForPay бронювання підтверджується після успішної оплати'
     }
-  }, ['Прямі бронювання з сайту готелю', 'Дайте гостю забронювати номер на вашому сайті. Рецепція одразу побачить запис у календарі VDALO. Якщо підключено WayForPay, після успішної оплати бронювання підтвердиться автоматично.'], [
+  }, ['Прямі бронювання з сайту готелю', 'Гість обирає номер на сайті, а рецепція бачить бронювання в календарі VDALO. З підключеним WayForPay успішна оплата автоматично підтверджує бронювання.'], [
     section('РОБОЧИЙ СЦЕНАРІЙ','Як пряме бронювання потрапляє до рецепції', `<div class="product-evidence-split">
       ${productFigure('vdalo-pms-widget-rooms-with-photos.png',454,976,'Картки «Стандарт» і «Безбар’єрний» у віджеті VDALO з цінами та ілюстративними фото номерів','Віджет VDALO з даними демоготелю. Фото номерів ілюстративні.')}
       <div><p>Двоє гостей шукають номер на дві ночі. У демовіджеті на вибрані дати доступний «Стандарт» за 3 600 грн.</p>
@@ -265,9 +285,9 @@ export const productFeaturePages = [
   ]),
   basic('/hotel-pms-modules', {
     breadcrumbLabel:'Модулі PMS',
-    heroCta:'Переглянути доступні модулі', heroPrimaryHref:'#module-daily-work',
-    heroSecondary:'Розрахувати вартість', heroSecondaryHref:'/pricing#pricing-calculator',
-    sectionLinks:[['#module-beta','Бета-сценарії'],['#module-roadmap','У розробці'],['#module-pricing','Як оплачуються модулі']],
+    heroCta:'Переглянути доступні модулі', heroPrimaryHref:'#module-pricing',
+    heroSecondary:'Що входить у PMS', heroSecondaryHref:'#module-daily-work',
+    sectionLinks:[['#module-beta','Бета-сценарії'],['#module-roadmap','У розробці']],
     nextStep:[
       "Створіть свою конфігурацію VDALO",
       "Підготуйте перелік каналів і два робочі процеси, які хочете перевірити першими. Підберемо модулі й звіримо умови підключення.",
@@ -275,6 +295,7 @@ export const productFeaturePages = [
     ],
     title:'Функції PMS VDALO: можливості й дорожня карта', description:'Каталог PMS VDALO за статусом: функції, бета-сценарії та напрями розробки. Перевірте актуальну конфігурацію готелю.'
   }, ['Можливості PMS VDALO: що працює та що розробляється', 'Почніть із того, чим керуєте сьогодні. Оберіть календар, роботу з гостями чи інший процес і перевірте, які модулі вже доступні, які тестуємо та які ще розробляємо.', 'vdalo-hotel-team-review-vdalo.webp', 'Працівниці готелю звіряють робочий графік та бронювання за ноутбуком'], [
+    section('ТАРИФИ 2027','Скільки коштують додаткові модулі',render2027ModuleCatalog(),'module-pricing'),
     section('ПЕРШЕ НАЛАШТУВАННЯ','З чого почати в кабінеті VDALO', `
       <p>Після входу відкрийте список налаштування готелю. Спочатку додайте об’єкт і номери, потім перевірте правила заїзду й заповніть тарифи на потрібний період. Далі створіть перше бронювання, щоб звірити дати та доступність.</p>
       ${productFigure(...pmsScreens.setup)}
@@ -309,7 +330,6 @@ export const productFeaturePages = [
       ['qrAnalytics','Аналітика QR','Аналітика сканувань та пов’язаного гостьового шляху в PMS.','У розробці'],
       ['receipt','ПРРО та інтеграція з Дією','Обидва напрями перебувають у розробці.','У розробці']
     ])}`,'module-roadmap'),
-    section('ТАРИФИ 2027','Скільки коштують додаткові модулі',render2027ModuleCatalog(),'module-pricing'),
     section('ІНТЕГРАЦІЇ','Перевіряйте сумісність окремо', `${p('Підтримка OTA, платіжного провайдера чи пристрою залежить від способу інтеграції. Перегляньте <a href="/hotel-channel-manager">канали бронювання</a> та <a href="/integrations">загальні умови підключень</a>.')}`)
   ]),
   basic('/hotel-ai-assistant', {
@@ -344,7 +364,8 @@ export const productFeaturePages = [
       "Обговорити гостьову сторінку"
     ],
     title:'Гостьова сторінка готелю за QR-кодом | VDALO', description:'Зберіть маршрут, правила проживання, Wi-Fi та контакти рецепції на гостьовій сторінці VDALO. Надішліть посилання гостю або розмістіть QR-код.'
-  }, ['Гостьова сторінка готелю за посиланням або QR-кодом', 'Дайте гостю одне посилання для всього проживання. До заїзду він знайде адресу, правила заселення й контакт рецепції. У номері зможе перевірити Wi-Fi та доступні послуги.', 'vdalo-guest-qr-guide-vdalo.webp', 'Гостя переглядає інформацію на смартфоні біля надрукованої картки в невеликому гостьовому будинку'], [
+  }, ['Гостьова сторінка готелю за посиланням або QR-кодом', 'Надішліть гостю маршрут і час заїзду. У номері за тим самим посиланням він знайде пароль Wi-Fi, сніданок і контакти рецепції.', 'vdalo-guest-qr-guide-vdalo.webp', 'Гостя переглядає інформацію на смартфоні біля надрукованої картки в невеликому гостьовому будинку'], [
+    section('УМОВИ','Гостьова сторінка чи застосунок',`<p>Щоб гість побачив час заїзду, маршрут і послуги у браузері, надішліть посилання на персональну сторінку. Встановлювати застосунок для цього не потрібно.</p><p>Гостьовий застосунок має окремий тариф. Перед підключенням узгодьте з командою VDALO, які функції потрібні у вашому готелі.</p><a href="/hotel-pms-modules#option-guest-page">Порівняти тарифи</a>`,'guest-options'),
     section('ДОСТУПНО','Одна сторінка з важливою інформацією', `${p('Гостьова сторінка допомагає надати гостю відомості про Wi‑Fi, маршрут, паркування, правила й послуги об’єкта. Її можна відкрити за посиланням або QR-кодом, якщо функцію ввімкнено та наповнено для готелю.')}${ul(['Передайте пароль і назву Wi‑Fi мережі у зручному форматі.','Опублікуйте інструкції до заїзду та інформацію про послуги.','Оновлюйте текст, якщо змінюється розклад або правило.'])}`),
     section('ПОСЛУГИ ГОТЕЛЮ','Що гість бачить у переліку послуг',`
       <p>Для кожної послуги вкажіть, що входить у пропозицію, актуальний час, вартість і контакт для уточнення. У кейсі глемпінгу гість обирав послугу й день на персональній сторінці, команда приймала запит, а оплату проводили на місці.</p>
@@ -375,7 +396,7 @@ export const productFeaturePages = [
     description:'Власний сайт для готелю, апартаментів або будиночка. Підключіть модуль бронювання й отримуйте всі бронювання з сайту прямо в календар VDALO.',
     heroCta:'Перейти до реєстрації', heroPrimaryHref:'/sign-up', formContext:'site-builder',
     heroSecondary:'Пройти приклад бронювання', heroSecondaryHref:'#booking-journey-demo',
-    sectionLinks:[['#website-property-types','Для яких об’єктів'],['#site-widget-example','Подивитися модуль бронювання'],['#workflow-example','Що бачить команда в PMS']],
+    sectionLinks:[['#website-property-types','Для яких об’єктів'],['#workflow-example','Що бачить команда в PMS']],
     heroPreview:{
       caption:'Від перегляду житла до бронювання', icon:'direct',
       rows:[
@@ -391,7 +412,7 @@ export const productFeaturePages = [
     ]
   }, [
     'Створіть сайт для готелю, апартаментів чи будиночка',
-    'Коли гість запитує про житло, надішліть йому посилання на свій сайт із фото й умовами. Додайте модуль бронювання. Гість сам обере вільні дати, а бронювання автоматично потрапить у календар VDALO.',
+    'Покажіть фото, ціни й умови проживання. Додайте модуль бронювання. Гість обере вільні дати, а бронювання автоматично потрапить у календар VDALO.',
     'hotel-management-solutions-vdalo.webp'
   ], [
     section('', 'Що дає власний сайт об’єкту розміщення', `<div class="seo-card-grid">
