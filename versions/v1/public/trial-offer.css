@@ -362,6 +362,10 @@ body:has(#site-gift-wheel[open]) { overflow:hidden }
  .gift-wheel-segment .ui-icon { width:17px;height:17px }
  .gift-wheel-hub { width:36px;height:36px;font-size:19px }
 }
+/* Keep the calculator clear when the side gutter cannot fit the launcher. */
+@media(max-width:1399px) {
+ body[data-contact-pricing-visible] .site-contact-widget:not(:has(details[open])) { display:none }
+}
 @media(max-width:767px) {
  .site-contact-widget { --contact-right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom)) }
  .site-contact-holiday { --sprite-width:137px;height:143px }
