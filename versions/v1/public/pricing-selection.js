@@ -1,7 +1,7 @@
 const modelUrl = new URL('./pricing-2027-model.js', import.meta.url);
 const modelVersion = new URL(import.meta.url).searchParams.get('model');
 if (modelVersion) modelUrl.searchParams.set('v', modelVersion);
-const {pricingPropertyTypes, pricingQuantityLimit, pricingEstimate, readPricingQuantity, pricing2027Presets, pricing2027Quote, pricingMoney, pricing2027Modules} = await import(modelUrl.href);
+const {pricingPropertyTypes, pricingQuantityLimit, pricingEstimate, readPricingQuantity, pricing2027Presets, pricing2027Quote, pricingMoney, pricing2027Modules, pricingSharePath, readSharedModules} = await import(modelUrl.href);
 
 const form = globalThis.document?.querySelector('[data-price-selection]');
 if (form) initPricingSelection(form);
@@ -12,6 +12,9 @@ function initPricingSelection(form) {
  const mixed = form.querySelector('[data-price-mixed]');
  const note = form.querySelector('#price-quantity-note');
  const selected = form.querySelector('[data-price-selected]');
+ const summary = form.querySelector('.price-selection-summary');
+ const picker = form.querySelector('#price-picker');
+ const changeType = form.querySelector('[data-change-property]');
  const price = form.querySelector('[data-price-base]');
  const next = form.querySelector('[data-price-next]');
  const free = form.querySelector('[data-price-free]');
@@ -20,7 +23,8 @@ function initPricingSelection(form) {
  const handoff = document.querySelector('[data-price-handoff]');
  const legacy = document.querySelector('[data-pricing-current]');
  const modules = document.getElementById('pricing-modules');
- const updateModules = modules ? initPricingModules(modules) : null;
+ const params = new URLSearchParams(location.search);
+ const quotePanel = modules ? initPricingModules(modules,params) : null;
  const radios = [...form.querySelectorAll('input[name="property"]')];
  const stepButtons = [...form.querySelectorAll('[data-price-step]')];
  const number = new Intl.NumberFormat('uk-UA');
@@ -30,6 +34,16 @@ function initPricingSelection(form) {
   if (element.textContent !== value) element.textContent = value;
  };
  let type, addExtra = false;
+ const seenPrices = new Set();
+ const observePrice = 'IntersectionObserver' in window ? new IntersectionObserver(entries=>{
+  for (const entry of entries) {
+   if (!entry.isIntersecting || !type) continue;
+   const step = entry.target===price ? 'base' : 'total';
+   if (seenPrices.has(step)) continue;
+   seenPrices.add(step);
+   window.vdaloConsent?.measure?.('pricing_view',{price_step:step,property_type:type.id});
+  }
+ }) : null;
 
  function quantity(input) {
   return input.validity.badInput || input.validity.rangeUnderflow ? null : readPricingQuantity(input.value);
@@ -51,6 +65,11 @@ function initPricingSelection(form) {
   const first = quantity(primary);
   const second = hasExtra ? quantity(extra) : 0;
   const estimate = type ? pricingEstimate(type, first, second) : null;
+  observePrice?.disconnect();
+  if (estimate && !estimate.personal) {
+   observePrice?.observe(price);
+   if (modules) observePrice?.observe(modules.querySelector('[data-quote-total]'));
+  }
   const invalid = (input, value) => !input.disabled && value === null && (input.value !== '' || input.validity.badInput);
   primary.setAttribute('aria-invalid', String(invalid(primary, first)));
   extra.setAttribute('aria-invalid', String(invalid(extra, second)));
@@ -59,7 +78,6 @@ function initPricingSelection(form) {
    const value = quantity(input);
    button.disabled = input.disabled || (button.dataset.priceStep === '-1' ? value === null || value <= Number(input.min) : value === pricingQuantityLimit);
   }
-  selected.hidden = !type;
   setText(selected, type ? radios.find(radio=>radio.checked).labels[0].querySelector('.price-property-name').textContent : '');
   const invalidQuantity = invalid(primary, first) || invalid(extra, second) || (first !== null && second !== null && first + second > pricingQuantityLimit);
   setText(note, !type ? 'Спочатку оберіть тип об’єкта.'
@@ -84,7 +102,7 @@ function initPricingSelection(form) {
    } else delete link.dataset.interest;
   }
   if (handoff) {
-   updateModules(estimate && !estimate.personal ? {
+   quotePanel.update(estimate && !estimate.personal ? {
     units:estimate.units,type:type.id,propertyLabel:selected.textContent,quantity:first,extraQuantity:hasExtra ? second : null
    } : null);
    handoff.hidden = !estimate || estimate.personal;
@@ -103,7 +121,39 @@ function initPricingSelection(form) {
   update();
  }
 
- const params = new URLSearchParams(location.search);
+ function collapsePicker(focus) {
+  picker.hidden = true;
+  summary.hidden = false;
+  if (focus) {
+   primary.focus({preventScroll:true});
+   primary.select();
+   form.scrollIntoView({block:'start',behavior:'instant'});
+  }
+ }
+ changeType.addEventListener('click',()=>{
+  summary.hidden = true;
+  picker.hidden = false;
+  const current = radios.find(radio=>radio.checked);
+  current.focus({preventScroll:true});
+  current.closest('label').scrollIntoView({block:'center',behavior:'instant'});
+ });
+ // Arrow keys explore the native radio group. Enter or Space confirms the focused option.
+ let arrowKey = false;
+ picker.addEventListener('keydown',event=>{
+  arrowKey = event.key.startsWith('Arrow');
+  if (event.key==='Enter') {
+   event.preventDefault();
+   event.target.click();
+  }
+ });
+ picker.addEventListener('keyup',()=>{arrowKey=false;});
+ picker.addEventListener('click',event=>{
+  const radio = event.target;
+  if (radio.name!=='property' || (arrowKey && !event.detail)) return;
+  if (radio.value!==type?.id) choose(radio);
+  collapsePicker(true);
+ });
+ primary.addEventListener('focus',()=>{if(type && !picker.hidden) collapsePicker(false);});
  const saved = history.state?.vdaloPricingSelection;
  const startProperty = params.get('property') ?? saved?.property;
  const initialRadio = radios.find(radio=>radio.value === startProperty);
@@ -113,6 +163,7 @@ function initPricingSelection(form) {
    quantity:params.get('quantity'),
    extraQuantity:params.has('extraQuantity') ? params.get('extraQuantity') : undefined
   } : saved);
+  collapsePicker(false);
  }
 
  form.addEventListener('change', event=>{
@@ -143,9 +194,7 @@ function initPricingSelection(form) {
   const configuration = Object.fromEntries(new FormData(form));
   if (modules) {
    event.preventDefault();
-   const url = new URL(form.action);
-   url.search = new URLSearchParams(configuration);
-   history.replaceState({...history.state, vdaloPricingSelection:configuration}, '', url);
+   quotePanel.sync(true);
    modules.focus({preventScroll:true});
    modules.scrollIntoView();
   } else history.replaceState({...history.state, vdaloPricingSelection:configuration}, '');
@@ -164,7 +213,7 @@ function initPricingSelection(form) {
  }
 }
 
-function initPricingModules(section) {
+function initPricingModules(section,params) {
  const config = section.querySelector('[data-price-config]');
  const hint = section.querySelector('[data-price-setup-hint]');
  const period = section.querySelector('[data-quote-period]');
@@ -176,6 +225,60 @@ function initPricingModules(section) {
  const totalLabel = section.querySelector('[data-quote-total-label]');
  const request = section.querySelector('[data-price-request]');
  const requestFields = request.querySelector('fieldset');
+ const share = section.querySelector('[data-share-quote]');
+ const copy = section.querySelector('[data-share-link]');
+ const feedback = section.querySelector('[data-share-status]');
+ const compact = section.querySelector('[data-compact-total]');
+ const custom = section.querySelector('.price-custom-modules');
+ const shared = readSharedModules(params);
+ let path = '', restoreFailed = !shared;
+ if (shared) {
+  period.value = String(shared.months);
+  for (const option of options) {
+   option.checked = Object.hasOwn(shared.selection,option.value);
+   if (option.checked && counts.has(option.value)) counts.get(option.value).value = String(shared.selection[option.value]);
+  }
+  matchPreset();
+  if (!presets.some(r=>r.checked)) custom.open = true;
+ }
+ section.querySelector('[data-price-date]').textContent = 'Розраховано на '+new Date().toLocaleDateString('uk-UA',{timeZone:'Europe/Kyiv'})+'.';
+ function matchPreset(){
+  const selected = options.filter(option=>option.checked).map(option=>option.value);
+  for (const radio of presets) {
+   const preset = pricing2027Presets.find(item=>item.id===radio.value);
+   radio.checked = selected.length===preset.modules.length && selected.every(id=>preset.modules.includes(id));
+  }
+ }
+ function sync(jump=false) {
+  if (!path) return;
+  const url = new URL(location.href);
+  const clean = new URL(path,url);
+  for (const key of ['property','quantity','extraQuantity','modules','months']) {
+   if (clean.searchParams.has(key)) url.searchParams.set(key,clean.searchParams.get(key));
+   else url.searchParams.delete(key);
+  }
+  if (jump) url.hash = clean.hash;
+  if (url.href!==location.href) history.replaceState(history.state,'',url);
+ }
+ share.addEventListener('click',async()=>{
+  if (!path) return;
+  const current = path;
+  const sharedUrl = new URL(path,location.origin);
+  sharedUrl.hash = 'price-quote';
+  const url = sharedUrl.href;
+  try {
+   await navigator.clipboard.writeText(url);
+   window.vdaloConsent?.measure?.('pricing_share',{period_months:period.value});
+   if (path===current) feedback.textContent = 'Посилання скопійовано. Надішліть його колезі.';
+  } catch {
+   if (path!==current) return;
+   copy.value = url;
+   copy.hidden = false;
+   copy.focus();
+   copy.select();
+   feedback.textContent = 'Скопіюйте виділене посилання.';
+  }
+ });
  let context;
 
  function updateQuote() {
@@ -190,13 +293,22 @@ function initPricingModules(section) {
    }
    if (option.checked) selection[option.value] = count ? readPricingQuantity(count.value) : 1;
   }
+  path = '';
+  feedback.textContent = '';
+  copy.hidden = true;
+  copy.value = '';
   if (!context) {
    requestFields.disabled = true;
    return;
   }
   const months = Number(period.value);
   const periodSuffix = months===1 ? '/міс' : ` за ${months} міс.`;
-  const quote = pricing2027Quote({...context,selection,months});
+  const quote = restoreFailed ? null : pricing2027Quote({...context,selection,months});
+  share.disabled = !quote;
+  if (quote) {
+   path = pricingSharePath(context,selection,months);
+   sync();
+  }
   const preset = pricing2027Presets.find(item=>item.id===presets.find(radio=>radio.checked)?.value);
   request.elements.property_type.value = context.propertyLabel;
   request.elements.units.value = context.units;
@@ -221,7 +333,10 @@ function initPricingModules(section) {
    return row;
   }));
   totalLabel.textContent = months===1 ? 'Разом за місяць' : `Разом за ${months} місяців`;
-  total.textContent = quote ? pricingMoney(quote.totalCents) : 'Вкажіть цілу кількість для вибраних модулів';
+  total.textContent = quote ? pricingMoney(quote.totalCents) : restoreFailed
+   ? 'Набір за посиланням недоступний. Оберіть модулі заново.'
+   : 'Вкажіть цілу кількість для вибраних модулів';
+  compact.textContent = quote ? total.textContent+periodSuffix : 'Перевірте вибір';
  }
 
  section.addEventListener('change',event=>{
@@ -230,24 +345,39 @@ function initPricingModules(section) {
    const preset = pricing2027Presets.find(item=>item.id===target.value);
    for (const option of options) option.checked = preset.modules.includes(option.value);
   } else if (target.matches('[data-quote-module]')) {
-   const selected = options.filter(option=>option.checked).map(option=>option.value);
-   for (const radio of presets) {
-    const preset = pricing2027Presets.find(item=>item.id===radio.value);
-    radio.checked = selected.length===preset.modules.length && selected.every(id=>preset.modules.includes(id));
-   }
+   matchPreset();
   } else if (target !== period && !target.matches('[data-quote-count]')) return;
+  restoreFailed = false;
   updateQuote();
+  if (path && !target.matches('[data-quote-count]')) {
+   const details = {period_months:period.value,preset:presets.find(item=>item.checked)?.value || 'custom'};
+   if (target.matches('[data-quote-module]')) {
+    details.module_id = target.value;
+    details.selected = target.checked ? 'yes' : 'no';
+   }
+   window.vdaloConsent?.measure?.('pricing_select',details);
+  }
  });
  section.addEventListener('input',event=>{
   if (event.target.matches('[data-quote-count]')) updateQuote();
  });
 
- return value=>{
+ function update(value){
   context = value;
   config.hidden = !context;
   hint.hidden = !!context;
+  if (!context) {
+   // A previous valid quote must not survive in the address bar after a type change.
+   const url = new URL(location.href);
+   const current = form.elements.namedItem('property').value;
+   if (current) url.searchParams.set('property',current);
+   for (const key of ['quantity','extraQuantity','months','modules']) url.searchParams.delete(key);
+   if (url.hash==='#pricing-modules' || url.hash==='#price-quote') url.hash='pricing-calculator';
+   if (url.href!==location.href) history.replaceState(history.state,'',url);
+  }
   updateQuote();
- };
+ }
+ return {update,sync};
 }
 
 export function pricingRequestSummary({type,propertyLabel,quantity,extraQuantity}, selection, preset, quote) {

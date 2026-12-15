@@ -26,6 +26,24 @@ function setup({stored=null,blocked=false,cookies='_ga=test; _clck=test; functio
  const click=(root,selector)=>root.querySelector(selector).events.click();
  return {window,banner,dialog,status,scripts,writes,values,listeners,click,get reloads(){return reloads;}};
 }
+test('only approved funnel fields reach the configured Google tag after analytics consent',()=>{
+ const app=setup();
+ const measure=app.window.vdaloConsent.measure;
+ const events=()=>app.window.dataLayer.filter(args=>args[0]==='event');
+ measure('signup_click');
+ assert.equal(events().length,0);
+ app.click(app.banner,'[data-cookie-accept]');
+ assert.equal(events().length,0);
+ measure('generate_lead',{form_variant:'pricing-connection',contact:'ignored',lead_id:'ignored'});
+ measure('wrong_event');
+ measure('pricing_select',{module_id:'booking',preset:'not a preset!'});
+ assert.equal(events().length,2);
+ assert.deepEqual({...events()[0][2]},{send_to:'G-ST38L6GRRM',form_variant:'pricing-connection'});
+ assert.deepEqual({...events()[1][2]},{send_to:'G-ST38L6GRRM',module_id:'booking'});
+ app.click(app.banner,'[data-cookie-reject]');
+ measure('generate_lead');
+ assert.equal(events().length,2);
+});
 test('a first visit starts denied, loads no vendors and does not preselect optional purposes',()=>{
  const app=setup();assert.equal(app.scripts.length,0);assert.equal(app.banner.hidden,false);
  assert.equal(app.dialog.querySelector('#cookie-analytics').checked,false);
