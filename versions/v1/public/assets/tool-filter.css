@@ -1,0 +1,10 @@
+.tool-catalog [hidden]{display:none!important}
+[data-tool-filter]{max-width:680px;margin:0 0 22px;color:#39233e}
+[data-tool-filter] label{display:block;font-weight:700;font-size:1.13rem;margin-bottom:10px}
+[data-tool-filter]>div{display:flex;padding:5px;border-radius:18px;border:1px solid #d5bdcc;background:white;gap:4px}
+[data-tool-filter] input,[data-tool-filter] button{font:inherit;color:inherit;font-size:1rem;border:none;border-radius:13px;min-height:46px;padding:8px 14px}
+[data-tool-filter] input{min-width:0;flex:1;background:white}
+[data-tool-filter] button{font-weight:650;background:#ffe4ef;cursor:pointer}
+[data-tool-filter] [role=status]{margin:10px 0;font-size:1rem}
+[data-tool-filter] [role=status]:empty{display:none}
+@media(max-width:480px){[data-tool-filter] input::placeholder{font-size:.875rem}[data-tool-filter] input,[data-tool-filter] button{padding-inline:7px}}

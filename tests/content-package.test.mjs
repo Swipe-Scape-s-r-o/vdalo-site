@@ -51,6 +51,7 @@ test('every existing form preserves its action, fields, required constraints and
   const addedPricingForms=['data-price-selection','data-price-request'];
   const withoutOffer=editElements(withoutSiteOffer(html),node=>node.tag==='form'&&(
    addedPricingForms.some(attribute=>Object.hasOwn(node.attrs,attribute))||
+   (page.route==='/blog'&&node.attrs.class==='blog-search'&&node.attrs.action==='/blog'&&node.attrs.method==='get')||
    (page.route==='/'&&node.attrs['data-form-variant']==='homepage-faq')
   ),()=>'');
   if(page.route==='/tourist-tax/'){

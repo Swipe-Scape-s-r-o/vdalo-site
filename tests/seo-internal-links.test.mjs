@@ -26,7 +26,10 @@ test('solutions hero leads to feature statuses and supports a pricing comparison
  const {status,html}=await renderRouteForReview('/solutions');
  assert.equal(status,200);
  const hero=html.match(/<section class="seo-hero">[\s\S]*?<\/section>/)?.[0]??'';
- assert.match(hero,/<a class="seo-secondary" href="\/hotel-pms-modules">Переглянути статуси функцій/);
+ assert.match(hero,/href="\/hotel-pms-modules"[^>]*>Статуси функцій і ціни/);
+ assert.match(hero,/href="#property-types"[^>]*>За типом об’єкта/);
+ assert.match(hero,/href="#workflow-tasks"[^>]*>За задачею/);
+ assert.match(html,/id="workflow-tasks" tabindex="-1"/);
  assert.doesNotMatch(hero,/<a class="seo-secondary" href="\/solutions"/);
  assert.match(html,/бета-сценарії та розробку/);
  for(const route of ['/hotel-pms-modules','/pricing'])assert.equal((await renderRouteForReview(route)).status,200,route);

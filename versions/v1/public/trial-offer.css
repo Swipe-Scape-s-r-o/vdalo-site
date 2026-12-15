@@ -362,6 +362,7 @@ body:has(#site-gift-wheel[open]) { overflow:hidden }
  .gift-wheel-segment .ui-icon { width:17px;height:17px }
  .gift-wheel-hub { width:36px;height:36px;font-size:19px }
 }
+body[data-contact-form-visible] .site-contact-widget:not(:has(details[open])) { display:none }
 /* Keep the calculator clear when the side gutter cannot fit the launcher. */
 @media(max-width:1399px) {
  body[data-contact-pricing-visible] .site-contact-widget:not(:has(details[open])) { display:none }

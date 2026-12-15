@@ -11,6 +11,22 @@ if(globalThis.document?.querySelector('[data-module-link]')){
   const context=propertyContext(new URLSearchParams(location.search));
   const type=pricingPropertyTypes.find(t=>t.id===context.get('property'));
   const estimate=type && pricingEstimate(type,readPricingQuantity(context.get('quantity')),readPricingQuantity(context.get('extraQuantity')??'0'));
+  const rate=document.querySelector('[data-channel-rate]');
+  if(rate){
+   const quote=estimate&&!estimate.personal&&pricing2027Quote({units:estimate.units,type:type.id,selection:{channels:1}});
+   const module=pricing2027Modules.find(m=>m.id==='channels');
+   rate.querySelector('p').textContent=quote
+    ? `Одиниць розміщення · ${estimate.units}. Базова PMS ${pricingMoney(quote.baseCents)} + Channel Manager ${pricingMoney(quote.lines[0].cents)}.`
+    : estimate?.personal?'Для цього формату вартість уточнюємо індивідуально.'
+    : `Channel Manager · ${pricingMoney(module.price*100)} + ${pricingMoney(module.perUnitCents)} за одиницю розміщення на місяць. Базова PMS окремо.`;
+   if(quote){
+    const total=document.createElement('strong');
+    total.textContent=`Разом ${pricingMoney(quote.monthlyCents)}/міс`;
+    rate.querySelector('p').append(total);
+   }
+   rate.querySelector('a').textContent=quote?'Переглянути розрахунок':estimate?.personal?'Запросити розрахунок':'Вказати кількість і порахувати';
+   rate.hidden=false;
+  }
   for(const a of document.querySelectorAll('[data-module-link]')){
    const params=new URLSearchParams(context);
    params.set('modules',a.dataset.moduleLink);

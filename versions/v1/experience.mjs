@@ -53,7 +53,7 @@ export function renderCalendarPlanner({compact=false,reveal=false}={}) {
 
 export function calendar({embedded=false,signupSource}={}) {
  const intro=embedded
-  ? '<div class="pms-intro"><h2>Спробуйте календар бронювань</h2><div><p class="large-copy">Відкрийте бронювання номера 101, перемкніть тиждень і спробуйте фільтр «Прямі».</p><p class="demo-disclaimer">Демонстраційні дані. Ваші бронювання не змінюються.</p></div></div>'
+  ? '<div class="pms-intro"><h2>Спробуйте календар бронювань</h2><div><p class="large-copy">Гість із номера 101 хоче залишитися ще на ніч. Знайдіть вільну ніч між двома заїздами й продовжте перше бронювання.</p><p class="demo-disclaimer">Демонстраційні дані. Ваші бронювання не змінюються.</p><p class="night-feedback" role="status" aria-live="polite"></p></div></div>'
   : `<div class="pms-intro"><div>${label('01 / ЯК ПРАЦЮЄ СИСТЕМА')}<h2>Бронювання, дати й номери в одному календарі.</h2></div><div><p class="large-copy">${e(conversion.pms.lead)}</p><p class="demo-disclaimer">Інтерактивний демонстраційний календар із прикладами бронювань.</p></div></div>`;
  const nextStep=signupSource ? renderDemoNextStep(signupSource,'Створіть своє тестове бронювання','У тестовому кабінеті додайте один номер або будиночок, створіть бронювання й звірте дати та статус у календарі.') : '';
  return `<section class="section pms-section${embedded?' seo-calendar-demo':''}" id="pms" tabindex="-1"><div class="wrap">${intro}${renderCalendarPlanner({reveal:!embedded})}${embedded?'':`<div class="pms-benefits">${conversion.pms.benefits.map(([x,y],i)=>`<div>${icon(['calendar','key','team'][i],'feature-icon')}<h3>${x}</h3><p>${y}</p></div>`).join('')}</div>`}${nextStep}</div></section>`;

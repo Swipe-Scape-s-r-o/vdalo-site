@@ -144,6 +144,13 @@
  // Cover the whole catalog, including shortcuts before the first search.
  // Keep these display-only guards separate from the invitation timers.
  const protectedAreas=[...pricing,document.querySelector('.product-peek')].filter(Boolean);
+ const forms=new Set();
+ if(window.location?.pathname && window.location.pathname!=='/'){
+  for(const area of document.querySelectorAll?.('main form, main [role="search"], main [data-tool-filter], main #site-options')||[]){
+   if(!area.closest('dialog'))forms.add(area);
+  }
+  protectedAreas.push(...forms);
+ }
  if(document.querySelector('#sales-channel-catalog')||document.querySelector('#catalog-pricing-2027')){
   for(const selector of ['.seo-hero','#channel-sync-example','#sales-channel-catalog','#module-daily-work','#module-beta','#module-roadmap']){
    const section=document.querySelector(selector);
@@ -158,6 +165,7 @@
     else visible.delete(target);
    }
    document.body.toggleAttribute('data-contact-pricing-visible',visible.size>0);
+   document.body.toggleAttribute('data-contact-form-visible',[...visible].some(area=>forms.has(area)));
   });
   protectedAreas.forEach(element=>observer.observe(element));
  }

@@ -81,7 +81,15 @@ function renderCaseSnapshot(slug){
  const {title,steps,note}=caseSnapshots[slug];
  return `<section class="case-snapshot" aria-labelledby="case-snapshot-heading"><h2 id="case-snapshot-heading">${e(title)}</h2><ol>${steps.map(step=>`<li>${e(step)}</li>`).join('')}</ol><div class="case-snapshot-footer"><p>${e(note)}</p></div></section>`;
 }
-function card(c){return `<article class="case-card" tabindex="-1" id="case-${c.slug}"><a class="case-card-image" href="/cases/${c.slug}" tabindex="-1" aria-hidden="true"><img src="${c.image}" width="1200" height="800" alt="${e(caseImageSeo[c.slug]?.alt||c.alt)}" loading="lazy"></a><div class="case-card-copy"><p class="eyebrow">${e(c.short)}</p><h2><a href="/cases/${c.slug}">${e(c.title)}</a></h2><p>${e(c.lead)}</p><p class="case-card-source">${e(caseSnapshots[c.slug].note)}</p><p class="case-card-metric"><strong>${e(c.metrics[0][0])}</strong><span>${e(c.metrics[0][1])}</span></p><a class="case-read-link" href="/cases/${c.slug}">Дивитися, як це працює <span aria-hidden="true">→</span></a></div></article>`}
+const caseChecks={
+ 'guest-services-glamping':['Запити на послуги зібрали в каталозі.','Звірте день запиту та підтвердження команди.'],
+ 'direct-bookings-calendar':['Бронювання із сайту потрапляє в календар.','Зіставте дати й статус запису з вибором гостя.'],
+ 'hotel-booking-reconciliation':['Команда зіставила виплати з бронюваннями.','Пройдіть від номера бронювання до комісії та надходження.'],
+ 'night-self-checkin-germany':['Гість отримує інструкцію до закриття рецепції.','Перевірте, чи зрозуміло, де вхід і як знайти чергового.'],
+ 'hotel-data-migration':['Автор повідомив про збіг контрольних сум після імпорту.','Звірте також зв’язки бронювань із рахунками.'],
+ 'booking-widget-study-2118':['На 2 118 сайтах шукали шлях до бронювання.','Спробуйте знайти віджет і перейти до вибору дат.']
+};
+function card(c){return `<article class="case-card" tabindex="-1" id="case-${c.slug}"><a class="case-card-image" href="/cases/${c.slug}" tabindex="-1" aria-hidden="true"><img src="${c.image}" width="1200" height="800" alt="${e(caseImageSeo[c.slug]?.alt||c.alt)}" loading="lazy"></a><div class="case-card-copy"><p class="eyebrow">${e(c.short)}</p><h2><a href="/cases/${c.slug}">${e(c.title)}</a></h2><p>${e(caseChecks[c.slug][0])}</p><p><strong>Як перевірити.</strong> ${e(caseChecks[c.slug][1])}</p><p class="case-card-source">${e(caseSnapshots[c.slug].note)}</p><a class="case-read-link" href="/cases/${c.slug}">Дивитися, як це працює <span aria-hidden="true">→</span></a></div></article>`}
 export function renderCaseList(){
  const title='Кейси автоматизації готелів: приклади й результати | VDALO',description='Практичні кейси готелів: додаткові продажі, прямі бронювання, фінанси, нічне заселення, міграція даних і дослідження сайтів.';
  const topics=[['Прямі бронювання','direct-bookings-calendar'],['Послуги для гостей','guest-services-glamping'],['Звірка виплат','hotel-booking-reconciliation'],['Пізнє заселення','night-self-checkin-germany'],['Перенесення даних','hotel-data-migration'],['Дослідження сайтів','booking-widget-study-2118']];
