@@ -1,3 +1,4 @@
+import {moduleCards} from './module-cards.mjs';
 import {assetVersion} from './assets.mjs';
 import {escapeHtml as e} from './content-revisions/html-fragments.mjs';
 import {propertyArtworkUrl,propertyTypes} from './property-types.mjs';
@@ -5,7 +6,8 @@ import {pricingPropertyTypes,pricingQuantityLimit,pricing2027FreeCopy,pricing202
 import {signupHref} from './signup-links.mjs';
 
 export const pricingSelectionStyles = `<link rel="stylesheet" href="/v1/pricing-selection.css?v=${assetVersion('pricing-selection.css')}">`;
-export const pricingSelectionAssets = `${pricingSelectionStyles}<script type="module" src="/v1/pricing-selection.js?v=${assetVersion('pricing-selection.js')}&amp;model=${assetVersion('pricing-2027-model.js')}"></script>`;
+export const pricingSelectionScript = `<script type="module" src="/v1/pricing-selection.js?v=${assetVersion('pricing-selection.js')}&amp;model=${assetVersion('pricing-2027-model.js')}"></script>`;
+export const pricingSelectionAssets = pricingSelectionStyles+pricingSelectionScript;
 
 const pricingTypesByKey = new Map(pricingPropertyTypes.map(type=>[type.key,type]));
 const fixedPricePeriod = `до ${pricing2027Terms.fixedUntil} включно`;
@@ -45,6 +47,7 @@ export function renderPricingSelection({home=false}={}) {
   <p class="price-selection-intro">${e(home ? 'Оберіть тип об’єкта й кількість, щоб побачити базову ціну. Для 1–2 одиниць розміщення базова PMS безкоштовна. Потрібні платні модулі можна вибрати далі.' : pricing2027FreeCopy)}</p>
   ${renderPriceGuarantee()}
   <form class="price-selection" action="/pricing#pricing-modules" method="get" data-price-selection>
+   ${home?'':'<p class="price-incoming" data-incoming-modules hidden></p>'}
    <div class="price-selection-summary" hidden>
     <strong data-price-selected></strong>
     <button type="button" class="price-link-control" data-change-property aria-controls="price-picker">Змінити тип</button>
@@ -157,9 +160,10 @@ export function renderPricingModulesHandoff() {
 
 export function render2027ModuleCatalog() {
  return `<div class="price-public-catalog" id="catalog-pricing-2027">
+  <p>Вкажіть, скільки житла ви здаєте. У підсумку побачите ціну PMS і модулів зі знижками.</p>
+  ${moduleCards()}
   <p>${e(pricing2027FreeCopy)}</p>
   ${renderPriceGuarantee()}
-  ${Object.entries(pricing2027Groups).map(([group,label])=>`<h3>${e(label)}</h3><dl>${pricing2027Modules.filter(item=>item.group===group).map(module=>`<div><dt><a href="${module.href}">${e(module.name)}</a></dt><dd>${e(pricingModuleListRate(module))}${module.status?`<small>${e(module.status)}</small>`:''}</dd></div>`).join('')}</dl>`).join('')}
-  <p><a class="button" href="/pricing#pricing-calculator">Розрахувати вартість для свого об’єкта</a></p>
+  <p data-catalog-fallback><a class="button" href="/pricing#pricing-calculator">Розрахувати вартість для свого об’єкта</a></p>
  </div>`;
 }

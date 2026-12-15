@@ -8,42 +8,46 @@ if (catalog) {
   const shortcuts = catalog.querySelector('.sales-channel-shortcuts');
   const priority = catalog.querySelector('[data-channel-priority]');
   const otherHeading = catalog.querySelector('[data-channel-other]');
+  const matches = catalog.querySelector('#channel-search-matches');
+  const missing = catalog.querySelector('.channel-missing');
+  const ask = missing.querySelector('[data-open]');
+  const note = catalog.querySelector('[data-channel-note]');
+  const grouped = catalog.querySelector('.sales-channel-groups');
+  const mainGrid = priority.querySelector('ul');
   const groups = [...catalog.querySelectorAll('.sales-channel-group')];
   const normalize = text => text.normalize('NFKC').toLocaleLowerCase('uk').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const cards = [...catalog.querySelectorAll('[data-sales-channel]')].map(element => ({
-    element,
+    element, parent:element.parentElement,
     names: [element.querySelector('h4').textContent, ...(element.dataset.searchAliases || '').split('|')].map(name => normalize(name).replaceAll(' ', ''))
   }));
-  let previousOpen = null;
+  let searching = false;
 
   function filterChannels() {
-    const query = normalize(input.value).replaceAll(' ', '');
-    if (query && !previousOpen) previousOpen = new Set(groups.filter(group => group.open));
-
-    for (const {element, names} of cards) {
-      element.hidden = !names.some(name => name.includes(query));
-    }
-    let hasOther = false;
-    for (const group of groups) {
-      const count = group.querySelectorAll('[data-sales-channel]:not([hidden])').length;
-      const badge = group.querySelector('.sales-channel-count');
-      group.hidden = !count;
-      badge.textContent = count;
-      if (query || previousOpen) group.open = query ? count > 0 : previousOpen.has(group);
-      hasOther ||= count > 0;
-    }
-    const count = cards.filter(({element}) => !element.hidden).length;
-    priority.hidden = !priority.querySelector('[data-sales-channel]:not([hidden])');
-    otherHeading.hidden = !hasOther;
-    shortcuts.hidden = Boolean(query);
+    const raw = input.value.trim();
+    const query = normalize(raw).replaceAll(' ', '');
+    const active = Boolean(raw);
+    // Reuse the original cards and their contact handlers. Keep group expansion intact.
+    if(searching) for(const card of cards)card.parent.append(card.element);
+    const hits = query ? cards.filter(card=>card.names.some(name=>name.includes(query)))
+      .sort((a,b)=>Number(b.names.includes(query))-Number(a.names.includes(query))) : [];
+    matches.replaceChildren(...hits.map(card=>card.element));
+    matches.hidden = hits.length===0;
+    for(const element of [shortcuts,mainGrid,grouped,otherHeading,note])element.hidden=active;
+    missing.hidden = !active||hits.length>0;
+    ask.dataset.interest = 'Підключення каналу '+raw;
     clear.hidden = !input.value;
-    status.textContent = query ? (count ? `Знайдено каналів: ${count}.` : 'Каналів за цією назвою не знайдено. Введіть іншу назву або очистьте пошук.') : '';
-    if (!query) previousOpen = null;
+    status.textContent = !active?'':hits.length?`Знайдено каналів: ${hits.length}.`:`За запитом «${raw}» каналів не знайдено.`;
+    searching=active;
   }
 
   function revealHash() {
     const target = document.getElementById(location.hash.slice(1));
     if (!target || !catalog.contains(target)) return;
+    if(searching && target!==catalog){
+      input.value='';
+      filterChannels();
+      target.scrollIntoView({block:'start'});
+    }
     const group = target.closest('.sales-channel-group');
     if (group && !group.hidden && !group.open) {
       group.open = true;
@@ -69,5 +73,6 @@ if (catalog) {
   });
   window.addEventListener('hashchange', revealHash);
   search.hidden = false;
+  filterChannels();
   revealHash();
 }

@@ -148,3 +148,28 @@ export function pricingModuleListRate(module) {
  if(module.perCount) return `${price} грн + ${module.perCount} грн за замок/міс`;
  return `${price} грн/міс${module.usage?' + оплата за використання':''}`;
 }
+const propertyKey='vdalo-pricing-property-v1';
+
+// Carry only the property and its counts within the current tab.
+export function rememberProperty(property,quantity,extraQuantity) {
+ const params=new URLSearchParams({property});
+ if(quantity!==null)params.set('quantity',quantity);
+ if(extraQuantity!==null)params.set('extraQuantity',extraQuantity);
+ try{sessionStorage.setItem(propertyKey,params.toString());}catch{}
+}
+
+export function propertyContext(query){
+ let source=query;
+ if(!query.has('property')){
+  try{source=new URLSearchParams(sessionStorage.getItem(propertyKey)||'');}catch{}
+ }
+ const property=pricingPropertyTypes.find(t=>t.id===source.get('property'));
+ const result=new URLSearchParams();
+ if(!property)return result;
+ result.set('property',property.id);
+ const quantity=readPricingQuantity(source.get('quantity'));
+ const extra=readPricingQuantity(source.get('extraQuantity'));
+ if(quantity!==null)result.set('quantity',quantity);
+ if(extra!==null&&(property.optional||property.extra))result.set('extraQuantity',extra);
+ return result;
+}

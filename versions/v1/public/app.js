@@ -201,7 +201,7 @@ function openForm(kind,source,interest='',mode='start',context='') {
   else form.elements.pain.value=value;
   form.dataset.autoInterest=value;
   const selectedInterest=dialog.querySelector('.selected-interest');
-  if(selectedInterest&&(!auditContext||context==='property-workflow')) {
+  if(selectedInterest&&(!auditContext||context==='property-workflow'||source==='channel-search')) {
    selectedInterest.hidden=false;
    selectedInterest.textContent=`Обраний сценарій: ${interest}`;
   }

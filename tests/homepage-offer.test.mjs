@@ -66,6 +66,19 @@ test('a returning gift stays clear until both the property picker and quote leav
  pricing.notify([{target:picker,isIntersecting:false}]);
  assert.equal(active(),false);
 });
+test('gift clearance covers the preview and remains active through the pricing link',()=>{
+ const demo={},link={};
+ const pricing={elements:new Map([['.product-peek',demo],['.product-path',link]]),attributes:new Map(),observed:[]};
+ setup({withContact:true,pricing,values:new Map([['vdalo-site-contact-visible-v1','seen']])});
+ const active=()=>pricing.attributes.get('data-contact-pricing-visible');
+ assert.deepEqual(pricing.observed,[link,demo]);
+ pricing.notify([{target:demo,isIntersecting:true}]);
+ assert.equal(active(),true);
+ pricing.notify([{target:demo,isIntersecting:false},{target:link,isIntersecting:true}]);
+ assert.equal(active(),true);
+ pricing.notify([{target:link,isIntersecting:false}]);
+ assert.equal(active(),false);
+});
 test('a visible calendar defers the first appearance of the gift launcher',()=>{
  const app=setup({withContact:true,withCalendar:true});
  app.setCalendarRect(50,450);

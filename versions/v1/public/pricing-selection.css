@@ -231,3 +231,4 @@
  .price-quote dl > div, .price-public-catalog dl > div { display: grid; gap: 4px; }
  .price-quote dd, .price-public-catalog dd { text-align: start; }
 }
+.price-selection .price-incoming{margin:0 0 16px;padding:12px 14px;background:#f7ecf2;color:#552143;border-radius:12px;font-weight:650;font-size:1rem;line-height:1.4}

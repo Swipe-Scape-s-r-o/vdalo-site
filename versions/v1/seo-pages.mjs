@@ -1,6 +1,7 @@
+import {productPreview,productPath,hasProductPath,productPreload,productPreviewTargets} from './product-preview.mjs';
 import {renderPage,escape} from './render.mjs';
 import {renderPricing} from './pricing.mjs';
-import {renderPricingSelection,renderPricingModulesHandoff,pricingSelectionAssets,pricingSelectionStyles} from './pricing-selection.mjs';
+import {renderPricingSelection,renderPricingModulesHandoff,pricingSelectionAssets,pricingSelectionStyles,pricingSelectionScript} from './pricing-selection.mjs';
 import {calendar} from './experience.mjs';
 import {assetVersion} from './assets.mjs';
 import {designIcon, pageIconPath, pageMark, pageDesignStyles, propertyArt} from './page-design.mjs';
@@ -552,6 +553,7 @@ function pageContent(config,pathname,hasVisual,relatedContent){
   ?`<a class="button" href="${e(config.heroPrimaryHref)}" data-location="seo-page">${e(config.heroCta)} <span aria-hidden="true">${config.heroPrimaryHref.startsWith('#')?'↓':'↗'}</span></a>`
   :auditButton(config.heroCta||'Обговорити мій процес',config.heroKind||'audit',config.h1,config.formContext);
  const sectionTargets = new Set(config.sectionLinks?.map(([href])=>href));
+ if(productPreviewTargets[pathname])sectionTargets.add(productPreviewTargets[pathname]);
  const focusHeroSecondary = config.focusHeroSecondary || (pathname !== '/hotel-tourist-tax' && config.heroSecondaryHref?.startsWith('#'));
  if(focusHeroSecondary) sectionTargets.add(config.heroSecondaryHref);
  if(pathname!=='/hotel-tourist-tax' && config.heroPrimaryHref?.startsWith('#')) sectionTargets.add(config.heroPrimaryHref);
@@ -570,12 +572,12 @@ function pageContent(config,pathname,hasVisual,relatedContent){
  const context=trail||`<p class="eyebrow${mark ? ' seo-design-kicker' : ''}">${mark}${e(config.eyebrow||'VDALO / ДЛЯ ГОТЕЛЮ')}</p>`;
  const guide=practicalGuides[pathname];
  const guideHtml=guide?section('ПРАКТИЧНИЙ ЧЕКЛІСТ',guide[0],`<ol>${guide[1].map(item=>`<li>${e(item)}</li>`).join('')}</ol>`):'';
- const heroVisual = config.heroPreview
+ const heroVisual = productPreview(pathname) || (config.heroPreview
   ? workflowPreview(config.heroPreview, config.heroPreview.icon)
   : visual
    ? `<figure class="seo-hero-visual design-archviz">${visual}</figure>`
-   : `<figure class="seo-hero-visual${config.heroPortrait?' seo-hero-portrait':''}" style="--hero-position:${e(config.heroPosition||'center')}"><img src="/assets/${e(config.heroImage)}" width="${e(config.heroWidth||1536)}" height="${e(config.heroHeight||1024)}" alt="${e(config.heroAlt)}" title="${e(config.heroAlt)}" fetchpriority="high"></figure>`;
- return `<section class="seo-hero"><div class="seo-wrap seo-hero-grid"><div class="seo-hero-copy">${context}<h1>${e(config.h1)}</h1><p class="seo-lead">${e(config.lead)}</p>${config.status?`<p class="seo-status-pill"><span>СТАТУС</span>${e(config.status)}</p>`:''}${config.previewNote?`<p class="product-release-preview-note">${e(config.previewNote)}</p>`:''}<div class="seo-hero-actions">${primary}${secondary}</div>${productSectionLinks(config.sectionLinks,hasVisual,config.heroPrimaryHref,config.heroSecondaryHref)}</div>${heroVisual}</div></section>${config.embedded?.()||''}<div class="seo-wrap">${body}${briefSection(config)}${articleBridges[pathname]?articleBridge(pathname):''}${pathname==='/integrations'?partnerIntegrationBridge:''}${relatedContent}${config.extra||''}${guideHtml}${renderPageContext(pathname)}${relatedPages(pathname)}</div>`;
+   : `<figure class="seo-hero-visual${config.heroPortrait?' seo-hero-portrait':''}" style="--hero-position:${e(config.heroPosition||'center')}"><img src="/assets/${e(config.heroImage)}" width="${e(config.heroWidth||1536)}" height="${e(config.heroHeight||1024)}" alt="${e(config.heroAlt)}" title="${e(config.heroAlt)}" fetchpriority="high"></figure>`);
+ return `<section class="seo-hero"><div class="seo-wrap seo-hero-grid"><div class="seo-hero-copy">${context}<h1>${e(config.h1)}</h1><p class="seo-lead">${e(config.lead)}</p>${config.status?`<p class="seo-status-pill"><span>СТАТУС</span>${e(config.status)}</p>`:''}${config.previewNote?`<p class="product-release-preview-note">${e(config.previewNote)}</p>`:''}<div class="seo-hero-actions">${primary}${secondary}</div>${productSectionLinks(config.sectionLinks,hasVisual,config.heroPrimaryHref,config.heroSecondaryHref)}</div>${heroVisual}</div></section>${productPath(pathname)}${config.embedded?.()||''}<div class="seo-wrap">${body}${briefSection(config)}${articleBridges[pathname]?articleBridge(pathname):''}${pathname==='/integrations'?partnerIntegrationBridge:''}${relatedContent}${config.extra||''}${guideHtml}${renderPageContext(pathname)}${relatedPages(pathname)}</div>`;
 }
 
 const productSectionIcons = {
@@ -635,6 +637,15 @@ function productPageContent(config, pathname, hasVisual, relatedContent) {
 }
 
 export function seoRoutes(){return [...Object.keys(pages),...Object.keys(productReleasePages),'/partners'];}
+function productAssets(pathname) {
+ if(pathname==='/pricing')return pricingSelectionAssets;
+ const catalog=pathname==='/hotel-pms-modules';
+ if(!catalog && !hasProductPath(pathname))return '';
+ const styles=`<link rel="stylesheet" href="/v1/assets/product-journey.css?v=${assetVersion('assets/product-journey.css')}">`;
+ if(catalog)return styles+pricingSelectionStyles+`<script type="module" src="/v1/assets/module-catalog.js?v=${assetVersion('assets/module-catalog.js')}&amp;model=${assetVersion('pricing-2027-model.js')}"></script>`;
+ return styles+pricingSelectionScript;
+}
+
 export function renderSeoPage(pathname,{preview=false}={}){
  if(pathname==='/partners')return renderPartnersPage();
  const productPages=preview?productPreviewPages:productReleasePages;
@@ -666,14 +677,14 @@ export function renderSeoPage(pathname,{preview=false}={}){
  const relatedContent=guide?`${example}${guide}`:'';
  let html=renderPage({origin,full:true,showMerchantDetails:pathname==='/contact'});
  html=html.replace(/<main id="main">[\s\S]*?<\/main>/,()=>`<main id="main" class="seo-page">${product?productPageContent(config,pathname,hasVisual,relatedContent):pageContent(config,pathname,hasVisual,relatedContent)}</main>`);
- html=html.replace(/<title>[\s\S]*?<\/title>/,`<title>${e(config.title)}</title>`)
+ html=html.replace(/<title>[\s\S]*?<\/title>/,`${productPreload(pathname)}<title>${e(config.title)}</title>`)
   .replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="${e(config.description)}">`)
   .replace(/<meta property="og:title" content="[^"]*">/,`<meta property="og:title" content="${e(config.title)}">`)
   .replace(/<meta property="og:description" content="[^"]*">/,`<meta property="og:description" content="${e(config.description)}">`)
   .replace(/<link rel="canonical" href="[^"]*">/,`<link rel="canonical" href="${canonical}">`)
   .replace(/<meta property="og:url" content="[^"]*">/,`<meta property="og:url" content="${canonical}">`)
   .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,`<script type="application/ld+json">${graph}</script>`)
-  .replace('</head>',`<link rel="stylesheet" href="/seo-pages.css?v=${assetVersion('seo-pages.css')}">${pageIconPath(pathname) || config.heroPreview ? pageDesignStyles : ''}${pathname==='/pricing'?pricingSelectionAssets:pathname==='/hotel-pms-modules'?pricingSelectionStyles:''}${pathname==='/hotel-channel-manager'?`<script src="/channel-catalog.js?v=${assetVersion('channel-catalog.js')}" defer></script>`:''}</head>`)
+  .replace('</head>',`<link rel="stylesheet" href="/seo-pages.css?v=${assetVersion('seo-pages.css')}">${pageIconPath(pathname) || config.heroPreview ? pageDesignStyles : ''}${productAssets(pathname)}${pathname==='/hotel-channel-manager'?`<script src="/channel-catalog.js?v=${assetVersion('channel-catalog.js')}" defer></script>`:''}</head>`)
   .replace(/<nav id="navigation"[\s\S]*?<\/nav>/,nav=>nav.replace(/href="#([^"]+)"/g,'href="/#$1"'))
   .replace(/<footer[\s\S]*?<\/footer>/,footer=>footer.replace(/href="#([^"]+)"/g,'href="/#$1"'));
  if(example&&!guide)html=html.replace('</main>',()=>`<div class="seo-wrap pms-visual-wrap">${example}</div></main>`);
