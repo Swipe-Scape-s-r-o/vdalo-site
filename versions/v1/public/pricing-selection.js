@@ -1,7 +1,7 @@
 const modelUrl = new URL('./pricing-2027-model.js', import.meta.url);
 const modelVersion = new URL(import.meta.url).searchParams.get('model');
 if (modelVersion) modelUrl.searchParams.set('v', modelVersion);
-const {pricingPropertyTypes, pricingQuantityLimit, pricingEstimate, readPricingQuantity, pricing2027Presets, pricing2027Quote, pricingMoney, pricing2027Modules, pricingSharePath, readSharedModules,rememberProperty,propertyContext} = await import(modelUrl.href);
+const {pricingPropertyTypes, pricingQuantityLimit, pricingEstimate, readPricingQuantity, pricing2027Presets, pricing2027Quote, pricingMoney, pricingQuoteRows, pricingModuleListRate, pricing2027Modules, pricingSharePath, readSharedModules,rememberProperty,propertyContext} = await import(modelUrl.href);
 
 const form = globalThis.document?.querySelector('[data-price-selection]');
 if (form) initPricingSelection(form);
@@ -11,6 +11,22 @@ if(globalThis.document?.querySelector('[data-module-link]')){
   const context=propertyContext(new URLSearchParams(location.search));
   const type=pricingPropertyTypes.find(t=>t.id===context.get('property'));
   const estimate=type && pricingEstimate(type,readPricingQuantity(context.get('quantity')),readPricingQuantity(context.get('extraQuantity')??'0'));
+  const rate=document.querySelector('[data-channel-rate]');
+  if(rate){
+   const quote=estimate&&!estimate.personal&&pricing2027Quote({units:estimate.units,type:type.id,selection:{channels:1}});
+   const module=pricing2027Modules.find(m=>m.id==='channels');
+   rate.querySelector('p').textContent=quote
+    ? `Одиниць розміщення · ${estimate.units}. Базова PMS ${pricingMoney(quote.baseCents)} + Channel Manager ${pricingMoney(quote.lines[0].cents)}.`
+    : estimate?.personal?'Для цього формату вартість уточнюємо індивідуально.'
+    : `Channel Manager · ${pricingModuleListRate(module)} розміщення. Базова PMS окремо.`;
+   if(quote){
+    const total=document.createElement('strong');
+    total.textContent=`Разом ${pricingMoney(quote.monthlyCents)}/міс`;
+    rate.querySelector('p').append(total);
+   }
+   rate.querySelector('a').textContent=quote?'Переглянути розрахунок':estimate?.personal?'Запросити розрахунок':'Вказати кількість і порахувати';
+   rate.hidden=false;
+  }
   for(const a of document.querySelectorAll('[data-module-link]')){
    const params=new URLSearchParams(context);
    params.set('modules',a.dataset.moduleLink);
@@ -344,11 +360,7 @@ function initPricingModules(section,params) {
    const presetQuote = pricing2027Quote({...context,selection:Object.fromEntries(preset.modules.map(id=>[id,1])),months});
    section.querySelector(`[data-preset-rate="${preset.id}"]`).textContent = pricingMoney(presetQuote.totalCents)+periodSuffix;
   }
-  const descriptions = quote ? [
-   ['Базова PMS'+(quote.periodDiscount && quote.baseCents ? ` · знижка ${quote.periodDiscount}%` : ''), pricingMoney(quote.baseCents*months)],
-   ...quote.lines.map(line=>[line.name,pricingMoney(line.cents*months)]),
-   ...(quote.moduleDiscountCents ? [[`Знижка на модулі ${quote.modulePercent}%`,'−'+pricingMoney(quote.moduleDiscountCents*months)]] : [])
-  ] : [];
+  const descriptions = quote ? pricingQuoteRows(quote) : [];
   lines.replaceChildren(...descriptions.map(([label,price])=>{
    const row = document.createElement('div');
    const name = document.createElement('dt');

@@ -94,10 +94,11 @@ const airbnbHotelsArticle=Object.freeze({
  body:readFileSync(new URL('./content/airbnb-hotels-2026-yak-dodaty-gotel.md',import.meta.url),'utf8'),
 });
 
-export const bookingGuides=[...siteBookingGuides,...wefGuides,airbnbHotelsArticle,...overbookingArticles,...frontDeskGuides,...editorialGuides,...seoPackageArticles,reserveLogGuide];
+import {publishedGuide} from './article-publications.mjs';
+export const bookingGuides=[...siteBookingGuides,...wefGuides,airbnbHotelsArticle,...overbookingArticles,...frontDeskGuides,...editorialGuides,...seoPackageArticles,reserveLogGuide].map(publishedGuide);
 
 export function renderOverbookingArticle(slug){
- const article=overbookingArticles.find(item=>item.slug===slug);
+ const article=bookingGuides.find(item=>item.slug===slug);
  return article?renderBookingGuide(article):'';
 }
 

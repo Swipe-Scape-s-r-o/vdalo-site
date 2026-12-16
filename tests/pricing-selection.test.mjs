@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {basePmsMonthly, pricingEstimate, pricingPropertyTypes, readPricingQuantity, pricing2027Quote} from '../versions/v1/public/pricing-2027-model.js';
+import {basePmsMonthly, pricingEstimate, pricingPropertyTypes, readPricingQuantity, pricing2027Quote, pricingHryvnias, pricingMoney, pricingQuoteRows} from '../versions/v1/public/pricing-2027-model.js';
 import {propertyTypes} from '../versions/v1/property-types.mjs';
 import {elements,hasClass,inner,textOf} from '../versions/v1/content-revisions/html-fragments.mjs';
 import {renderRouteForReview} from '../scripts/review-render.mjs';
@@ -115,8 +115,38 @@ test('public pricing surfaces expose the 2027 rule while the old payment contrac
  assert.match(pricing.html,/data-quote-module value="dynamic" disabled/);
  assert.match(pricing.html,/data-quote-period/);
  assert.match(catalog.html,/id="catalog-pricing-2027"/);
- assert.match(catalog.html,/490 грн \+ 45,28 грн за одиницю/);
+ for(const {html} of [pricing,catalog]){
+  assert.match(html,/Від 535 грн\/міс залежно від кількості одиниць/);
+  assert.doesNotMatch(html,/45,28 грн/);
+ }
  for (const {html} of [pricing,catalog]) assert.doesNotMatch(html,/\$1 за одиницю|Доларову частину/);
  assert.doesNotMatch(pricing.html,/data-quote-equivalent/);
  assert.doesNotMatch(free.html,/до 10 номерів|Віджет входить до Free|590 грн\/місяць/);
+});
+test('VDALO prices round up from 40 kopecks including the boundary',()=>{
+ for(const [cents,uah] of [[0,0],[1,0],[39,0],[40,1],[41,1],[99,1],[100,1],[139,1],[140,2],[202336,2023],[202340,2024],[-139,-1],[-140,-2]]){
+  assert.equal(pricingHryvnias(cents),uah);
+ }
+ for(const [units,amount] of [[12,'2 023 грн'],[5,'1 357 грн']]){
+  const quote=pricing2027Quote({units,type:'hotel',selection:{channels:1}});
+  assert.equal(pricingMoney(quote.totalCents).replace(/\s/g,' '),amount);
+ }
+});
+
+test('round the full period after discounts, keeping displayed prices and quote totals consistent',()=>{
+ let adjustments=0;
+ for(const months of [1,6,12]){
+  for(let units=1;units<=120;units++){
+   const quote=pricing2027Quote({units,type:'hotel',selection:{channels:1,booking:1,website:1},months});
+   const expected=Math.floor((quote.totalCents+60)/100);
+   const amounts=pricingQuoteRows(quote).map(([name,value])=>{
+    assert.match(value,/^−?[\d\s]+ грн$/);
+    if(name==='Округлення за період')adjustments++;
+    return Number(value.replace('−','-').replace(/[\sгрн]/g,''));
+   });
+   assert.equal(amounts.reduce((sum,n)=>sum+n,0),expected,units+' rooms / '+months+' months');
+   assert.equal(pricingMoney(quote.totalCents).replace(/\s/g,''),expected+'грн');
+  }
+ }
+ assert.ok(adjustments>0);
 });

@@ -73,6 +73,19 @@ if (catalog) {
   });
   window.addEventListener('hashchange', revealHash);
   search.hidden = false;
+  const finder = document.querySelector('.channel-finder');
+  if(finder){
+    finder.hidden=false;
+    const shortcut=finder.parentElement.querySelector('.seo-hero-actions a[href="#sales-channel-catalog"]');
+    if(shortcut)shortcut.hidden=true;
+    finder.addEventListener('submit',event=>{
+      event.preventDefault();
+      input.value=finder.querySelector('input').value.trim();
+      filterChannels();
+      input.focus({preventScroll:true});
+      search.scrollIntoView({block:'start'});
+    });
+  }
   filterChannels();
   revealHash();
 }

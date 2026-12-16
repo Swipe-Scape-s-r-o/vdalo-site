@@ -18,7 +18,7 @@ import {fileURLToPath} from 'node:url';
 import {renderPage as firstPage,withCurrentNavigation} from './versions/v1/render.mjs';
 import {server as leadServer,privacyPage} from './versions/v1/server.mjs';
 import {renderCaseList,renderCase,caseSlugs,caseLastUpdated} from './versions/v1/cases.mjs';
-import {renderBlogPage} from './versions/v1/blog.mjs';
+import {prepareBlogPage} from './versions/v1/blog.mjs';
 import {renderEditorialArticle,editorialArticles,articleDates} from './versions/v1/article-library.mjs';
 import {renderSecondPassArticle,secondPassArticles,modifiedAt as secondPassModifiedAt} from './versions/v1/article-second-pass.mjs';
 import {renderBookingGuide,bookingGuides} from './versions/v1/overbooking-articles.mjs';
@@ -147,7 +147,7 @@ function withoutUnusedHomeImagePreload(html,route){
  if(/<(?:img|video)\b[^>]*\b(?:src|poster)=["']\/v1\/assets\/hero-hotel\.webp(?:\?[^"']*)?["']/i.test(body))return html;
  return html.replace(/<link\b(?=[^>]*\brel=["']preload["'])(?=[^>]*\bas=["']image["'])(?=[^>]*\bhref=["']\/v1\/assets\/hero-hotel\.webp(?:\?[^"']*)?["'])[^>]*>/i,'');
 }
-function send(res,status,text,type='text/html; charset=utf-8',method='GET'){
+function send(res,status,text,type='text/html; charset=utf-8',method='GET',finishHtml=null){
  const isHtml=type.toLowerCase().startsWith('text/html');
  if(isHtml&&status===200)text=appendRelatedGuide(text,res._schemaPath||'');
  let body=isHtml?withSiteTrialOffer(withTagManager(applySitewideSchema(normalizeNonproductMetadata(applyEditorialPackageLinks(applyPreparedContent(text,res._schemaPath||''),res._schemaPath||''),res._schemaPath||''),res._schemaPath||'',indexableSchemaRoutes)),status===200&&trialOfferRoutes.has(res._schemaPath),res._schemaPath):text;
@@ -156,6 +156,7 @@ function send(res,status,text,type='text/html; charset=utf-8',method='GET'){
  if(isHtml&&status===200)body=withFooterCopy(body,res._schemaPath||'');
  const restrictIndex=isHtml&&(res._isStagingHost||res._isContentPreview);
  if(restrictIndex)body=withNoindexRobots(body);
+ if(isHtml&&finishHtml)body=finishHtml(body);
  const publicHtml=isHtml&&res._allowPublicCache&&indexableSchemaRoutes.has(res._schemaPath)&&!restrictIndex;
  res.writeHead(status,{'Content-Type':type,'Cache-Control':publicHtml?'public, max-age=0, s-maxage=300, stale-while-revalidate=86400':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','X-Frame-Options':'DENY',...(restrictIndex?{'X-Robots-Tag':'noindex, nofollow'}:{})});res.end(method==='HEAD'?undefined:body);
 }
@@ -194,7 +195,7 @@ function sendVideo(req,res,data){
  res.writeHead(status,{'Content-Type':'video/mp4','Content-Length':body.length,'Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff','Accept-Ranges':'bytes',...(status===206?{'Content-Range':`bytes ${start}-${end}/${size}`}:{})});
  res.end(req.method==='HEAD'?undefined:body);
 }
-function prefix(html,version){return html.replace(/\b(src|href|action|poster)="\/([^\"]*)"/g,(match,attribute,path)=>{if(path.startsWith('/')||path.startsWith('v1/')||path.startsWith('v2/')||path.startsWith('v3/'))return match;if(attribute==='action'&&path.split(/[?#]/,1)[0]==='pricing')return match;if(attribute==='href'&&(publicSeoRoutes.has('/'+path.split(/[?#]/,1)[0])||/^(?:$|#|privacy(?:\/|$)|offer(?:\/|$)|refunds?(?:\/|$)|cases(?:\/|$)|blog(?:\/|$)|authors(?:\/|[?#]|$)|tools(?:\/|$)|resources(?:\/|$)|downloads\/hotel\/|solutions(?:\/|$)|integrations(?:\/|$)|pricing(?:\/|$)|hotel-[a-z0-9-]+(?:\/|$)|guest-communication(?:\/|$)|hotel-automation(?:\/|$)|about(?:\/|$)|partners(?:\/|$)|contact(?:\/|$)|tourist-tax(?:\/|$)|sign-up(?:\/|$)|registration(?:\/|$))/.test(path)))return match;return `${attribute}="/${version}/${path}"`;});}
+function prefix(html,version){return html.replace(/\b(src|href|action|poster)="\/([^\"]*)"/g,(match,attribute,path)=>{if(path.startsWith('/')||path.startsWith('v1/')||path.startsWith('v2/')||path.startsWith('v3/'))return match;if(attribute==='action'&&['pricing','blog'].includes(path.split(/[?#]/,1)[0]))return match;if(attribute==='href'&&(publicSeoRoutes.has('/'+path.split(/[?#]/,1)[0])||/^(?:$|#|privacy(?:\/|$)|offer(?:\/|$)|refunds?(?:\/|$)|cases(?:\/|$)|blog(?:\/|[?#]|$)|authors(?:\/|[?#]|$)|tools(?:\/|$)|resources(?:\/|$)|downloads\/hotel\/|solutions(?:\/|$)|integrations(?:\/|$)|pricing(?:\/|$)|hotel-[a-z0-9-]+(?:\/|$)|guest-communication(?:\/|$)|hotel-automation(?:\/|$)|about(?:\/|$)|partners(?:\/|$)|contact(?:\/|$)|tourist-tax(?:\/|$)|sign-up(?:\/|$)|registration(?:\/|$))/.test(path)))return match;return `${attribute}="/${version}/${path}"`;});}
 const canonicalServicePaths=new Set(['/privacy','/offer','/refunds','/funnel/privacy','/help','/contact','/sign-up','/updates']);
 function renderNotFound(){
  return `<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Сторінку не знайдено | VDALO</title><meta name="robots" content="noindex,follow"><link rel="stylesheet" href="/v1/site.css"></head><body><header class="site-header"><a href="/" aria-label="VDALO, на головну"><img src="/v1/assets/vdalo-canonical-496.png" width="124" height="41" alt="VDALO"></a></header><main id="main" class="wrap" style="min-height:65vh;display:grid;align-content:center;gap:1rem"><p class="eyebrow">VDALO · 404</p><h1>Сторінку не знайдено</h1><p>Перевірте адресу або відкрийте потрібний розділ сайту.</p><nav aria-label="Куди перейти далі" style="display:flex;flex-wrap:wrap;gap:.75rem"><a class="button primary" href="/">На головну</a><a class="button outline" href="/help">Довідковий центр</a></nav><p><a href="/tourist-tax/">Довідник туристичного збору</a></p></main></body></html>`;
@@ -257,7 +258,14 @@ const server=http.createServer(async(req,res)=>{
   if(pathname==='/cases/' || caseSlugs.some(slug=>pathname===`${slug}/`)) {res.writeHead(308,{Location:pathname.slice(0,-1)+url.search,'Cache-Control':'public, max-age=300'});return res.end();}
   if(pathname==='/cases')return send(res,200,prefix(renderCaseList(),'v1'));
   if(caseSlugs.includes(pathname))return send(res,200,prefix(renderCase(pathname.slice('/cases/'.length)),'v1'));
-  if(pathname==='/blog')return send(res,200,prefix(renderBlogPage({origin:'https://www.vdalo.tech'}),'v1'));
+  if(pathname==='/blog'){
+   const page=prepareBlogPage({origin:'https://www.vdalo.tech',query:url.searchParams});
+   if(!page){
+    res._schemaPath='';
+    return send(res,404,renderNotFound());
+   }
+   return send(res,200,prefix(page.html,'v1'),'text/html; charset=utf-8',req.method,page.finish);
+  }
   if(pathname==='/authors/'){res.writeHead(308,{Location:'/authors'+url.search,'Cache-Control':'public, max-age=300'});return res.end();}
   if(pathname==='/authors')return send(res,200,prefix(renderAuthorsDirectory(),'v1'));
   if(pathname==='/authors/oleh-stepeniev/'){res.writeHead(308,{Location:'/authors/oleh-stepeniev'+url.search,'Cache-Control':'public, max-age=300'});return res.end();}

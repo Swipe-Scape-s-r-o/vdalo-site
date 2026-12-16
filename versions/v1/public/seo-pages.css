@@ -48,6 +48,11 @@
 .seo-calendar-demo{background:#f4edf1;padding-block:clamp(38px,6vw,76px);scroll-margin-top:90px}
 .seo-calendar-demo>.wrap{width:min(1240px,calc(100% - 40px))}
 .seo-calendar-demo .pms-intro{align-items:start;gap:24px}
+.seo-calendar-demo .night-feedback{font-size:1rem;font-weight:600;line-height:1.55;color:#5a3155;margin-top:12px}
+.seo-calendar-demo .extend-night{color:#39233e;background:#ffdeed;padding:0 2px;border-radius:10px;font-weight:700;font-size:13px;border:1px dashed #9a4777;cursor:pointer;margin:3px;z-index:1}
+.seo-calendar-demo .extend-night:hover{background:#ff93c4}
+.night-feedback .extend-night{min-height:44px;padding-inline:16px;margin-left:10px}
+.seo-calendar-demo .extend-night:focus-visible{outline:2px solid #39233e;outline-offset:1px}
 .seo-calendar-demo .pms-intro h2{font-size:clamp(28px,4vw,46px)}
 .seo-calendar-demo .pms-intro .large-copy{font-size:17px}
 .seo-calendar-demo .calendar-toolbar button{min-height:44px}

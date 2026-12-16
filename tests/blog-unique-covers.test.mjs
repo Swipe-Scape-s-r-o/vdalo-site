@@ -9,6 +9,30 @@ import {siteBookingGuides} from '../versions/v1/site-booking-guides.mjs';
 import {editorialColumns,editorialGuides} from '../versions/v1/editorial-columns.mjs';
 
 const expectedBlogCards=77+siteBookingGuides.length;
+async function fullBlogCatalog(){
+ const home=await renderRouteForReview('/blog');
+ assert.equal(home.status,200);
+ const sections=[...home.html.matchAll(/<section class="blog-category-section" id="([^"]+)"/g)];
+ const pages=[];
+ const visited=new Set();
+ for(const [,topic] of sections){
+  let route='/blog?topic='+topic;
+  while(route){
+   assert.ok(!visited.has(route),route);
+   visited.add(route);
+   const {html,status}=await renderRouteForReview(route);
+   assert.equal(status,200,route);
+   assert.ok(html.includes('href="https://www.vdalo.tech'+route.replaceAll('&','&amp;')+'"'),route);
+   pages.push(html);
+   route=decode(html.match(/<a href="([^"]+)"[^>]* rel="next"/)?.[1]||'');
+  }
+ }
+ const html=pages.join('');
+ const slugs=new Set([...html.matchAll(/<a class="blog-featured" href="([^"]+)"/g)].map(m=>m[1]));
+ assert.equal(slugs.size,expectedBlogCards);
+ for(const slug of slugs)assert.ok(home.html.includes('href="'+slug+'"'),slug);
+ return {html,status:home.status};
+}
 
 const decode=value=>value.replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
 const attr=(tag,name)=>decode(tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1]||'');
@@ -41,12 +65,13 @@ test('editorial columns link their guides without presenting fictional hosts as 
   assert.ok(!graph(profile.html).some(node=>node['@type']==='Person'&&node.name===column.name),column.slug);
   const post=graph(article.html).find(node=>node['@type']==='BlogPosting');
   assert.deepEqual(post.author,{'@type':'Organization',name:'Редакція VDALO',url:origin+'/authors'});
-  assert.equal(post.datePublished,undefined,guide.slug);
+  assert.equal(post.datePublished,'2026-12-03',guide.slug);
+  assert.match(article.html,/<time datetime="2026-12-03">Опубліковано 3 грудня 2026/);
  }
 });
 
 test('blog cards have distinct, descriptive image files',async()=>{
- const {status,html}=await renderRouteForReview('/blog');
+ const {status,html}=await fullBlogCatalog();
  assert.equal(status,200);
  const cards=[...html.matchAll(/<a class="blog-featured" href="([^"#]+)">(<img\b[^>]*>)/g)];
  assert.equal(cards.length,expectedBlogCards);
@@ -61,7 +86,7 @@ test('blog cards have distinct, descriptive image files',async()=>{
 });
 
 test('blog covers have the assigned caption and match their card alternatives',async()=>{
- const {html}=await renderRouteForReview('/blog');
+ const {html}=await fullBlogCatalog();
  const cards=[...html.matchAll(/<a class="blog-featured" href="([^"#]+)">(<img\b[^>]*>)/g)];
  assert.equal(cards.length,expectedBlogCards);
  for(const [,slug,img] of cards){
@@ -76,7 +101,7 @@ test('blog covers have the assigned caption and match their card alternatives',a
 });
 
 test('all blog and case covers match their cards and use distinct image files',async()=>{
- const blog=(await renderRouteForReview('/blog')).html;
+ const blog=(await fullBlogCatalog()).html;
  const cases=(await renderRouteForReview('/cases')).html;
  const articleCards=[...blog.matchAll(/<a class="blog-featured" href="([^"#]+)">(<img\b[^>]*>)/g)];
  const caseCards=[...cases.matchAll(/<a class="case-card-image" href="([^"#]+)"[^>]*>\s*(<img\b[^>]*>)/g)];
@@ -105,7 +130,7 @@ test('all blog and case covers match their cards and use distinct image files',a
 });
 
 test('new covers are consistent in cards, articles and social metadata',async()=>{
- const blog=(await renderRouteForReview('/blog')).html;
+ const blog=(await fullBlogCatalog()).html;
  const slugs=[...overbookingArticles.map(article=>article.slug),...siteBookingGuides.map(article=>article.slug),'/blog/qr-kody-dlya-restoranu'];
  const hashes=new Set();
  for(const slug of slugs){

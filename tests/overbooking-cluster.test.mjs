@@ -38,7 +38,8 @@ test('overbooking cluster is complete, indexable and exposes the source content'
     assert.equal(post.publisher?.['@id'],`${host}/#organization`);
     assert.equal(post.author?.url,`${host}/authors/${article.authorSlug}`,article.slug);
     assert.ok(links(main(html)).includes(`/authors/${article.authorSlug}`),article.slug);
-    assert.equal(post.datePublished,undefined,'publication date must not be invented');
+    assert.equal(post.datePublished,'2026-11-07',article.slug);
+    assert.match(html,/<time datetime="2026-11-07">Опубліковано 7 листопада 2026/);
     assert.ok(!graph.some(node=>node['@type']==='FAQPage'),article.slug);
     if(article.slug!==pillar)assert.ok(links(main(html)).includes(pillar),article.slug);
     else for(const other of overbookingArticles.filter(item=>item.slug!==pillar))assert.ok(links(main(html)).includes(other.slug),`missing ${other.slug}`);

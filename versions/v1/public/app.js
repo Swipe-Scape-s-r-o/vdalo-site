@@ -112,6 +112,16 @@ const auditCopyFields=auditDialog ? [
 const defaultAuditCopy=auditCopyFields.map(field=>field.textContent);
 const auditNoteLimit=auditDialog?.querySelector('#audit-pain').maxLength;
 const auditContexts=new Map([
+ ['test-help',{
+  copy:[
+   'VDALO / Допомога зі стартом',
+   'Допоможіть розпочати тест',
+   'Залиште контакти. Ми зв’яжемося з вами й допоможемо налаштувати тест для вашого об’єкта.',
+   'З чим потрібна допомога?',
+   'Команда VDALO зв’яжеться з вами, щоб допомогти зі стартом тесту.'
+  ],
+  placeholder:'Наприклад, хочу додати перші номери'
+ }],
  ['channels',{
   copy:[
    'VDALO / Канали бронювання',
@@ -201,7 +211,7 @@ function openForm(kind,source,interest='',mode='start',context='') {
   else form.elements.pain.value=value;
   form.dataset.autoInterest=value;
   const selectedInterest=dialog.querySelector('.selected-interest');
-  if(selectedInterest&&(!auditContext||context==='property-workflow'||source==='channel-search')) {
+  if(selectedInterest&&(!auditContext||context==='property-workflow'||source==='channel-search'||(context==='channels'&&location.pathname.startsWith('/integrations/')))) {
    selectedInterest.hidden=false;
    selectedInterest.textContent=`Обраний сценарій: ${interest}`;
   }
@@ -464,7 +474,37 @@ if(calendarNode) {
   details.append(room,copy,record);
   track('calendar_reservation_view',{sample_id:item.id});
  };
+ const feedback=document.querySelector('.seo-calendar-demo .night-feedback');
+ const stay=feedback && calendar.weeks[0].find(item=>item.room===0&&item.start===0);
+ const gap=stay && stay.start+stay.nights;
+ const canExtend=stay && gap<7 && calendar.weeks[0].some(item=>item.room===stay.room&&item.start===gap+1);
+ const updateExercise=()=>{
+  if(!canExtend)return;
+  grid.querySelector('.extend-night')?.remove();
+  const active=week===0&&channel==='all';
+  const extended=stay.nights>gap;
+  feedback.textContent=!active?'Щоб повернутися до вправи, відкрийте перший тиждень і виберіть «Усі бронювання».'
+   :extended?`Виїзд перенесено на ${dateLabel(dateAt(0,gap+1))}. Наступний гість заселяється того ж дня.`
+   :`Вільна ніч з ${dateLabel(dateAt(0,gap))} до ${dateLabel(dateAt(0,gap+1))}. Натисніть «+ ніч» у рядку 101.`;
+  if(!active)return;
+  const action=document.createElement('button');
+  action.type='button';
+  action.className='extend-night';
+  action.style.gridRow=String(stay.room+2);
+  action.style.gridColumn=String(gap+2);
+  action.textContent=extended?'Скинути':'+ ніч';
+  action.setAttribute('aria-label',extended?'Скинути приклад у номері 101':'Продовжити бронювання номера 101 на одну ніч');
+  action.addEventListener('click',()=>{
+   stay.nights=extended?gap:gap+1;
+   showWeek();
+   selectReservation(stay);
+   document.querySelector('.seo-calendar-demo .extend-night').focus();
+  });
+  if(extended)feedback.append(action);
+  else grid.append(action);
+ };
  const applyFilter=()=>{
+  updateExercise();
   const status=statusFilter?.value;
   grid.querySelectorAll('[data-reservation]').forEach(button=>{
    const hidden=(channel!=='all'&&button.dataset.channel!==channel)||(Boolean(status)&&button.dataset.status!==status);
