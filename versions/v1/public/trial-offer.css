@@ -365,6 +365,11 @@ body:has(#site-gift-wheel[open]) { overflow:hidden }
 body[data-contact-form-visible] .site-contact-widget:not(:has(details[open])) { display:none }
 /* Keep interactive areas clear when the side gutter cannot fit the launcher. */
 @media(max-width:1399px) {
+ /* Reserve the launcher's width before it appears so footer links never jump. */
+ body:has(.site-contact-widget) .footer-v2 .footer-bottom {
+  flex-wrap:wrap;
+  padding-inline-end:calc(max(20px,env(safe-area-inset-right)) + 78px + 14px);
+ }
  body[data-contact-blog-visible] .site-contact-widget:not(:has(details[open])),
  body[data-contact-pricing-visible] .site-contact-widget:not(:has(details[open])) { display:none }
 }

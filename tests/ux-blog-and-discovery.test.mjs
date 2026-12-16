@@ -10,6 +10,14 @@ const graph=html=>[...html.matchAll(/<script type="application\/ld\+json">([\s\S
  .flatMap(m=>JSON.parse(m[1])['@graph']||[]);
 const main=html=>html.split('<main')[1].split('</main>')[0];
 
+test('back to top keeps the current blog category, page and search query',async()=>{
+ for(const path of ['/blog','/blog?topic=booking-pms&page=2','/blog?q=PMS']){
+  const {html}=await render(path);
+  assert.match(html,/<main id="main"/);
+  assert.match(html,/<footer\b[\s\S]*?href="#main">На початок<\/a>/);
+ }
+});
+
 test('task search works as GET, offers recovery and keeps search responses out of the index',async()=>{
  const root=(await render('/blog')).html;
  assert.match(root,/role="search" method="get" action="\/blog"/);
