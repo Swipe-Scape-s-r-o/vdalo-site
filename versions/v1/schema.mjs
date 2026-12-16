@@ -132,7 +132,7 @@ function personNode(nodes) {
 
 function canonicalFor(html, pathname) {
   const canonical = readMeta(html, /<link\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']/i);
-  if (canonical && canonical.startsWith(`${ORIGIN}/`)) return decodeHtml(canonical);
+  if (canonical && canonical.startsWith(`${ORIGIN}/`)) return canonical;
   if (canonical === ORIGIN) return ORIGIN;
   return `${ORIGIN}${pathname}`;
 }

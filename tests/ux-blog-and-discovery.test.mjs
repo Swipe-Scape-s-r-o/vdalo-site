@@ -52,6 +52,12 @@ test('search terms stay outside the metadata pipeline and are encoded once for t
 test('topic pages keep self-canonical links and structured URLs, invalid states are genuine 404s',async()=>{
  const route='/blog?topic=booking-pms&page=2';
  const {html}=await render(route);
+ const canonical='https://www.vdalo.tech'+route;
+ assert.ok(html.includes(`<link rel="canonical" href="${canonical.replaceAll('&','&amp;')}">`));
+ const filtered=await render(route+'&q=PMS');
+ assert.equal(filtered.status,200);
+ assert.ok(filtered.html.includes('<link rel="canonical" href="https://www.vdalo.tech/blog?topic=booking-pms">'));
+ assert.doesNotMatch(filtered.html,/application\/ld\+json/);
  assert.equal(graph(html).find(n=>n['@type']==='CollectionPage').url,'https://www.vdalo.tech'+route);
  assert.equal((main(html).match(/class="blog-featured"/g)||[]).length,9);
  assert.match(html,/aria-current="page">2/);

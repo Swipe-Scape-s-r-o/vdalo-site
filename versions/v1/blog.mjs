@@ -105,8 +105,10 @@ export function prepareBlogPage({origin='',query=new URLSearchParams()}={}) {
   html=html.replace('</head>', `${state.home?`<link rel="preload" as="image" media="(min-width: 768px)" ${variants('/assets/hotel-management-blog.webp',true,false,true)}>`:''}<link rel="stylesheet" href="/blog.css?v=${assetVersion('blog.css')}">${state.home?editorialColumnStyles:''}<script src="/v1/assets/blog-return.js?v=${assetVersion('assets/blog-return.js')}" defer></script></head>`);
   if(!state.home){
    const {name,description,canonical}=state;
+   // The schema reader needs the URL from the topic registry and URLSearchParams.
+   // Encode its attribute separately when serializing the final HTML below.
    html=html.replace(/<title>.*?<\/title>/,()=>`<title>${e(name)}</title>`)
-    .replace(/<link rel="canonical" href="[^"]*">/,()=>`<link rel="canonical" href="${e(canonical)}">`)
+    .replace(/<link rel="canonical" href="[^"]*">/,()=>`<link rel="canonical" href="${canonical}">`)
     .replace(/<meta (name|property)="(description|robots|og:title|og:url|og:description|twitter:title|twitter:description)" content="[^"]*">/g,(_,attr,key)=>{
      const value=key==='robots'?(q?'noindex,follow':'index,follow'):key==='og:url'?canonical:key.endsWith('title')?name:description;
      return `<meta ${attr}="${key}" content="${e(value)}">`;
@@ -117,7 +119,12 @@ export function prepareBlogPage({origin='',query=new URLSearchParams()}={}) {
   html=html.replace(/<main id="main">[\s\S]*?<\/main>/,()=>listing);
   html=html.replace(/href="#/g,'href="/#');
   html=html.replace(/href="\/#([^"]+)"/g,(link,id)=>localAnchorIds.has(id)?`href="#${id}"`:link);
-  const finish=q ? layout=>fillSearch(layout,q) : null;
+  const finish=state.home ? null : layout=>{
+   const {canonical}=state;
+   const rendered=layout.replace(`<link rel="canonical" href="${canonical}">`,
+    ()=>`<link rel="canonical" href="${e(canonical)}">`);
+   return q?fillSearch(rendered,q):rendered;
+  };
   return {html,finish};
 }
 
