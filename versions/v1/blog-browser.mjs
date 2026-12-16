@@ -55,14 +55,16 @@ export function blogHref({topic='',q='',page=1}){
  if(page>1)params.set('page',page);
  return '/blog'+(params.size?'?'+params:'');
 }
-export function lookup(topics,query){
- const q=(query.get('q')||'').trim().replace(/\s+/g,' ').slice(0,100);
- const topic=query.get('topic')||'';
+export function searchTerm(query){
+ return (query.get('q')||'').trim().replace(/\s+/g,' ').slice(0,100);
+}
+export function lookup(topics,query,q=searchTerm(query)){
+ const requestedTopic=query.get('topic')||'';
  const raw=query.get('page')||'1';
- const section=topics.find(t=>t.id===topic);
- if((topic&&!section)||!(/^[1-9]\d{0,3}$/).test(raw))return null;
- const page=Number(raw);
- if(!q&&!topic)return page===1?{home:true}:null;
+ const section=topics.find(t=>t.id===requestedTopic);
+ if((requestedTopic&&!section)||!(/^[1-9]\d{0,3}$/).test(raw))return null;
+ const topic=section?.id||'';
+ if(!q&&!topic)return raw==='1'?{home:true}:null;
  const words=terms(q);
  const items=(section?[section]:topics).flatMap(t=>t.items);
  const scored=items.map(item=>{
@@ -71,10 +73,11 @@ export function lookup(topics,query){
   return {item,score};
  }).filter(r=>r.score).sort((a,b)=>b.score-a.score);
  const pages=Math.max(1,Math.ceil(scored.length/size));
- if(page>pages)return null;
+ const page=Array.from({length:pages},(_,i)=>i+1).find(n=>String(n)===raw);
+ if(!page)return null;
  const title=q?'Результати пошуку':section?.title||'Усі статті';
  const suffix=page>1?' · Сторінка '+page:'';
- return {q,topic,section,page,pages,total:scored.length,title,
+ return {topic,section,page,pages,total:scored.length,title,
   name:title+suffix+' | Блог VDALO',
   description:(section?.description||'Інструкції для готельєрів і команди рецепції.')+suffix,
   canonical:'https://www.vdalo.tech'+blogHref(q?{topic}:{topic,page}),

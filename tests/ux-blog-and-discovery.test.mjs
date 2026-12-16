@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {stat} from 'node:fs/promises';
 import {renderRouteForReview as render} from '../scripts/review-render.mjs';
-import {blogSourceImages} from '../versions/v1/blog.mjs';
+import {blogSourceImages,prepareBlogPage} from '../versions/v1/blog.mjs';
 import {blogImageFiles} from '../versions/v1/blog-images.mjs';
 import {publishedGuide} from '../versions/v1/article-publications.mjs';
 
@@ -32,6 +32,21 @@ test('task search works as GET, offers recovery and keeps search responses out o
  const empty=await render('/blog?q='+encodeURIComponent('«Порожньо» <слово>'));
  assert.match(empty.html,/Спробуйте коротший запит/);
  assert.doesNotMatch(empty.html,/<слово>/);
+});
+
+test('search terms stay outside the metadata pipeline and are encoded once for their destination',async()=>{
+ const q='PMS & "номер" <дім> $&';
+ const query=new URLSearchParams({q});
+ const page=prepareBlogPage({query});
+ assert.doesNotMatch(page.html,/номер&quot;|&lt;дім&gt;/);
+ const {html}=await render('/blog?'+query);
+ assert.ok(html.includes('value="PMS &amp; &quot;номер&quot; &lt;дім&gt; $&amp;"'));
+ assert.doesNotMatch(html,/<дім>|vdalo-search|application\/ld\+json/);
+ assert.doesNotMatch(html.split('</head>')[0],/дім/);
+ const results=await render('/blog?'+new URLSearchParams({q:'PMS &'}));
+ assert.ok(results.html.includes('href="/blog?q=PMS+%26&amp;page=2"'));
+ assert.match(results.html,/src="\/v1\/assets\//);
+ assert.doesNotMatch(results.html,/vdalo-search/);
 });
 
 test('topic pages keep self-canonical links and structured URLs, invalid states are genuine 404s',async()=>{
