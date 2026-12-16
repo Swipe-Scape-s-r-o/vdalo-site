@@ -18,7 +18,7 @@ import {fileURLToPath} from 'node:url';
 import {renderPage as firstPage,withCurrentNavigation} from './versions/v1/render.mjs';
 import {server as leadServer,privacyPage} from './versions/v1/server.mjs';
 import {renderCaseList,renderCase,caseSlugs,caseLastUpdated} from './versions/v1/cases.mjs';
-import {renderBlogPage} from './versions/v1/blog.mjs';
+import {prepareBlogPage} from './versions/v1/blog.mjs';
 import {renderEditorialArticle,editorialArticles,articleDates} from './versions/v1/article-library.mjs';
 import {renderSecondPassArticle,secondPassArticles,modifiedAt as secondPassModifiedAt} from './versions/v1/article-second-pass.mjs';
 import {renderBookingGuide,bookingGuides} from './versions/v1/overbooking-articles.mjs';
@@ -147,7 +147,7 @@ function withoutUnusedHomeImagePreload(html,route){
  if(/<(?:img|video)\b[^>]*\b(?:src|poster)=["']\/v1\/assets\/hero-hotel\.webp(?:\?[^"']*)?["']/i.test(body))return html;
  return html.replace(/<link\b(?=[^>]*\brel=["']preload["'])(?=[^>]*\bas=["']image["'])(?=[^>]*\bhref=["']\/v1\/assets\/hero-hotel\.webp(?:\?[^"']*)?["'])[^>]*>/i,'');
 }
-function send(res,status,text,type='text/html; charset=utf-8',method='GET'){
+function send(res,status,text,type='text/html; charset=utf-8',method='GET',finishHtml=null){
  const isHtml=type.toLowerCase().startsWith('text/html');
  if(isHtml&&status===200)text=appendRelatedGuide(text,res._schemaPath||'');
  let body=isHtml?withSiteTrialOffer(withTagManager(applySitewideSchema(normalizeNonproductMetadata(applyEditorialPackageLinks(applyPreparedContent(text,res._schemaPath||''),res._schemaPath||''),res._schemaPath||''),res._schemaPath||'',indexableSchemaRoutes)),status===200&&trialOfferRoutes.has(res._schemaPath),res._schemaPath):text;
@@ -156,6 +156,7 @@ function send(res,status,text,type='text/html; charset=utf-8',method='GET'){
  if(isHtml&&status===200)body=withFooterCopy(body,res._schemaPath||'');
  const restrictIndex=isHtml&&(res._isStagingHost||res._isContentPreview);
  if(restrictIndex)body=withNoindexRobots(body);
+ if(isHtml&&finishHtml)body=finishHtml(body);
  const publicHtml=isHtml&&res._allowPublicCache&&indexableSchemaRoutes.has(res._schemaPath)&&!restrictIndex;
  res.writeHead(status,{'Content-Type':type,'Cache-Control':publicHtml?'public, max-age=0, s-maxage=300, stale-while-revalidate=86400':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','X-Frame-Options':'DENY',...(restrictIndex?{'X-Robots-Tag':'noindex, nofollow'}:{})});res.end(method==='HEAD'?undefined:body);
 }
@@ -258,12 +259,12 @@ const server=http.createServer(async(req,res)=>{
   if(pathname==='/cases')return send(res,200,prefix(renderCaseList(),'v1'));
   if(caseSlugs.includes(pathname))return send(res,200,prefix(renderCase(pathname.slice('/cases/'.length)),'v1'));
   if(pathname==='/blog'){
-   const page=renderBlogPage({origin:'https://www.vdalo.tech',query:url.searchParams});
+   const page=prepareBlogPage({origin:'https://www.vdalo.tech',query:url.searchParams});
    if(!page){
     res._schemaPath='';
     return send(res,404,renderNotFound());
    }
-   return send(res,200,prefix(page,'v1'));
+   return send(res,200,prefix(page.html,'v1'),'text/html; charset=utf-8',req.method,page.finish);
   }
   if(pathname==='/authors/'){res.writeHead(308,{Location:'/authors'+url.search,'Cache-Control':'public, max-age=300'});return res.end();}
   if(pathname==='/authors')return send(res,200,prefix(renderAuthorsDirectory(),'v1'));

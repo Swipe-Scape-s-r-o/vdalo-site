@@ -1,5 +1,5 @@
 import {blogImageFiles} from './blog-images.mjs';
-import {createTopics,lookup,resultContent,searchForm,topicMore} from './blog-browser.mjs';
+import {createTopics,lookup,resultContent,searchForm,searchTerm,topicMore} from './blog-browser.mjs';
 import {renderPage, escape as e} from './render.mjs';
 import {assetUrl,assetVersion} from './assets.mjs';
 import {pmsArticle} from './article-pms.mjs';
@@ -81,8 +81,17 @@ const content=`<main id="main" class="blog-page"><section class="blog-hero"><div
 
 const localAnchorIds=new Set(['main','blog-categories','blog-cases','blog-authors',...categories.map(category=>category.id)]);
 
-export function renderBlogPage({origin='',query=new URLSearchParams()}={}) {
-  const state=lookup(topics,query);
+// Render the query as a slot in text, the search control and URLSearchParams.
+// Real input is encoded for each context only after the shared HTML transforms.
+const searchSlot='{vdalo-search}';
+function fillSearch(layout,q){
+ const text=e(q);
+ const encoded=new URLSearchParams({q}).toString().slice('q='.length);
+ return layout.replace(/\{vdalo-search\}|%7Bvdalo-search%7D/g,slot=>slot===searchSlot?text:encoded);
+}
+export function prepareBlogPage({origin='',query=new URLSearchParams()}={}) {
+  const q=searchTerm(query);
+  const state=lookup(topics,query,q);
   if(!state)return null;
   let html=renderPage({origin,full:false});
   html=html.replace(/<title>[\s\S]*?<\/title>/, '<title>Блог для готелів: статті, кейси й інструкції | VDALO</title>');
@@ -99,13 +108,20 @@ export function renderBlogPage({origin='',query=new URLSearchParams()}={}) {
    html=html.replace(/<title>.*?<\/title>/,()=>`<title>${e(name)}</title>`)
     .replace(/<link rel="canonical" href="[^"]*">/,()=>`<link rel="canonical" href="${e(canonical)}">`)
     .replace(/<meta (name|property)="(description|robots|og:title|og:url|og:description|twitter:title|twitter:description)" content="[^"]*">/g,(_,attr,key)=>{
-     const value=key==='robots'?(state.q?'noindex,follow':'index,follow'):key==='og:url'?canonical:key.endsWith('title')?name:description;
+     const value=key==='robots'?(q?'noindex,follow':'index,follow'):key==='og:url'?canonical:key.endsWith('title')?name:description;
      return `<meta ${attr}="${key}" content="${e(value)}">`;
     })
-    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,()=>state.q?'':`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'CollectionPage',url:canonical,name})}</script>`);
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,()=>q?'':`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'CollectionPage',url:canonical,name})}</script>`);
   }
-  html=html.replace(/<main id="main">[\s\S]*?<\/main>/,()=>state.home?content:resultContent(state,articleCard,topics));
+  const listing=state.home?content:resultContent({...state,q:q?searchSlot:''},articleCard,topics);
+  html=html.replace(/<main id="main">[\s\S]*?<\/main>/,()=>listing);
   html=html.replace(/href="#/g,'href="/#');
   html=html.replace(/href="\/#([^"]+)"/g,(link,id)=>localAnchorIds.has(id)?`href="#${id}"`:link);
-  return html;
+  const finish=q ? layout=>fillSearch(layout,q) : null;
+  return {html,finish};
+}
+
+export function renderBlogPage(options) {
+ const page=prepareBlogPage(options);
+ return page?.finish ? page.finish(page.html) : page?.html??null;
 }
