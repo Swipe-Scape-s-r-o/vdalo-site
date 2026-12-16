@@ -32,7 +32,8 @@ function setup({values=new Map(),blockedStorage=false,withCalendar=false,withCon
   document.querySelector=selector=>pricing.elements.get(selector)??query(selector);
   document.body={toggleAttribute:(name,on)=>{pricing.attributes.set(name,on);}};
   context.IntersectionObserver=context.window.IntersectionObserver=class {
-   constructor(callback){pricing.notify=callback;}
+   constructor(callback,options){pricing.notify=callback;pricing.options=options;}
+   disconnect(){pricing.observed.length=0;}
    observe(target){pricing.observed.push(target);}
   };
  }
@@ -78,6 +79,22 @@ test('gift clearance covers the preview and remains active through the pricing l
  assert.equal(active(),true);
  pricing.notify([{target:link,isIntersecting:false}]);
  assert.equal(active(),false);
+});
+test('a returning gift clears both blog listings and reappears beyond them',()=>{
+ for(const selector of ['.blog-page #blog-categories','.blog-page .result-list']){
+  const listing={};
+  const pricing={elements:new Map([[selector,listing]]),attributes:new Map(),observed:[]};
+  const app=setup({withContact:true,pricing,values:new Map([['vdalo-site-contact-visible-v1','seen']])});
+  assert.deepEqual(pricing.observed,[listing]);
+  assert.equal(pricing.options.rootMargin,'-620px 0px 0px 0px');
+  pricing.notify([{target:listing,isIntersecting:true}]);
+  assert.equal(pricing.attributes.get('data-contact-blog-visible'),true);
+  app.dispatch('resize');
+  assert.deepEqual(pricing.observed,[listing]);
+  pricing.notify([{target:listing,isIntersecting:false}]);
+  assert.equal(pricing.attributes.get('data-contact-blog-visible'),false);
+  assert.equal(app.contact.hidden,false);
+ }
 });
 test('the gift clears catalog shortcuts before search and while results are cleared',()=>{
  const hero={},example={},catalog={},matches={};
