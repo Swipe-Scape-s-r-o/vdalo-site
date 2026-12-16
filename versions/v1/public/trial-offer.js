@@ -144,6 +144,21 @@
  // Cover the whole catalog, including shortcuts before the first search.
  // Keep these display-only guards separate from the invitation timers.
  const protectedAreas=[...pricing,document.querySelector('.product-peek')].filter(Boolean);
+ const blogList=document.querySelector('.blog-page #blog-categories')||document.querySelector('.blog-page .result-list');
+ if(contact&&blogList&&'IntersectionObserver' in window){
+  // Only watch the lower strip occupied by the launcher and its animated hand.
+  let listObserver;
+  const watchList=()=>{
+   listObserver?.disconnect();
+   const inset=Math.max(0,window.innerHeight-180);
+   listObserver=new IntersectionObserver(([entry])=>{
+    document.body.toggleAttribute('data-contact-blog-visible',entry.isIntersecting);
+   },{rootMargin:`-${inset}px 0px 0px 0px`});
+   listObserver.observe(blogList);
+  };
+  watchList();
+  addEventListener('resize',watchList);
+ }
  const forms=new Set();
  if(window.location?.pathname && window.location.pathname!=='/'){
   for(const area of document.querySelectorAll?.('main form, main [role="search"], main [data-tool-filter], main #site-options')||[]){

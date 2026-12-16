@@ -92,7 +92,7 @@ test('pricing requests retain the quote, split unit counts and selected modules 
  assert.match(pain,/Кількість номерів: 8\nКількість будиночків: 6/);
  assert.match(pain,/Онлайн-бронювання, Преміумсайт, Channel Manager, SPA та погодинне бронювання × 2/);
  assert.match(pain,/Період оплати: 6 міс\./);
- assert.match(pain,/Попередня вартість за період: 21\s848,52 грн$/);
+ assert.match(pain,/Попередня вартість за період: 21\s849 грн$/);
 
  const body={name:base.name,contact:phone,consent:true,form_kind:'contact',property_type:context.propertyLabel,units:String(context.units),pain,submission_id:randomUUID()};
  const handler=(req,res,options)=>lead(req,res,'audit',options);
