@@ -131,17 +131,34 @@ export function pricing2027Quote({units,type,selection={},months=1}) {
  return {lines,baseCents,periodDiscount,modulePercent,moduleDiscountCents,monthlyCents,totalCents:monthlyCents*months,months};
 }
 
-const pricingNumber = new Intl.NumberFormat('uk-UA',{maximumFractionDigits:2});
-const pricingWithKopiykas = new Intl.NumberFormat('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2});
+// Keep rates and discounts in kopecks until the whole period has been calculated.
+const pricingNumber = new Intl.NumberFormat('uk-UA',{maximumFractionDigits:0});
+export function pricingHryvnias(cents) {
+ const amount=Math.abs(cents);
+ const whole=Math.floor(amount/100)+(amount%100>=40?1:0);
+ return cents<0 && whole ? -whole : whole;
+}
+
 export function pricingMoney(cents) {
- const formatter = cents%100===0 ? pricingNumber : pricingWithKopiykas;
- return `${formatter.format(cents/100)} грн`;
+ return `${pricingNumber.format(pricingHryvnias(cents))} грн`;
+}
+
+export function pricingQuoteRows(quote) {
+ const {baseCents,periodDiscount,lines,months,moduleDiscountCents,modulePercent,totalCents}=quote;
+ const amounts=[
+  ['Базова PMS'+(periodDiscount && baseCents ? ` · знижка ${periodDiscount}%` : ''),baseCents*months],
+  ...lines.map(line=>[line.name,line.cents*months]),
+ ];
+ if(moduleDiscountCents)amounts.push([`Знижка на модулі ${modulePercent}%`,-moduleDiscountCents*months]);
+ const difference=pricingHryvnias(totalCents)-amounts.reduce((sum,[,cents])=>sum+pricingHryvnias(cents),0);
+ if(difference)amounts.push(['Округлення за період',difference*100]);
+ return amounts.map(([name,cents])=>[name,(cents<0?'−':'')+pricingMoney(Math.abs(cents))]);
 }
 
 export function pricingModuleListRate(module) {
  if(module.tiers) return module.tiers.map(value=>pricingNumber.format(value)).join(' / ')+' грн/міс';
  const price=pricingNumber.format(module.price);
- if(module.perUnitCents) return `${price} грн + ${pricingMoney(module.perUnitCents)} за одиницю/міс`;
+ if(module.perUnitCents) return `Від ${pricingMoney(module.price*100+module.perUnitCents)}/міс залежно від кількості одиниць`;
  if(module.smallPerUnit) return `${price} грн/міс для готелю · ${module.smallBase} грн + ${module.smallPerUnit} грн за будиночок або апартамент/міс`;
  if(module.rule==='progressive') return `Від ${price} грн/міс`;
  if(module.rule==='each') return `${price} грн/міс за кожен кіоск`;
