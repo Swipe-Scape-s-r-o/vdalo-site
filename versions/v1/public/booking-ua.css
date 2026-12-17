@@ -1,0 +1,15 @@
+.article-reader .article-body .booking-offer{margin:2rem 0;padding:clamp(1.25rem,3vw,2rem);background:#f8e9f1;border-radius:20px;color:#39233e}
+.article-reader .booking-offer h3{margin-top:0}
+.article-reader .article-body a[data-location^="blog-booking-"]{white-space:normal;overflow-wrap:anywhere;line-height:1.28;text-align:center;min-height:48px;max-width:100%;height:auto;padding:14px 22px}
+.article-reader .article-body .booking-insight{display:block;background:#39233e;color:#fff7fa;margin:1.5rem 0 2rem;padding:clamp(1rem,3vw,2rem);border-radius:18px}
+.article-reader .booking-insight figcaption{font-size:1.1rem;line-height:1.3;color:inherit;text-align:left;font-weight:700;margin:0 0 1.1rem}
+.article-reader .booking-insight small{display:block;line-height:1.45;color:#f1dce9;margin-top:1rem}
+.article-reader .booking-bar{display:grid;grid-template-columns:6.25em minmax(0,1fr) 4.65em;gap:.45rem;align-items:center;margin:.6rem 0;font-size:clamp(.875rem,2vw,1rem)}
+.article-reader .booking-bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.article-reader .booking-bar progress{appearance:none;display:block;width:100%;height:.65rem;background:#fff2;border:0;border-radius:1rem;overflow:hidden}
+.article-reader .booking-bar progress::-webkit-progress-bar{background:transparent}
+.article-reader .booking-bar progress::-webkit-progress-value{background:#ff96bf;border-radius:1rem}
+.article-reader .booking-bar progress::-moz-progress-bar{background:#ff96bf;border-radius:1rem}
+.article-reader .article-data-figure:has(.booking-zoom) img{width:auto;max-width:100%;margin-inline:auto}
+.article-reader .article-data-figure:has(.booking-zoom) img[height="1664"]{width:min(100%,310px)}
+.article-reader .article-data-figure .booking-zoom{display:inline-block;font-weight:650;white-space:nowrap;padding-block:.3rem}

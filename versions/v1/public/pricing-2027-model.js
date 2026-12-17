@@ -48,7 +48,7 @@ export const pricing2027Modules = [
  {id:'website',group:'sales',name:'Преміумсайт',href:'/hotel-site-builder',price:550,discount:true},
  {id:'domain',group:'sales',name:'Власний домен',href:'/hotel-site-builder',price:150},
  {id:'channels',group:'sales',name:'Channel Manager',href:'/hotel-channel-manager',price:490,perUnitCents:4528},
- {id:'dynamic',group:'sales',name:'Динамічне ціноутворення',href:'/hotel-revenue-management',price:490,status:'Бета · уточніть доступність'},
+ {id:'dynamic',group:'sales',name:'Динамічне ціноутворення',href:'/hotel-price-autopilot',price:490},
  {id:'guest-page',group:'guest',name:'Персональна гостьова сторінка',href:'/hotel-guest-app',tiers:[449,699,999]},
  {id:'guest-app',group:'guest',name:'Гостьовий застосунок',href:'/hotel-guest-app',price:100},
  {id:'kiosk',group:'guest',name:'Кіоск самообслуговування',href:'/hotel-self-check-in-kiosk',price:690,count:'Кількість кіосків',rule:'each'},

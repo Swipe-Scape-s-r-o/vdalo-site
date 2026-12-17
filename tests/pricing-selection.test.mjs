@@ -103,7 +103,7 @@ test('2027 quotes charge addons for a single Free unit and include Channel Manag
  assert.equal(quote(6,'cabins',{messaging:1}).lines[0].cents,50000);
  assert.equal(quote(6,'hotel',{messaging:1}).lines[0].cents,69000);
  for (const [rooms,rate] of [[20,44900],[21,69900],[50,69900],[51,99900]]) assert.equal(quote(rooms,'hotel',{'guest-page':1}).lines[0].cents,rate);
- assert.equal(quote(6,'cabins',{dynamic:1}).lines.length,0);
+ assert.equal(quote(6,'cabins',{dynamic:1}).lines[0].cents,49000);
  assert.equal(quote(6,'cabins',{spa:0}),null);
 });
 
@@ -112,7 +112,8 @@ test('public pricing surfaces expose the 2027 rule while the old payment contrac
  for (const {html} of [home, pricing, catalog, free]) assert.match(html,/навіть для одного будиночка/);
  for (const {html} of [home, pricing, catalog]) assert.match(html,/Гарантія ціни до 31\.12\.2027 включно/);
  assert.match(pricing.html,/data-quote-module value="booking"/);
- assert.match(pricing.html,/data-quote-module value="dynamic" disabled/);
+ assert.match(pricing.html,/data-quote-module value="dynamic"/);
+ assert.doesNotMatch(pricing.html,/data-quote-module value="dynamic"[^>]*disabled/);
  assert.match(pricing.html,/data-quote-period/);
  assert.match(catalog.html,/id="catalog-pricing-2027"/);
  for(const {html} of [pricing,catalog]){
