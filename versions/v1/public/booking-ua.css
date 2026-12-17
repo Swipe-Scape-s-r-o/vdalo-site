@@ -10,3 +10,6 @@
 .article-reader .booking-bar progress::-webkit-progress-bar{background:transparent}
 .article-reader .booking-bar progress::-webkit-progress-value{background:#ff96bf;border-radius:1rem}
 .article-reader .booking-bar progress::-moz-progress-bar{background:#ff96bf;border-radius:1rem}
+.article-reader .article-data-figure:has(.booking-zoom) img{width:auto;max-width:100%;margin-inline:auto}
+.article-reader .article-data-figure:has(.booking-zoom) img[height="1664"]{width:min(100%,310px)}
+.article-reader .article-data-figure .booking-zoom{display:inline-block;font-weight:650;white-space:nowrap;padding-block:.3rem}

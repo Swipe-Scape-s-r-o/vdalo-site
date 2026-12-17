@@ -32,6 +32,13 @@ test('Booking.com articles link the cluster and have contextual requests with a 
   assert.ok(html.includes('rel="canonical" href="https://www.vdalo.tech'+guide.slug+'"'));
   const article=html.match(/<article class="article-body">([\s\S]*?)<\/article>/)?.[1];
   assert.ok(article);
+  assert.equal((article.match(/class="booking-zoom"/g)||[]).length,index===0?2:1);
+  for(const [src,figure] of Object.entries(guide.figures)){
+   assert.ok(article.includes('href="/v1'+src+'"'),src);
+   assert.ok(article.includes('width="'+figure.width+'" height="'+figure.height+'" alt="'));
+   assert.ok(article.includes(figure.caption));
+   assert.equal((await render('/v1'+src)).status,200,src);
+  }
   assert.ok(!article.includes('\u2014'));
   for(const other of index?[guides[0]]:guides.slice(1))assert.ok(article.includes('href="'+other.slug+'"'));
   for(const [,path] of article.matchAll(/<a [^>]*?href="(\/[^"]+)"/g)) destinations.add(path);

@@ -114,8 +114,8 @@ export function renderArticleMarkdown(markdown,{focusSections=false,nofollowExte
     const image = articleFigure.exec(line);
     if (image && Object.hasOwn(figures, image[2])) {
       const [, alt, src] = image;
-      const {width, height, caption} = figures[src];
-      html.push(`<figure class="article-figure article-data-figure"><img src="${escapeHtml(src)}" width="${width}" height="${height}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async"><figcaption>${renderInline(caption)}</figcaption></figure>`);
+      const {width, height, caption, fullSize} = figures[src];
+      html.push(`<figure class="article-figure article-data-figure"><img src="${escapeHtml(src)}" width="${width}" height="${height}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async"><figcaption>${renderInline(caption)}${fullSize ? ` <a class="booking-zoom" href="/v1${escapeHtml(src)}" target="_blank" rel="noopener" aria-label="Відкрити повний розмір у новій вкладці. ${escapeHtml(alt)}">Повний розмір ↗</a>` : ''}</figcaption></figure>`);
       index++;
       continue;
     }
