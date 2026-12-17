@@ -64,7 +64,11 @@ test('standalone pages add one inline contact form without changing their own fo
  assert.equal(withSiteTrialOffer(after,true),after,'idempotent decoration');
  assert.equal(withSiteTrialOffer(before,false),before,'disabled renderer unchanged');
  assert.match(withSiteTrialOffer(before,true,'/tourist-tax/'),/Команда погодить початок тесту/);
- assert.match(withSiteTrialOffer(before,true,'/pricing'),/Картка не потрібна. Зателефонуємо й допоможемо почати/);
+ const offer=withSiteTrialOffer(before,true,'/pricing');
+ assert.match(offer,/14 днів безкоштовно/);
+ assert.match(offer,/Зателефонуємо й покажемо/);
+ assert.match(offer,/data-label="Замовити дзвінок">Замовити дзвінок/);
+ assert.match(offer,/Банківська картка не потрібна/);
 });
 
 test('ordinary pages share one initially hidden gift widget with the Telegram contact',async()=>{
