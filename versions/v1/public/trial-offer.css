@@ -411,3 +411,22 @@ body[data-contact-form-visible] .site-contact-widget:not(:has(details[open])) { 
  }
  body[data-contact-calendar-visible] .site-contact-widget { display:none }
 }
+/* Reserve space before the delayed launcher appears. The open menu stays in flow too. */
+@media(max-width:1000px) {
+ .reader-gift-slot { min-height:100px;padding:0 18px 28px;background:#fcf9fb }
+ .reader-gift-slot .site-contact-widget { position:static;display:block;max-width:480px;margin:auto }
+ .reader-gift-slot .site-contact-holiday { display:none }
+ .reader-gift-slot .site-contact-gift-art { order:-1;width:56px;height:56px;animation:none!important }
+ .reader-gift-slot details { width:100%;border:1px solid #e8cddd;border-radius:16px;background:#fff2f7 }
+ .reader-gift-slot summary {
+  display:flex;align-items:center;gap:14px;width:100%;height:auto;min-height:70px;
+  padding:7px 20px 7px 12px;font-size:16px;font-weight:700
+ }
+ .reader-gift-slot summary::before { content:attr(aria-label) }
+ .reader-gift-slot summary::after {
+  content:"";width:9px;height:9px;margin-left:auto;border:solid currentColor;
+  border-width:0 2px 2px 0;transform:rotate(45deg)
+ }
+ .reader-gift-slot details[open] summary::after { transform:rotate(225deg) }
+ .reader-gift-slot .site-contact-menu { position:static;width:100%;border:0;border-top:1px solid #e8cddd;border-radius:0 0 16px 16px;box-shadow:none }
+}

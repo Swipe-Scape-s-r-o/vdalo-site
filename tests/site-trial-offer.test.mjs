@@ -23,6 +23,11 @@ test('every published ordinary route receives exactly one offer, form and contro
   assert.ok((response.html.match(/id="audit-dialog"/g)||[]).length<=1,route);
   assert.equal((response.html.match(/src="\/v1\/app\.js\?/g)||[]).length,1,route);
   assert.equal((response.html.match(/src="\/v1\/trial-offer\.js\?/g)||[]).length,1,route);
+  if(route.startsWith('/blog/') && response.html.includes('article-reader')){
+   assert.match(response.html,/<\/main><div class="reader-gift-slot"><div class="site-contact-widget" data-site-contact hidden>[\s\S]*?<\/details>\s*<\/div><\/div>\s*<footer\b/,route);
+   assert.equal((response.html.match(/\bdata-site-contact\b/g)||[]).length,1,route);
+   assert.equal((response.html.match(/id="site-gift-wheel"/g)||[]).length,1,route);
+  }
  }
 });
 
@@ -74,6 +79,7 @@ test('standalone pages add one inline contact form without changing their own fo
 test('ordinary pages share one initially hidden gift widget with the Telegram contact',async()=>{
  for(const route of ['/','/pricing','/blog','/contact']){
   const {html}=await renderRouteForReview(route);
+  assert.doesNotMatch(html,/reader-gift-slot/,route);
   assert.equal((html.match(/\bdata-site-contact\b/g)||[]).length,1,route);
   assert.doesNotMatch(html,/data-floating-contact/,route);
   assert.match(html,/data-site-contact hidden/);

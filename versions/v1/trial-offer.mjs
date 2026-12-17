@@ -48,8 +48,7 @@ export function renderTrialOffer({ improvedCopy = false } = {}) {
  </dialog>`;
 }
 
-function renderSiteContact() {
- const form = callbackForm({ id: 'gift-lead', variant: 'gift-wheel', location: 'contact-widget', button: 'Залишити заявку на подарунок' });
+function renderGiftLauncher() {
  const holidaySprites = [['arrival','reach'],['reach','reach'],['wag','wag']].map(([pose, asset]) =>
   `<img alt="" decoding="async" hidden data-holiday-sprite="${pose}" data-src="/v1${assetUrl(`vdalo-holiday-${asset}.webp`)}">`
  ).join('');
@@ -69,8 +68,12 @@ function renderSiteContact() {
  <a href="${telegramSupportUrl}" target="_blank" rel="noopener noreferrer">Написати в Telegram <span aria-hidden="true">↗</span></a>
  </div>
  </details>
- </div>
- <dialog id="site-gift-wheel" class="home-trial-offer site-gift-dialog" aria-labelledby="site-gift-title" aria-describedby="site-gift-intro">
+ </div>`;
+}
+
+function renderGiftDialog() {
+ const form = callbackForm({ id: 'gift-lead', variant: 'gift-wheel', location: 'contact-widget', button: 'Залишити заявку на подарунок' });
+ return `<dialog id="site-gift-wheel" class="home-trial-offer site-gift-dialog" aria-labelledby="site-gift-title" aria-describedby="site-gift-intro">
  <button type="button" class="home-offer-close" data-gift-close aria-label="Закрити колесо подарунків" autofocus>${closeIcon}</button>
  <div class="home-offer-scroll">
  <h2 id="site-gift-title">Заберіть свій подарунок</h2>
@@ -103,6 +106,9 @@ export function withSiteTrialOffer(html,enabled=false,pathname='') {
  const assets=`<link rel="stylesheet" href="/v1/trial-offer.css?v=${assetVersion('trial-offer.css')}">${app}<script src="/v1/trial-offer.js?v=${assetVersion('trial-offer.js')}" defer></script>`;
  const withContact = Boolean(pathname) && !/^\/(?:v1\/)?(?:hotel-)?tourist-tax(?:\/|$)/.test(pathname);
  if (withContact) html = html.replace('<div class="floating-contact" data-floating-contact hidden></div>', '');
- const contact = withContact ? renderSiteContact() : '';
+ const launcher = withContact ? renderGiftLauncher() : '';
+ const article = withContact && /<main\b[^>]*\barticle-reader\b/.test(html);
+ if (article) html = html.replace('</main>', `</main><div class="reader-gift-slot">${launcher}</div>`);
+ const contact = withContact ? (article ? '' : launcher) + renderGiftDialog() : '';
  return html.replace(/<\/head>/i,`${assets}</head>`).replace(/<\/body>/i,`${renderTrialOffer({ improvedCopy: withContact })}${contact}</body>`);
 }
