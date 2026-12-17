@@ -7,6 +7,7 @@ test('quotes transfer configuration only, including mixed properties, discounts,
  for (const [type,quantity,extraQuantity,selection,months,expected] of [
   ['hotel',12,null,{booking:1,website:1,domain:1},12,2434800],
   ['cabins',1,null,{},1,0],
+  ['cabins',1,null,{dynamic:1},1,49000],
   ['resort',8,6,{kiosk:2,channels:1,spa:3,halls:1},6],
   ['hostel',0,3,{'guest-page':1},1],
  ]) {
@@ -26,7 +27,7 @@ test('quotes transfer configuration only, including mixed properties, discounts,
  }
 });
 test('invalid, discontinued or unavailable modules cannot produce a silent partial quote',()=>{
- for(const query of ['modules=dynamic','modules=booking,booking','modules=kiosk:0','months=4','modules=booking:3','modules=__proto__','modules=halls:10000','modules=unknown','modules=spa:2:4']) {
+ for(const query of ['modules=minibar','modules=booking,booking','modules=kiosk:0','months=4','modules=booking:3','modules=__proto__','modules=halls:10000','modules=unknown','modules=spa:2:4']) {
   assert.equal(readSharedModules(new URLSearchParams(query)),null,query);
  }
  assert.deepEqual(readSharedModules(new URLSearchParams('quantity=3&property=hotel')),{selection:{},months:1});

@@ -35,6 +35,36 @@ body:has(#home-trial-offer[open]){overflow:hidden}
 @media(max-width:360px){.home-trial-offer .home-offer-scroll{padding-inline:20px}.home-trial-offer h2{font-size:25px}}
 @media(prefers-reduced-motion:no-preference){.home-trial-offer[open]{animation:home-offer-enter 200ms cubic-bezier(.23,1,.32,1)}@keyframes home-offer-enter{from{opacity:.6;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}}
 
+/* The timed callback has its own layout. The gift form shares the base styles. */
+.home-trial-offer .home-offer-duration {
+ position:absolute;top:18px;left:32px;display:inline-flex;align-items:center;gap:7px;
+ padding:6px 12px;border-radius:20px;background:#ffe3ee;color:#782650;font:650 13px/1.5 Inter,Arial,sans-serif
+}
+.home-offer-duration .ui-icon{width:17px;height:17px}
+.home-trial-offer .home-offer-callback {
+ padding:6px 32px 12px;scrollbar-gutter:auto;text-align:left
+}
+.home-trial-offer .home-offer-callback h2,
+.home-trial-offer .home-offer-callback .form-success{text-align:left}
+.home-trial-offer .home-offer-callback>p{margin:8px 0 0;max-width:none;text-align:left;text-wrap:balance;color:#5a485e}
+.home-trial-offer .home-offer-callback .home-offer-content{margin-top:20px}
+.home-trial-offer .home-offer-callback .field{min-width:0}
+.home-trial-offer .home-offer-callback .consent-field a{white-space:nowrap}
+.home-trial-offer .home-offer-callback .home-offer-note{margin-top:10px;font-size:13px;color:#5a485e}
+.home-trial-offer .home-offer-callback .home-offer-later{margin-top:0}
+@media(min-width:560px){
+ .home-trial-offer .home-offer-callback .home-offer-fields{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}
+}
+@media(max-width:559px){
+ .home-trial-offer .home-offer-duration{left:20px}
+ .home-trial-offer .home-offer-callback{padding-inline:20px}
+}
+@media(max-height:620px){
+ .home-trial-offer .home-offer-callback{padding-bottom:8px}
+ .home-trial-offer .home-offer-callback :is(.home-offer-content,.consent-field,.home-button){margin-top:12px}
+ .home-trial-offer .home-offer-callback .home-offer-fields{gap:8px}
+}
+
 .site-contact-widget {
  --contact-right:max(20px,env(safe-area-inset-right));
  --gift-arrival-duration:1750ms;
@@ -380,4 +410,23 @@ body[data-contact-form-visible] .site-contact-widget:not(:has(details[open])) { 
   bottom:calc(86px + env(safe-area-inset-bottom));
  }
  body[data-contact-calendar-visible] .site-contact-widget { display:none }
+}
+/* Reserve space before the delayed launcher appears. The open menu stays in flow too. */
+@media(max-width:1000px) {
+ .reader-gift-slot { min-height:100px;padding:0 18px 28px;background:#fcf9fb }
+ .reader-gift-slot .site-contact-widget { position:static;display:block;max-width:480px;margin:auto }
+ .reader-gift-slot .site-contact-holiday { display:none }
+ .reader-gift-slot .site-contact-gift-art { order:-1;width:56px;height:56px;animation:none!important }
+ .reader-gift-slot details { width:100%;border:1px solid #e8cddd;border-radius:16px;background:#fff2f7 }
+ .reader-gift-slot summary {
+  display:flex;align-items:center;gap:14px;width:100%;height:auto;min-height:70px;
+  padding:7px 20px 7px 12px;font-size:16px;font-weight:700
+ }
+ .reader-gift-slot summary::before { content:attr(aria-label) }
+ .reader-gift-slot summary::after {
+  content:"";width:9px;height:9px;margin-left:auto;border:solid currentColor;
+  border-width:0 2px 2px 0;transform:rotate(45deg)
+ }
+ .reader-gift-slot details[open] summary::after { transform:rotate(225deg) }
+ .reader-gift-slot .site-contact-menu { position:static;width:100%;border:0;border-top:1px solid #e8cddd;border-radius:0 0 16px 16px;box-shadow:none }
 }
