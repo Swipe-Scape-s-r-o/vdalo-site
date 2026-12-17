@@ -23,18 +23,20 @@ function callbackForm({ id, variant, location, context = '', button, note = '' }
 }
 
 export function renderTrialOffer({ improvedCopy = false } = {}) {
- const heading = 'Допоможемо почати 14-денний тест';
+ const heading = improvedCopy ? 'Спробуйте VDALO' : 'Допоможемо почати 14-денний тест';
  const intro = improvedCopy
-  ? 'За 14 безкоштовних днів перевірте, як вести бронювання, бачити оплати й готувати номери до заїзду в одній системі.'
+  ? 'Зателефонуємо й покажемо, як вести бронювання та звіряти оплати.'
   : 'Залиште контакти. Команда допоможе розпочати тестування у вашому готелі.';
  const form = callbackForm({
   id: 'home-offer', variant: 'timed-trial', location: 'site-timed-trial',
-  context: 'Заявка на 14-денний тест VDALO з попапу', button: 'Попросити допомогу зі стартом',
-  note: improvedCopy ? 'Картка не потрібна. Зателефонуємо й допоможемо почати.' : 'Без банківської картки. Команда погодить початок тесту.'
+  context: 'Заявка на 14-денний тест VDALO з попапу',
+  button: improvedCopy ? 'Замовити дзвінок' : 'Попросити допомогу зі стартом',
+  note: improvedCopy ? 'Банківська картка не потрібна.' : 'Без банківської картки. Команда погодить початок тесту.'
  });
- return `<dialog id="home-trial-offer" class="home-trial-offer" data-site-trial-offer aria-labelledby="home-trial-offer-title" aria-describedby="home-trial-offer-copy">
+ return `<dialog id="home-trial-offer" class="home-trial-offer" data-site-trial-offer aria-labelledby="home-trial-offer-title" aria-describedby="${improvedCopy ? 'home-offer-duration ' : ''}home-trial-offer-copy">
  <button type="button" class="home-offer-close" data-home-offer-dismiss aria-label="Закрити пропозицію" autofocus>${closeIcon}</button>
- <div class="home-offer-scroll">
+ ${improvedCopy ? `<span class="home-offer-duration" id="home-offer-duration">${icon('calendar')}14 днів безкоштовно</span>` : ''}
+ <div class="home-offer-scroll${improvedCopy ? ' home-offer-callback' : ''}">
  <h2 id="home-trial-offer-title">${heading}</h2>
  <p id="home-trial-offer-copy">${intro}</p>
  <div class="home-offer-content">

@@ -1,3 +1,15 @@
+/* Wide, text-bearing covers in the six Booking.com guides. */
+@media (min-width:801px){
+ .editorial-reading .reader-hero{grid-template-columns:minmax(0,49fr) minmax(0,51fr);gap:clamp(26px,3.4vw,48px)}
+ .editorial-reading .article-header h1{font-size:clamp(31px,3.25vw,44px)}
+ .editorial-reading .article-lead{margin:18px 0 22px;line-height:1.55}
+}
+.editorial-reading .reader-byline{flex-flow:row wrap;align-items:center;justify-content:space-between}
+@media (max-width:800px){
+ .editorial-reading .article-header .reader-mobile-contents{margin:18px 0 0}
+ .editorial-reading .reader-hero .article-cover{width:calc(100% + 8px);max-width:684px;justify-self:center;margin-inline:0}
+}
+
 .article-reader .article-body .booking-offer{margin:2rem 0;padding:clamp(1.25rem,3vw,2rem);background:#f8e9f1;border-radius:20px;color:#39233e}
 .article-reader .booking-offer h3{margin-top:0}
 .article-reader .article-body a[data-location^="blog-booking-"]{white-space:normal;overflow-wrap:anywhere;line-height:1.28;text-align:center;min-height:48px;max-width:100%;height:auto;padding:14px 22px}
