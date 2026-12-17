@@ -330,7 +330,8 @@ test('channel checks and price modes keep their scope across the new and existin
   assert.match(autopilot, /<th scope="row">Вручну<\/th><td>Працівник<\/td><td>Не застосовуються<\/td>/);
   assert.match(autopilot, /<th scope="row">Автопілот<\/th><td>Автоматичний режим<\/td><td>Застосовуються<\/td>/);
   for (const html of [revenues, modules]) {
-    assert.match(html, /Автопілот ціни в Україні проходить бета-тестування/);
+    assert.match(html, /Автопілот ціни/);
+    assert.doesNotMatch(html, /Автопілот ціни[^<.]{0,80}бета/iu);
     assert.match(html, /href="\/hotel-price-autopilot"/);
     assert.match(html, /БЕТА/);
   }

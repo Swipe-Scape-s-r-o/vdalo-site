@@ -43,10 +43,10 @@ test('unavailable product modules are explicitly marked as in development',()=>{
 
 test('PMS status catalog uses distinct responsive cards for beta and development modules',()=>{
   const html=renderSeoPage('/hotel-pms-modules');
-  assert.equal([...html.matchAll(/class="module-status-card"/g)].length,10);
-  assert.equal([...html.matchAll(/class="module-status-icon" aria-hidden="true"/g)].length,10);
-  for(const label of ['Автопілот ціни','Аналітика QR','ПРРО та інтеграція з Дією'])assert.ok(html.includes(label),`${label} should be presented as a scannable status card`);
-  for(const label of ['AI-помічник для працівників','Онлайн-оплата бронювання'])assert.match(html,new RegExp(`class="module-feature-card"(?:(?!</article>)[\\s\\S])*?<h3>${label}</h3>`));
+  assert.equal([...html.matchAll(/class="module-status-card"/g)].length,9);
+  assert.equal([...html.matchAll(/class="module-status-icon" aria-hidden="true"/g)].length,9);
+  for(const label of ['Розширені правила тарифів','Аналітика QR','ПРРО та інтеграція з Дією'])assert.ok(html.includes(label),`${label} should be presented as a scannable status card`);
+  for(const label of ['Автопілот ціни','AI-помічник для працівників','Онлайн-оплата бронювання'])assert.match(html,new RegExp(`class="module-feature-card"(?:(?!</article>)[\\s\\S])*?<h3>${label}</h3>`));
   assert.match(html,/class="module-status-grid"[\s\S]*?class="module-status-card"/);
 });
 

@@ -10,9 +10,12 @@ import {editorialGuides} from './editorial-columns.mjs';
 import {seoPackageArticles} from './seo-package-articles.mjs';
 import {reserveLogGuide} from './reserve-log-guide.mjs';
 import {wefGuides} from './wef-guides.mjs';
+import {assetVersion} from './assets.mjs';
+import {bookingUaGuides} from './booking-ua-guides.mjs';
 import {siteBookingGuides} from './site-booking-guides.mjs';
 
 const origin='https://www.vdalo.tech';
+const bookingStyles='<link rel="stylesheet" href="/v1/booking-ua.css?v='+assetVersion('booking-ua.css')+'">';
 const publicationDateFormat=new Intl.DateTimeFormat('uk-UA',{dateStyle:'long',timeZone:'UTC'});
 const coverImages={
  'overbuking-u-goteli':['blog-overbooking-hotel-vdalo.webp','Орися звіряє паперовий запис із даними на ноутбуці.'],
@@ -95,7 +98,7 @@ const airbnbHotelsArticle=Object.freeze({
 });
 
 import {publishedGuide} from './article-publications.mjs';
-export const bookingGuides=[...siteBookingGuides,...wefGuides,airbnbHotelsArticle,...overbookingArticles,...frontDeskGuides,...editorialGuides,...seoPackageArticles,reserveLogGuide].map(publishedGuide);
+export const bookingGuides=[...bookingUaGuides,...siteBookingGuides,...wefGuides,airbnbHotelsArticle,...overbookingArticles,...frontDeskGuides,...editorialGuides,...seoPackageArticles,reserveLogGuide].map(publishedGuide);
 
 export function renderOverbookingArticle(slug){
  const article=bookingGuides.find(item=>item.slug===slug);
@@ -118,6 +121,20 @@ export function renderBookingGuide(article){
  const context=pageContexts[article.slug];
  const showMobileContents=Boolean(context||article.category);
  const rendered=renderArticleMarkdown(article.body,{focusSections:showMobileContents,nofollowExternalLinks:article.nofollowExternalLinks,figures:article.figures});
+ const inquiryAttrs=offer=>offer?.interest?` data-open="audit" data-location="${e(offer.location)}" data-form-context="${e(offer.context)}" data-interest="${e(offer.interest)}"`:'';
+ if(article.inlineOffer){
+  const offer=article.inlineOffer;
+  const start=rendered.html.indexOf('>'+e(offer.heading)+'</h3>');
+  const from=rendered.html.lastIndexOf('<h3 ',start);
+  const marker='<p><a href="'+e(offer.href)+'">'+e(offer.label)+'</a></p>';
+  const end=rendered.html.indexOf(marker,start);
+  if(from<0||end<0)throw new Error('Missing inline offer for '+article.slug);
+  rendered.html=rendered.html.slice(0,from)+'<div class="article-conclusion booking-offer">'+rendered.html.slice(from,end)+'<a class="button" href="'+e(offer.href)+'"'+inquiryAttrs(offer)+'>'+e(offer.label)+'</a></div>'+rendered.html.slice(end+marker.length);
+ }
+ if(article.chart){
+  let table=0;
+  rendered.html=rendered.html.replaceAll('</table></div>',end=>++table===article.chart[0]?end+article.chart[1]:end);
+ }
  const lastSection=rendered.toc.at(-1);
  const contextId=context&&lastSection?.[0]===context[0]?lastSection[1]:null;
  const contextStart=contextId?rendered.html.lastIndexOf(`<section id="${e(contextId)}" tabindex="-1">`):-1;
@@ -148,8 +165,8 @@ export function renderBookingGuide(article){
   .replace(/<meta property="og:url" content="[^"]*">/,`<meta property="og:url" content="${origin}${article.slug}">`)
   .replace(/<link rel="canonical" href="[^"]*">/,`<link rel="canonical" href="${origin}${article.slug}">`)
   .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,`<script type="application/ld+json">${schema}</script>`)
-  .replace('</head>',`<meta property="og:image:alt" content="${e(article.imageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${imageUrl}"><link rel="stylesheet" href="/v1/editorial-seo.css">${readingStyles}${mark ? pageDesignStyles : ''}${worksheet?.assets||''}</head>`);
- const content=`<main id="main" class="pms-article-page editorial-reading article-reader${mark ? ' article-guide-designed' : ''}"><div class="article-wrap"><nav class="article-breadcrumbs" aria-label="Навігаційний ланцюжок"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><span aria-current="page">${e(article.breadcrumbLabel ?? topic)}</span></nav><div class="reader-hero"><header class="article-header"><p class="article-eyebrow">${mark}ПРАКТИЧНИЙ ПОСІБНИК · ${article.topic?e(topic.toLocaleUpperCase('uk')):'БРОНЮВАННЯ'}</p><h1>${e(article.headline)}</h1><p class="article-lead">${e(article.description)}</p>${readerByline({authorSlug:article.authorSlug,dates,minutes:`${article.minutes} хв читання`})}${columnLink}${action}${mobileContents}</header><figure class="article-cover"><img src="${article.image}" width="${article.imageWidth}" height="${article.imageHeight}" alt="${e(article.imageAlt)}" fetchpriority="high"></figure></div><div class="article-layout">${readerContents(contents,{includeMobile:!showMobileContents})}<article class="article-body">${body}${downloadBlock}${worksheet?.render()||''}<section class="article-conclusion"><h2>${e(article.nextAction?.heading ?? (nextAction?'Що перевірити далі':'Обговоріть процес із командою VDALO'))}</h2><p>${e(conclusion)}</p><a class="button" href="${e(article.nextAction?.href ?? nextAction?.[0] ?? '/contact')}">${e(article.nextAction?.label ?? nextAction?.[1] ?? 'Зв’язатися з командою')}</a></section></article></div></div><div class="reader-author-end">${authorCard}</div></main>`;
+  .replace('</head>',`<meta property="og:image:alt" content="${e(article.imageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${imageUrl}"><link rel="stylesheet" href="/v1/editorial-seo.css">${readingStyles}${article.nextAction?.interest?bookingStyles:''}${mark ? pageDesignStyles : ''}${worksheet?.assets||''}</head>`);
+ const content=`<main id="main" class="pms-article-page editorial-reading article-reader${mark ? ' article-guide-designed' : ''}"><div class="article-wrap"><nav class="article-breadcrumbs" aria-label="Навігаційний ланцюжок"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><span aria-current="page">${e(article.breadcrumbLabel ?? topic)}</span></nav><div class="reader-hero"><header class="article-header"><p class="article-eyebrow">${mark}ПРАКТИЧНИЙ ПОСІБНИК · ${article.topic?e(topic.toLocaleUpperCase('uk')):'БРОНЮВАННЯ'}</p><h1>${e(article.headline)}</h1><p class="article-lead">${e(article.description)}</p>${readerByline({authorSlug:article.authorSlug,dates,minutes:`${article.minutes} хв читання`})}${columnLink}${action}${mobileContents}</header><figure class="article-cover"><img src="${article.image}" width="${article.imageWidth}" height="${article.imageHeight}" alt="${e(article.imageAlt)}" fetchpriority="high"></figure></div><div class="article-layout">${readerContents(contents,{includeMobile:!showMobileContents})}<article class="article-body">${body}${downloadBlock}${worksheet?.render()||''}<section class="article-conclusion"><h2>${e(article.nextAction?.heading ?? (nextAction?'Що перевірити далі':'Обговоріть процес із командою VDALO'))}</h2><p>${e(conclusion)}</p><a class="button" href="${e(article.nextAction?.href ?? nextAction?.[0] ?? '/contact')}"${inquiryAttrs(article.nextAction)}>${e(article.nextAction?.label ?? nextAction?.[1] ?? 'Зв’язатися з командою')}</a></section></article></div></div><div class="reader-author-end">${authorCard}</div></main>`;
  html=html.replace(/<main id="main">[\s\S]*?<\/main>/,content);
  return html.replace(/<nav id="navigation"[\s\S]*?<\/nav>/,nav=>nav.replace(/href="#([^"]+)"/g,'href="/#$1"'))
   .replace(/<footer[\s\S]*?<\/footer>/,footer=>footer.replace(/href="#([^"]+)"/g,'href="/#$1"'));
