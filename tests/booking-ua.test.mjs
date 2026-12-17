@@ -3,6 +3,20 @@ import assert from 'node:assert/strict';
 import {renderRouteForReview as render} from '../scripts/review-render.mjs';
 import {bookingUaGuides as guides} from '../versions/v1/booking-ua-guides.mjs';
 import {pricing2027Modules} from '../versions/v1/public/pricing-2027-model.js';
+import {assetVersion} from '../versions/v1/assets.mjs';
+
+test('all six Booking.com guides load their versioned stylesheet through the site router',async()=>{
+ const href='/v1/booking-ua.css?v='+assetVersion('booking-ua.css');
+ for(const guide of guides){
+  const {html}=await render(guide.slug);
+  assert.ok(html.includes('rel="stylesheet" href="'+href+'"'),guide.slug);
+ }
+ const css=await render(href);
+ assert.equal(css.status,200);
+ assert.match(css.headers['Content-Type'],/^text\/css/);
+ assert.ok(css.html.includes('.reader-hero'));
+ assert.ok(css.html.includes('.booking-offer'));
+});
 
 test('autopilot is available as dynamic pricing in the catalog, quote and release notes',async()=>{
  const item=pricing2027Modules.find(m=>m.id==='dynamic');
