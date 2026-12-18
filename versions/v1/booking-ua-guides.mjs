@@ -17,7 +17,6 @@ export const bookingUaGuides=records.map(({slug,cover,...article},index)=>Object
  imageHeight:941,
  breadcrumbLabel:article.headline,
  authorSlug:'redaktsiia-vdalo',
- pendingPublicationDate:true,
  nofollowExternalLinks:true,
  category:'booking-pms',
  topic:'Бронювання, PMS і канали',

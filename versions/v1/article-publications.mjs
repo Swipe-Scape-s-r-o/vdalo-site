@@ -75,6 +75,16 @@ for(const slug of [
  '/blog/trendy-gotelnoho-biznesu',
 ])publicationDates.set(slug,'2026-12-12');
 
+// PR #232 · 0f68897 · 2026-12-17T21:41:10+01:00
+for(const slug of [
+ '/blog/booking-com-dlia-hoteliu-v-ukraini',
+ '/blog/yak-dodaty-hotel-na-booking-com',
+ '/blog/chomu-nemaie-broniuvan-na-booking-com',
+ '/blog/komisiia-booking-com-dlia-hoteliu',
+ '/blog/chomu-na-booking-com-deshevshe',
+ '/blog/dzherelo-broniuvannia-hoteliu',
+])publicationDates.set(slug,'2026-12-17');
+
 export function publishedGuide(guide){
  const publishedDate=publicationDates.get(guide.slug);
  if(!publishedDate||guide.publishedDate)return guide;
