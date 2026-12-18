@@ -70,6 +70,22 @@ test('topic pages keep self-canonical links and structured URLs, invalid states 
  }
 });
 
+test('the first booking topic page keeps its featured trio and all six Booking.com guides in order',async()=>{
+ const route='/blog?topic=booking-pms';
+ const cards=html=>[...main(html).matchAll(/class="blog-featured" href="([^"]+)"/g)].map(m=>m[1]);
+ const first=(await render(route)).html;
+ const expected=bookingUaGuides.map(g=>g.slug);
+ assert.deepEqual(cards(first),[
+  '/blog/yak-obraty-pms-dlya-gotelyu','/blog/yak-stvoryty-sait-hoteliu-z-broniuvanniam','/blog/overbuking-u-goteli',
+  ...expected
+ ]);
+ const pages=new Set([...first.matchAll(/topic=booking-pms&amp;page=(\d+)/g)].map(m=>m[1]));
+ assert.ok(pages.size>0);
+ const listed=cards(first);
+ for(const page of pages)listed.push(...cards((await render(route+'&page='+page)).html));
+ assert.equal(new Set(listed).size,listed.length);
+});
+
 test('every local cover has distinct optimized variants at card sizes',async()=>{
  for(const src of blogSourceImages){
   const {file,variants}=blogImageFiles(src);
@@ -93,10 +109,9 @@ test('published dates agree for all listed posts and do not default to a deploym
   const {html,status}=await render(url);
   assert.equal(status,200,url);
   const post=graph(html).find(n=>['Article','BlogPosting'].includes(n['@type']));
-  if(bookingUaGuides.some(record=>record.slug===url&&record.pendingPublicationDate)&&!post?.datePublished){
-   assert.ok(post);
-   assert.ok(!main(html).includes('>Опубліковано'));
-   continue;
+  if(bookingUaGuides.some(record=>record.slug===url)){
+   assert.equal(post?.datePublished,'2026-12-17',url);
+   assert.match(main(html),/<time datetime="2026-12-17">Опубліковано 17 грудня 2026/u,url);
   }
   assert.match(post?.datePublished||'',/^\d{4}-\d\d-\d\d/,url);
   assert.ok(main(html).includes('<time datetime="'+post.datePublished.slice(0,10)+'">Опубліковано'),url);

@@ -1,10 +1,14 @@
 import {escapeHtml as e} from './content-revisions/html-fragments.mjs';
 import {getPreparedPage} from './content-revisions/content.mjs';
+import {bookingUaGuides} from './booking-ua-guides.mjs';
 
 const size=9;
 const preferred={
  'hotel-marketing-sales':['broniuvannia-z-instagram-dlia-hoteliu','hotel-website-conversion','qr-kody-dlya-restoranu'],
- 'booking-pms':['yak-obraty-pms-dlya-gotelyu','yak-stvoryty-sait-hoteliu-z-broniuvanniam','overbuking-u-goteli'],
+ 'booking-pms':[
+  'yak-obraty-pms-dlya-gotelyu','yak-stvoryty-sait-hoteliu-z-broniuvanniam','overbuking-u-goteli',
+  ...bookingUaGuides.map(({slug})=>slug.slice('/blog/'.length)),
+ ],
  'hotel-operations':['oboviazky-administratora-hoteliu','yak-pryiniaty-zminu-na-retseptsii','night-audit-hotel'],
  'guest-experience':['pidhotovka-zaselennya-gostya','qr-wifi-dlya-gotelyu','yak-gotelyu-prodavaty-dodatkovi-poslugy'],
  automation:['trendy-gotelnoho-biznesu','shcho-avtomatyzuvaty-v-goteli-pershym','yak-pereviryty-ai-pomichnyka-hoteliu'],
