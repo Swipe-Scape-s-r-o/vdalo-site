@@ -85,6 +85,14 @@ for(const slug of [
  '/blog/dzherelo-broniuvannia-hoteliu',
 ])publicationDates.set(slug,'2026-12-17');
 
+for(const slug of [
+ '/blog/yak-pidvyshchyty-zavantazhennia-hoteliu',
+ '/blog/zavantazhennia-hoteliu-v-budni',
+ '/blog/vidpovid-na-zapyt-pro-vilni-nomery',
+ '/blog/okupnist-kanalu-broniuvannia',
+ '/blog/znyzhka-za-48-hodyn-do-zaizdu',
+])publicationDates.set(slug,'2026-12-21');
+
 export function publishedGuide(guide){
  const publishedDate=publicationDates.get(guide.slug);
  if(!publishedDate||guide.publishedDate)return guide;

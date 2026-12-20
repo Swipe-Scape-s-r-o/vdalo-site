@@ -110,11 +110,10 @@ test('published dates agree for all listed posts and do not default to a deploym
   const {html,status}=await render(url);
   assert.equal(status,200,url);
   const post=graph(html).find(n=>['Article','BlogPosting'].includes(n['@type']));
-  if(occupancyGuides.some(record=>record.slug===url)&&!publishedGuide({slug:url}).publishedDate){
+  if(occupancyGuides.some(record=>record.slug===url)){
    assert.equal(post?.['@type'],'BlogPosting',url);
-   assert.equal(post.datePublished,undefined,url);
-   assert.doesNotMatch(main(html),/<time [^>]*>Опубліковано/u,url);
-   continue;
+   assert.equal(post.datePublished,'2026-12-21',url);
+   assert.match(main(html),/<time datetime="2026-12-21">Опубліковано 21 грудня 2026/u,url);
   }
   if(bookingUaGuides.some(record=>record.slug===url)){
    assert.equal(post?.datePublished,'2026-12-17',url);
