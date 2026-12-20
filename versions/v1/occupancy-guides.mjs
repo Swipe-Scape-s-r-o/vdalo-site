@@ -10,6 +10,7 @@ export const occupancyGuides = records.map(({slug, cover, ...article}) => Object
   imageHeight: 810,
   breadcrumbLabel: article.headline,
   authorSlug: 'redaktsiia-vdalo',
+  pendingPublicationDate: true,
   nofollowExternalLinks: true,
   category: 'hotel-marketing-sales',
   topic: 'Продажі готелю',
