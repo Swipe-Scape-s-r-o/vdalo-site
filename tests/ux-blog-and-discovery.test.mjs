@@ -4,6 +4,7 @@ import {stat} from 'node:fs/promises';
 import {renderRouteForReview as render} from '../scripts/review-render.mjs';
 import {blogSourceImages,prepareBlogPage} from '../versions/v1/blog.mjs';
 import {blogImageFiles} from '../versions/v1/blog-images.mjs';
+import {occupancyGuides} from '../versions/v1/occupancy-guides.mjs';
 import {bookingUaGuides} from '../versions/v1/booking-ua-guides.mjs';
 import {publishedGuide} from '../versions/v1/article-publications.mjs';
 
@@ -104,11 +105,16 @@ test('published dates agree for all listed posts and do not default to a deploym
  assert.equal(publishedGuide({slug:'/blog/future'}).publishedDate,undefined);
  const root=main((await render('/blog')).html);
  const urls=new Set([...root.matchAll(/href="(\/blog\/[a-z0-9-]+)"/g)].map(m=>m[1]));
- assert.equal(urls.size,85+bookingUaGuides.length);
+ assert.equal(urls.size,85+bookingUaGuides.length+occupancyGuides.length);
  for(const url of urls){
   const {html,status}=await render(url);
   assert.equal(status,200,url);
   const post=graph(html).find(n=>['Article','BlogPosting'].includes(n['@type']));
+  if(occupancyGuides.some(record=>record.slug===url)){
+   assert.equal(post?.['@type'],'BlogPosting',url);
+   assert.equal(post.datePublished,'2026-12-21',url);
+   assert.match(main(html),/<time datetime="2026-12-21">Опубліковано 21 грудня 2026/u,url);
+  }
   if(bookingUaGuides.some(record=>record.slug===url)){
    assert.equal(post?.datePublished,'2026-12-17',url);
    assert.match(main(html),/<time datetime="2026-12-17">Опубліковано 17 грудня 2026/u,url);
