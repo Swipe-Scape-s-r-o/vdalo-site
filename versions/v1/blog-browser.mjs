@@ -1,10 +1,11 @@
+import {occupancyGuides} from './occupancy-guides.mjs';
 import {escapeHtml as e} from './content-revisions/html-fragments.mjs';
 import {getPreparedPage} from './content-revisions/content.mjs';
 import {bookingUaGuides} from './booking-ua-guides.mjs';
 
 const size=9;
 const preferred={
- 'hotel-marketing-sales':['broniuvannia-z-instagram-dlia-hoteliu','hotel-website-conversion','qr-kody-dlya-restoranu'],
+ 'hotel-marketing-sales':[...occupancyGuides.map(({slug})=>slug.slice(6)),'broniuvannia-z-instagram-dlia-hoteliu','hotel-website-conversion','qr-kody-dlya-restoranu'],
  'booking-pms':[
   'yak-obraty-pms-dlya-gotelyu','yak-stvoryty-sait-hoteliu-z-broniuvanniam','overbuking-u-goteli',
   ...bookingUaGuides.map(({slug})=>slug.slice('/blog/'.length)),
