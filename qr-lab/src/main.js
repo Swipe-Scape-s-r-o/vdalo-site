@@ -61,6 +61,7 @@ let logoDataUrl = '';
 let photoDataUrl = '';
 let previewObjectUrl = '';
 let generatorRenderVersion = 0;
+let refreshTimer;
 let generatorUseCase = 'booking';
 
 const useCases = {
@@ -223,6 +224,7 @@ document.querySelector('#text-value').addEventListener('input', event => {
 });
 document.querySelectorAll('[data-generator-export]').forEach(button => button.addEventListener('click', async () => {
   if (!generatedQr) return;
+  const exporting = generatedQr;
   button.disabled = true;
   const exportStatus = document.querySelector('#export-status');
   const format = button.dataset.generatorExport;
@@ -243,7 +245,7 @@ document.querySelectorAll('[data-generator-export]').forEach(button => button.ad
       generatorError.hidden = false;
       exportStatus.textContent = '';
     })
-    .finally(() => { button.disabled = false; });
+    .finally(() => { if (generatedQr === exporting) button.disabled = false; });
 }));
 
 for (const [picker, hexField] of [['#qr-foreground', '#qr-foreground-hex'], ['#qr-background', '#qr-background-hex']]) {
@@ -281,7 +283,6 @@ function setupImageUpload(selector, onLoaded) {
   });
 }
 
-let refreshTimer;
 function refreshStyledQr() {
   if (!generatedQr) return;
   clearTimeout(refreshTimer);
@@ -304,14 +305,16 @@ function showGeneratorOutput(output, value) {
   outputs.set('nayuki', output);
   generatedQr = output;
   if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
-  previewObjectUrl = URL.createObjectURL(output.pngBlob);
+  // Export size only affects downloads. Do not wait for a PNG encoder to unlock the controls.
+  const preview = new Blob([output.svg], { type: 'image/svg+xml;charset=utf-8' });
+  previewObjectUrl = URL.createObjectURL(preview);
   const image = new Image();
   image.alt = 'Оформлений QR-код. Перед використанням перевірте його камерою телефона.';
   image.src = previewObjectUrl;
   generatorPreview.replaceChildren(image);
   document.querySelector('#preview-nayuki').replaceChildren(image.cloneNode());
   document.querySelector('[data-engine="nayuki"] .engine-state').textContent = 'Готово';
-  document.querySelector('#metrics-nayuki').innerHTML = `<span>PNG: ${fmtBytes(output.pngBlob.size)}</span><span>SVG: ${fmtBytes(new Blob([output.svg]).size)}</span><span>ECC: H</span><span>Матриця: ${output.modules}</span>`;
+  document.querySelector('#metrics-nayuki').innerHTML = `<span>SVG: ${fmtBytes(preview.size)}</span><span>ECC: H</span><span>Матриця: ${output.modules}</span>`;
   generatorCaption.textContent = generatorMode === 'wifi'
     ? document.querySelector('#wifi-security').value === 'nopass'
       ? 'Відкрита мережа не має пароля. QR містить назву мережі; камера може запропонувати підключення.'
@@ -335,7 +338,9 @@ function showGeneratorOutput(output, value) {
 }
 
 function invalidateGeneratorOutput() {
-  if (!generatedQr) return;
+  clearTimeout(refreshTimer);
+  generatorRenderVersion++;
+  if (!generatedQr && !document.querySelector('#create-qr').disabled) return;
   generatedQr = null;
   outputs.delete('nayuki');
   if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
@@ -380,7 +385,9 @@ generatorForm.addEventListener('submit', async event => {
     button.innerHTML = 'Створюємо код <span aria-hidden="true">…</span>';
     generatorStatus.classList.remove('is-ready');
     generatorStatus.innerHTML = '<i></i> Створюємо';
+    const version = generatorRenderVersion;
     const output = await createStyledOutput(value);
+    if (version !== generatorRenderVersion) return;
     showGeneratorOutput(output, value);
     trackQrStudioEvent('qr_studio_generate', {
       qr_content_type: generatorMode,
@@ -515,8 +522,7 @@ async function createStyledOutput(payload) {
   const subtitleSvg = subtitle ? `<text x="256" y="450" text-anchor="middle" fill="${labelColor}" opacity=".76" font-family="Arial,sans-serif" font-size="12">${xmlText(subtitle)}</text>` : '';
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" width="1024" height="1024" shape-rendering="geometricPrecision">${photo}<rect x="54" y="32" width="404" height="448" rx="24" fill="${background}"/><rect x="54" y="32" width="404" height="448" rx="24" fill="none" stroke="#e7dce5" stroke-width="1"/>${titleSvg}<rect x="${qrBox.x}" y="${qrBox.y}" width="${qrBox.size}" height="${qrBox.size}" fill="${background}"/>${modules}${eyes}${logo}${subtitleSvg}</svg>`;
   const canvas = await svgToPng(svg, 1024);
-  const pngBlob = await new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG export failed')), 'image/png'));
-  return { engine: 'nayuki', payload, svg, canvas, svgCanvas: canvas, pngBlob, elapsed: 0, modules: `${size} × ${size}`, generatedAt: performance.now() };
+  return { engine: 'nayuki', payload, svg, canvas, svgCanvas: canvas, elapsed: 0, modules: `${size} × ${size}`, generatedAt: performance.now() };
 }
 
 async function createOutput(engine, payload) {
