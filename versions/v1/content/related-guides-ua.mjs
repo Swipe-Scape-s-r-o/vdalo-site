@@ -1,9 +1,10 @@
+import occupancy from './occupancy/articles.json' with {type:'json'};
 import bookingUa from './booking-ua/articles.json' with {type:'json'};
 import {newPageGuides} from './new-page-guides-ua.mjs';
 import {readingGuides} from './reading-guides-ua.mjs';
 
 export const relatedGuides = {
- ...Object.fromEntries(bookingUa.map(({slug,practice})=>['/blog/'+slug,practice])),
+ ...Object.fromEntries([...bookingUa,...occupancy].map(({slug,practice})=>['/blog/'+slug,practice])),
  '/blog/yak-stvoryty-sait-hoteliu-z-broniuvanniam': [
   'Перевірте шлях гостя перед стартом',
   'Підготуйте один тариф і пройдіть його на телефоні. Зафіксуйте фактичний результат у [чеклісті сайту готелю](/tools/hotel-website-checklist/).',
