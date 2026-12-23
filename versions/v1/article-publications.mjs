@@ -1,3 +1,4 @@
+import {preopeningGuides} from './preopening-guides.mjs';
 // First public main release of each route, calendar day in Europe/Kyiv.
 // Keep explicit URL lists: adding a new guide to a collection must never backdate it.
 const publicationDates=new Map();
@@ -92,6 +93,8 @@ for(const slug of [
  '/blog/okupnist-kanalu-broniuvannia',
  '/blog/znyzhka-za-48-hodyn-do-zaizdu',
 ])publicationDates.set(slug,'2026-12-21');
+
+for(const {slug} of preopeningGuides)publicationDates.set(slug,'2026-12-23');
 
 export function publishedGuide(guide){
  const publishedDate=publicationDates.get(guide.slug);
