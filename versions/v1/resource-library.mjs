@@ -1,3 +1,4 @@
+import launchFiles from './content/pms-launch/downloads.json' with {type:'json'};
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {renderPage,escape} from './render.mjs';
@@ -19,10 +20,10 @@ export function renderResourceLibrary(){
 }
 
 export async function getPublicResource(filename){
- const item=publicResources.find(resource=>resource.file===filename);
+ const item=publicResources.find(resource=>resource.file===filename) ?? launchFiles.find(resource=>resource.file===filename);
  if(!item)return null;
  const data=await readFile(new URL(`./public/downloads/hotel/${item.file}`,import.meta.url));
  const sha256=createHash('sha256').update(data).digest('hex');
  if(sha256!==item.sha256)throw new Error(`Public resource checksum mismatch: ${item.file}`);
- return {data,type:item.format==='xlsx'?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'text/plain; charset=utf-8',filename:item.file};
+ return {data,type:item.file.endsWith('.docx')?'application/vnd.openxmlformats-officedocument.wordprocessingml.document':item.format==='xlsx'?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'text/plain; charset=utf-8',filename:item.file};
 }

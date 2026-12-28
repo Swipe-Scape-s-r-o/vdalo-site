@@ -1,3 +1,4 @@
+import {pmsLaunchGuides} from './pms-launch-guides.mjs';
 import {preopeningGuides} from './preopening-guides.mjs';
 import {occupancyGuides} from './occupancy-guides.mjs';
 import {readFileSync} from 'node:fs';
@@ -100,7 +101,7 @@ const airbnbHotelsArticle=Object.freeze({
 });
 
 import {publishedGuide} from './article-publications.mjs';
-export const bookingGuides=[...preopeningGuides,...occupancyGuides,...bookingUaGuides,...siteBookingGuides,...wefGuides,airbnbHotelsArticle,...overbookingArticles,...frontDeskGuides,...editorialGuides,...seoPackageArticles,reserveLogGuide].map(publishedGuide);
+export const bookingGuides=[...pmsLaunchGuides,...preopeningGuides,...occupancyGuides,...bookingUaGuides,...siteBookingGuides,...wefGuides,airbnbHotelsArticle,...overbookingArticles,...frontDeskGuides,...editorialGuides,...seoPackageArticles,reserveLogGuide].map(publishedGuide);
 
 export function renderOverbookingArticle(slug){
  const article=bookingGuides.find(item=>item.slug===slug);

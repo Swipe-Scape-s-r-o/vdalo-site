@@ -1,3 +1,4 @@
+import {pmsLaunchGuides} from './pms-launch-guides.mjs';
 import {preopeningGuides} from './preopening-guides.mjs';
 import {occupancyGuides} from './occupancy-guides.mjs';
 import {escapeHtml as e} from './content-revisions/html-fragments.mjs';
@@ -13,7 +14,7 @@ const preferred={
  ],
  'hotel-operations':['oboviazky-administratora-hoteliu','yak-pryiniaty-zminu-na-retseptsii','night-audit-hotel'],
  'guest-experience':['pidhotovka-zaselennya-gostya','qr-wifi-dlya-gotelyu','yak-gotelyu-prodavaty-dodatkovi-poslugy'],
- automation:['trendy-gotelnoho-biznesu','shcho-avtomatyzuvaty-v-goteli-pershym','yak-pereviryty-ai-pomichnyka-hoteliu'],
+ automation:[pmsLaunchGuides[0].slug.slice(6),'trendy-gotelnoho-biznesu',...pmsLaunchGuides.slice(1).map(({slug})=>slug.slice(6)),'shcho-avtomatyzuvaty-v-goteli-pershym','yak-pereviryty-ai-pomichnyka-hoteliu'],
 };
 const labels={
  'hotel-marketing-sales':'Маркетинг і продажі', 'booking-pms':'Бронювання та PMS',
