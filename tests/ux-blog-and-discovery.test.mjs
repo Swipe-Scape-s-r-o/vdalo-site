@@ -1,3 +1,4 @@
+import {pmsLaunchGuides} from '../versions/v1/pms-launch-guides.mjs';
 import {preopeningGuides} from '../versions/v1/preopening-guides.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -106,7 +107,7 @@ test('published dates agree for all listed posts and do not default to a deploym
  assert.equal(publishedGuide({slug:'/blog/future'}).publishedDate,undefined);
  const root=main((await render('/blog')).html);
  const urls=new Set([...root.matchAll(/href="(\/blog\/[a-z0-9-]+)"/g)].map(m=>m[1]));
- assert.equal(urls.size,85+bookingUaGuides.length+occupancyGuides.length+preopeningGuides.length);
+ assert.equal(urls.size,85+bookingUaGuides.length+occupancyGuides.length+preopeningGuides.length+pmsLaunchGuides.length);
  for(const url of urls){
   const {html,status}=await render(url);
   assert.equal(status,200,url);

@@ -1,3 +1,4 @@
+import {pmsLaunchGuides} from '../versions/v1/pms-launch-guides.mjs';
 import {preopeningGuides} from '../versions/v1/preopening-guides.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +12,7 @@ import {editorialColumns,editorialGuides} from '../versions/v1/editorial-columns
 
 import {occupancyGuides} from '../versions/v1/occupancy-guides.mjs';
 import {bookingUaGuides} from '../versions/v1/booking-ua-guides.mjs';
-const expectedBlogCards=77+siteBookingGuides.length+bookingUaGuides.length+occupancyGuides.length+preopeningGuides.length;
+const expectedBlogCards=77+siteBookingGuides.length+bookingUaGuides.length+occupancyGuides.length+preopeningGuides.length+pmsLaunchGuides.length;
 async function fullBlogCatalog(){
  const home=await renderRouteForReview('/blog');
  assert.equal(home.status,200);
@@ -134,7 +135,7 @@ test('all blog and case covers match their cards and use distinct image files',a
 
 test('new covers are consistent in cards, articles and social metadata',async()=>{
  const blog=(await fullBlogCatalog()).html;
- const slugs=[...preopeningGuides.map(article=>article.slug),...occupancyGuides.map(article=>article.slug),...bookingUaGuides.map(article=>article.slug),...overbookingArticles.map(article=>article.slug),...siteBookingGuides.map(article=>article.slug),'/blog/qr-kody-dlya-restoranu'];
+ const slugs=[...pmsLaunchGuides.map(article=>article.slug),...preopeningGuides.map(article=>article.slug),...occupancyGuides.map(article=>article.slug),...bookingUaGuides.map(article=>article.slug),...overbookingArticles.map(article=>article.slug),...siteBookingGuides.map(article=>article.slug),'/blog/qr-kody-dlya-restoranu'];
  const hashes=new Set();
  for(const slug of slugs){
   const card=[...blog.matchAll(/<a class="blog-featured" href="([^"#]+)">(<img\b[^>]*>)/g)].find(match=>match[1]===slug);

@@ -1,0 +1,250 @@
+[
+  {
+    "slug": "vprovadzhennia-pms-u-hoteli",
+    "headline": "Як впровадити PMS у готелі на 100 і більше номерів",
+    "title": "Впровадження PMS у готелі на 100+ номерів | VDALO",
+    "description": "Як запустити PMS у великому готелі за планом на вісім тижнів. Приклад для 120 номерів, контрольні перевірки, рішення про старт і перші 30 днів.",
+    "minutes": 19,
+    "pillar": true,
+    "cover": "vprovadzhennia-pms-u-hoteli.webp",
+    "imageAlt": "Соломія з планом запуску біля вікна з видом на корпуси готелю",
+    "nextAction": {
+      "heading": "Обговорити впровадження PMS",
+      "copy": "Скільки у вас корпусів, номерів і змін? За цими даними визначимо, що перевірити до першого заїзду.",
+      "label": "Обговорити впровадження PMS",
+      "href": "/contact#contact-request",
+      "location": "blog-pms-launch-09-end",
+      "interest": "Обговорити впровадження PMS",
+      "context": "property-workflow"
+    },
+    "figures": {
+      "/assets/vprovadzhennia-pms-u-hoteli-skhema.webp": {
+        "width": 1440,
+        "height": 960,
+        "caption": "Навчальний план для готелю на 120 номерів.",
+        "fullSize": true
+      }
+    },
+    "practice": [
+      "Почніть із контрольної зміни",
+      "Виберіть одну категорію та підготуйте [семиденний пілот](/blog/pilotnyi-zapusk-pms-u-hoteli)."
+    ]
+  },
+  {
+    "slug": "tekhnichne-zavdannia-na-avtomatyzatsiiu-hoteliu",
+    "headline": "Як скласти технічне завдання на автоматизацію готелю та впровадження PMS",
+    "title": "ТЗ на автоматизацію готелю та PMS з шаблоном | VDALO",
+    "description": "Як написати технічне завдання на автоматизацію готелю. Завантажте шаблон Word і додайте вимоги до міграції, інтеграцій та перевірки результату.",
+    "minutes": 9,
+    "pillar": false,
+    "cover": "tekhnichne-zavdannia-na-avtomatyzatsiiu-hoteliu.webp",
+    "imageAlt": "Папка з вимогами до бронювань, оплат, прибирання та звітів",
+    "nextAction": {
+      "heading": "Обговорити вимоги до PMS",
+      "copy": "Виберіть складну операцію з вашого ТЗ. Узгодимо, як показати її команді на демонстрації.",
+      "label": "Обговорити вимоги до PMS",
+      "href": "/contact#contact-request",
+      "location": "blog-pms-launch-10-end",
+      "interest": "Обговорити вимоги до PMS",
+      "context": "property-workflow"
+    },
+    "figures": {
+      "/assets/tekhnichne-zavdannia-na-avtomatyzatsiiu-hoteliu-skhema.webp": {
+        "width": 1440,
+        "height": 960,
+        "caption": "Додайте до кожної вимоги дію та очікуваний результат.",
+        "fullSize": true
+      }
+    },
+    "practice": [
+      "Хто може змінити дати?",
+      "Додайте до вимоги роль із [матриці доступів](/blog/prava-dostupu-personalu-hoteliu-pms)."
+    ]
+  },
+  {
+    "slug": "vartist-vprovadzhennia-pms-hoteliu",
+    "headline": "Скільки коштує впровадження PMS у готелі в Україні у 2027 році",
+    "title": "Вартість впровадження PMS в Україні у 2027 році | VDALO",
+    "description": "Скільки коштує PMS для готелю на 20, 50, 100 і 200 номерів. Чотири кошториси з модулями, річною підпискою та прикладами витрат часу команди.",
+    "minutes": 9,
+    "pillar": false,
+    "cover": "vartist-vprovadzhennia-pms-hoteliu.webp",
+    "imageAlt": "Соломія звіряє кошторис за столом із калькулятором",
+    "nextAction": {
+      "heading": "Розрахувати бюджет запуску",
+      "copy": "Вкажіть кількість номерів і потрібні канали. Розберемо щомісячні й одноразові витрати окремо.",
+      "label": "Розрахувати бюджет запуску",
+      "href": "/contact#contact-request",
+      "location": "blog-pms-launch-11-end",
+      "interest": "Розрахувати бюджет запуску",
+      "context": "property-workflow"
+    },
+    "figures": {
+      "/assets/vartist-vprovadzhennia-pms-hoteliu-skhema.webp": {
+        "width": 1440,
+        "height": 960,
+        "caption": "Ліворуч кількість номерів. Враховано базу, преміумсайт, онлайн-бронювання та Channel Manager. Суми округлено до гривні.",
+        "fullSize": true
+      }
+    },
+    "practice": [
+      "Звірте склад пропозиції",
+      "Порівнюйте ціни за одним [переліком вимог](/blog/tekhnichne-zavdannia-na-avtomatyzatsiiu-hoteliu)."
+    ]
+  },
+  {
+    "slug": "pilotnyi-zapusk-pms-u-hoteli",
+    "headline": "Як протестувати PMS в одному корпусі готелю за сім днів",
+    "title": "Пілотний запуск PMS в одному корпусі за 7 днів | VDALO",
+    "description": "Як протестувати PMS в одному корпусі готелю. План на сім днів, контрольні бронювання, журнал помилок і критерії для рішення про повний запуск.",
+    "minutes": 9,
+    "pillar": false,
+    "cover": "pilotnyi-zapusk-pms-u-hoteli.webp",
+    "imageAlt": "Коридор готелю та двері номера 101 у пілотному корпусі",
+    "nextAction": {
+      "heading": "Спланувати пілот PMS",
+      "copy": "Опишіть один корпус і операцію, яка найчастіше затримує заїзд. Визначимо межі перевірки.",
+      "label": "Спланувати пілот PMS",
+      "href": "/contact#contact-request",
+      "location": "blog-pms-launch-12-end",
+      "interest": "Спланувати пілот PMS",
+      "context": "property-workflow"
+    },
+    "figures": {
+      "/assets/pilotnyi-zapusk-pms-u-hoteli-skhema.webp": {
+        "width": 1440,
+        "height": 960,
+        "caption": "Навіть успішний пілот не перемикає реальні продажі автоматично.",
+        "fullSize": true
+      }
+    },
+    "practice": [
+      "Кому передати пілот?",
+      "Залучіть нічну зміну до [навчальних вправ](/blog/navchannia-personalu-hoteliu-pms)."
+    ]
+  },
+  {
+    "slug": "perehid-na-novu-pms-pidkliuchennia-kanaliv",
+    "headline": "Як перепідключити Booking.com та Airbnb під час зміни PMS і зменшити ризик овербукінгу",
+    "title": "Зміна PMS і підключення Booking.com та Airbnb | VDALO",
+    "description": "Як перевести канали продажу на нову PMS. Звірте категорії номерів, тарифи, залишки та зміни бронювань у Booking.com і Airbnb за журналом перемикання.",
+    "minutes": 10,
+    "pillar": false,
+    "cover": "perehid-na-novu-pms-pidkliuchennia-kanaliv.webp",
+    "imageAlt": "Таблички Booking.com і Airbnb біля ноутбука на рецепції",
+    "nextAction": {
+      "heading": "Перевірити підключення каналів",
+      "copy": "Назвіть канали й поточну систему. Уточнимо доступні способи обміну для вашого об’єкта.",
+      "label": "Перевірити підключення каналів",
+      "href": "/contact#contact-request",
+      "location": "blog-pms-launch-13-end",
+      "interest": "Перевірити підключення каналів",
+      "context": "property-workflow"
+    },
+    "figures": {
+      "/assets/perehid-na-novu-pms-pidkliuchennia-kanaliv-skhema.webp": {
+        "width": 1440,
+        "height": 960,
+        "caption": "Приклад для 20 стандартів. Після виїзду третя ніч лишається у продажу.",
+        "fullSize": true
+      }
+    },
+    "practice": [
+      "Звірте гроші після перемикання",
+      "Перевірте, чи не виник дубль у [відомості передоплат](/blog/zvirka-peredoplat-depozytiv-pislia-perehodu-pms)."
+    ]
+  },
+  {
+    "slug": "navchannia-personalu-hoteliu-pms",
+    "headline": "Як навчити персонал готелю працювати в новій PMS за 14 днів",
+    "title": "Навчання персоналу готелю роботі в PMS за 14 днів | VDALO",
+    "description": "Програма навчання персоналу готелю роботі в новій PMS. Практичні завдання для різних змін, контрольні ситуації та критерії допуску до роботи.",
+    "minutes": 9,
+    "pillar": false,
+    "cover": "navchannia-personalu-hoteliu-pms.webp",
+    "imageAlt": "Орися та Соломія разом перевіряють завдання на планшеті на рецепції",
+    "nextAction": {
+      "heading": "Обговорити навчання команди",
+      "copy": "Розкажіть, які служби працюватимуть у системі та як чергуються зміни. Підберемо приклад для показу.",
+      "label": "Обговорити навчання команди",
+      "href": "/contact#contact-request",
+      "location": "blog-pms-launch-14-end",
+      "interest": "Обговорити навчання команди",
+      "context": "property-workflow"
+    },
+    "figures": {
+      "/assets/navchannia-personalu-hoteliu-pms-skhema.webp": {
+        "width": 1440,
+        "height": 960,
+        "caption": "Оцінюйте самостійну дію кожного працівника, а не відвідування заняття.",
+        "fullSize": true
+      }
+    },
+    "practice": [
+      "Як перевірити допуск?",
+      "Візьміть одну дію з [матриці прав](/blog/prava-dostupu-personalu-hoteliu-pms) і перевірте її разом із наставником."
+    ]
+  },
+  {
+    "slug": "prava-dostupu-personalu-hoteliu-pms",
+    "headline": "Як налаштувати й перевірити права доступу працівників готелю в PMS",
+    "title": "Права доступу в PMS готелю та матриця ролей | VDALO",
+    "description": "Як розподілити права працівників готелю в PMS і перевірити обмеження. Матриця ролей, приклади доступу до оплат і тести перед запуском.",
+    "minutes": 9,
+    "pillar": false,
+    "cover": "prava-dostupu-personalu-hoteliu-pms.webp",
+    "imageAlt": "Бордовий бейдж рецепції та латунний ключ на стійці готелю",
+    "nextAction": {
+      "heading": "Обговорити ролі в PMS",
+      "copy": "Назвіть посаду та дві дії, які потрібно розділити. Перевіримо можливості системи для вашого регламенту.",
+      "label": "Обговорити ролі в PMS",
+      "href": "/contact#contact-request",
+      "location": "blog-pms-launch-15-end",
+      "interest": "Обговорити ролі в PMS",
+      "context": "property-workflow"
+    },
+    "figures": {
+      "/assets/prava-dostupu-personalu-hoteliu-pms-skhema.webp": {
+        "width": 1440,
+        "height": 960,
+        "caption": "Приклад розподілу обов’язків. Перевірте доступність кожного дозволу у своїй PMS.",
+        "fullSize": true
+      }
+    },
+    "practice": [
+      "Перевірте передачу прав",
+      "Додайте тимчасову заміну до [плану навчання команди](/blog/navchannia-personalu-hoteliu-pms)."
+    ]
+  },
+  {
+    "slug": "zvirka-peredoplat-depozytiv-pislia-perehodu-pms",
+    "headline": "Як звірити передоплати, депозити та відкриті рахунки після переходу на нову PMS",
+    "title": "Звірка передоплат і депозитів після зміни PMS | VDALO",
+    "description": "Як перевірити передоплати, застави гостей і відкриті рахунки після перенесення даних у нову PMS. Приклади розбіжностей і шаблон для звірки платежів.",
+    "minutes": 10,
+    "pillar": false,
+    "cover": "zvirka-peredoplat-depozytiv-pislia-perehodu-pms.webp",
+    "imageAlt": "Два готельні рахунки, ручка та калькулятор на стійці",
+    "nextAction": {
+      "heading": "Обговорити перенесення платежів",
+      "copy": "Опишіть види оплат без персональних даних гостей. Погодимо, які залишки перевірити на тестовому перенесенні.",
+      "label": "Обговорити перенесення платежів",
+      "href": "/contact#contact-request",
+      "location": "blog-pms-launch-16-end",
+      "interest": "Обговорити перенесення платежів",
+      "context": "property-workflow"
+    },
+    "figures": {
+      "/assets/zvirka-peredoplat-depozytiv-pislia-perehodu-pms-skhema.webp": {
+        "width": 1440,
+        "height": 960,
+        "caption": "Загальна сума збігається, але обидва гості мають неправильні залишки.",
+        "fullSize": true
+      }
+    },
+    "practice": [
+      "Хто виправляє запис?",
+      "Перевірте [права на фінансові операції](/blog/prava-dostupu-personalu-hoteliu-pms) до роботи з реальними платежами."
+    ]
+  }
+]

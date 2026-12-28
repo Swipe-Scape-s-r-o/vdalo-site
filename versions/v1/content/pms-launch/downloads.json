@@ -1,0 +1,26 @@
+[
+  {
+    "file": "VDALO-TZ-PMS-hoteliu.docx",
+    "sha256": "7fc900953c6eef66bf47bc737a10dbce73b379892a2f13d7b0ecf74bff8c1ec5"
+  },
+  {
+    "file": "VDALO-pilot-PMS-7-dniv.txt",
+    "sha256": "7e4d5eec95be4bbb94ab2ad464e785d7723119167b1e95bbf3dea5374ea15e61"
+  },
+  {
+    "file": "VDALO-13-zhurnal-peremykannia-kanaliv.txt",
+    "sha256": "ac633315f362c5f4c6a0d5ba9cfc3bb573576cd9288fb2ba00b5873ce1e0513e"
+  },
+  {
+    "file": "VDALO-14-navchannia-personalu-PMS.txt",
+    "sha256": "4685964219266795242258e39b2064c352bfb87d19d860e25ddbeba725e68fa5"
+  },
+  {
+    "file": "VDALO-15-matrytsia-prav-PMS.txt",
+    "sha256": "1b429e4d080468f9cf507615eb627f189088bd3b9e55a66984e5363e297a81ca"
+  },
+  {
+    "file": "VDALO-16-zvirka-platezhiv-PMS.txt",
+    "sha256": "8a894b0a1a01c80e8af4fe6b101655c8b7f2626deae7e81b32bb3380d40bb2fa"
+  }
+]
