@@ -37,6 +37,8 @@ path,page_type,canonical,graph_nodes,article,service,software,breadcrumb
 "/hotel-pms","WebPage","https://www.vdalo.tech/hotel-pms","4","false","false","false","true"
 "/hotel-erp","WebPage","https://www.vdalo.tech/hotel-erp","4","false","false","false","true"
 "/hotel-hms","WebPage","https://www.vdalo.tech/hotel-hms","4","false","false","false","true"
+"/hotel-resource-booking","WebPage","https://www.vdalo.tech/hotel-resource-booking","5","false","true","false","true"
+"/hotel-staff-access","WebPage","https://www.vdalo.tech/hotel-staff-access","5","false","true","false","true"
 "/hotel-upsell","WebPage","https://www.vdalo.tech/hotel-upsell","5","false","true","false","true"
 "/hotel-telegram-bot","WebPage","https://www.vdalo.tech/hotel-telegram-bot","5","false","true","false","true"
 "/hotel-loyalty","WebPage","https://www.vdalo.tech/hotel-loyalty","5","false","true","false","true"

@@ -438,7 +438,6 @@ test('content drafts require an explicitly enabled loopback request', async (con
     ['/cases/ukraine-pms-migration', /id="brief-example"/],
     ['/cases/ukraine-hotel-pilot', /id="hotel-pilot-case-check"/],
     ['/cases/hotel-restaurant-order', /id="hotel-restaurant-case-check"/],
-    ['/hotel-resource-booking', /id="spa-hotel-workflow"/],
     ['/tools/hotel-ota-payout-template/', /download="vdalo-ota-payout.csv"/],
     ['/hotel-pms-pilot', /id="pilot-checklist"/]
   ];

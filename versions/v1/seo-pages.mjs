@@ -395,15 +395,19 @@ Object.assign(seoRelatedPages, {
  '/pricing':[['/hotel-pms-modules','Актуальні статуси модулів'],['/hotel-finance','Фінансовий облік'],['/hotel-tourist-tax','Туристичний збір у PMS'],['/hotel-multi-property','Кілька об’єктів і ролі']],
  '/hotel-tourist-tax':[['/tourist-tax/','Довідник ставок за містами'],['/hotel-finance','Фінансовий облік PMS'],['/pricing','Тарифи й модулі']],
 });
+import {featureAssets,featureHero,enhanced} from './hotel-examples.mjs';
 for (const item of hotelScenarios) {
+ const feature=enhanced(item);
  const {title,description,h1,lead,caption,rows,note,icon}=item;
  pages[item.path]={
   title,description,h1,lead,breadcrumbLabel:item.name,
   formContext:item.path.slice(1),heroCta:item.button,heroSecondary:item.jump,heroSecondaryHref:'#workflow-example',
-  heroPreview:{caption,rows,note,icon},
+  feature,heroPreview:{caption,rows,note,icon},
   sections:[
-   ['ПРАКТИЧНИЙ ПРИКЛАД',e(item.heading),`<ol class="scenario-steps">${item.steps.map(([label,copy])=>`<li><h3>${e(label)}</h3><p>${e(copy)}</p></li>`).join('')}</ol>`,'workflow-example'],
-   ['',e(item.detail),`<p>${e(item.copy)}</p>`],
+   ['ПРАКТИЧНИЙ ПРИКЛАД',e(item.heading),`${feature?.examples||''}<ol class="scenario-steps">${item.steps.map(([label,copy])=>`<li><h3>${e(label)}</h3><p>${e(copy)}</p></li>`).join('')}</ol>`,'workflow-example'],
+   ['',e(item.detail),`<p>${e(item.copy)}</p>${feature?.setup||''}`],
+   ...(feature?.after||[]),
+   ...(item.example?[['',e(item.example[0]),`<p>${e(item.example[1])}</p>`,'spa-hotel-workflow']]:[]),
    ['','Часті запитання',`<div class="product-release-faq">${item.faq.map(([q,a])=>`<details><summary>${e(q)}</summary><p>${e(a)}</p></details>`).join('')}</div>`]
   ],
   extra:cta(e(item.closing),e(item.test),'Залишити заявку','audit',item.path.slice(1),h1)
@@ -440,23 +444,6 @@ const launchPreviewPages={
  ...researchWorkflowPreviews,
  ...hotelCasePreviews,
  '/tools/hotel-ota-payout-template/':otaPayoutPreview,
- '/hotel-resource-booking':{
-  title:'Погодинне бронювання чанів, саун і SPA | VDALO',
-  description:'Зіставте тривалість сеансу, час підготовки й доступність ресурсу. Перевірте перенесення та нарахування на прикладі готелю.',
-  h1:'Погодинне бронювання чанів, саун і SPA в готелі',
-  lead:'Два гості просять чан на одну годину. Перш ніж підтвердити другий запит, звірте ресурс, тривалість сеансу й час підготовки.',
-  heroCta:'Перевірити бронювання ресурсу',heroPrimaryHref:'/contact',
-  heroSecondary:'Переглянути контрольні слоти',heroSecondaryHref:'#hourly-resource-slots',
-  heroImage:'home-property-resorts-768.webp',heroAlt:'Курортний комплекс із басейном і терасами',heroWidth:768,heroHeight:512,
-  previewNote:'Внутрішній перегляд. Слоти й суми навчальні. Потрібні налаштування ресурсу, перевірка зайнятості, перенесення та нарахування в PMS.',
-  sections:[
-    ['НАЛАШТУВАННЯ','Ресурс і тривалість',`<p>Візьміть один чан, 60 хвилин на сеанс і 15 хвилин на підготовку. Перше підтверджене бронювання триває з 16:00 до 17:00. Підготовка триває до 17:15. У тестовому кабінеті перевірте, де видно цей проміжок і хто має право змінити запис.</p>`],
-    ['КАЛЕНДАР','Як вести зайнятість',`<div id="hourly-resource-slots" tabindex="-1"><table class="product-release-table"><caption>Три запити на один ресурс</caption><thead><tr><th scope="col">Початок</th><th scope="col">Очікуваний результат</th></tr></thead><tbody><tr><th scope="row">16:30</th><td>Сеанс перетинається з підтвердженим бронюванням.</td></tr><tr><th scope="row">17:00</th><td>Попередній сеанс завершився, але ресурс іще готують.</td></tr><tr><th scope="row">17:15</th><td>Можливий початок, якщо наступні 60 хвилин і час підготовки вільні.</td></tr></tbody></table></div>`],
-    ['ПЕРЕНЕСЕННЯ','Що бачить працівник при зміні часу',`<p>Перенесіть другий запис із 17:15 на 18:30 у тестовому сценарії. Звірте, що попередній слот звільнився, новий зайнятий і працівник бачить той самий запис гостя. Якщо погоджена сума становить 700 грн і ціна під час перенесення залишилася та сама, у фоліо має лишитися одне нарахування на 700 грн. Звірте це окремо в доступній конфігурації.</p>`],
-    ['ДЛЯ SPA-ГОТЕЛЮ','Кабінет, спеціаліст і проживання',`<div id="spa-hotel-workflow"><p>Гість проживає в готелі й просить 45-хвилинну процедуру о 18:30. Кабінет вільний, але спеціаліст зайнятий до 19:15. За вільного кабінету й спеціаліста наступний час для перевірки – 19:15. Після перенесення звірте запис, час спеціаліста, зв’язок із проживанням та одну позицію в рахунку. Під час запуску окремо перевірте, чи доступна одночасна перевірка обох ресурсів у вашій конфігурації.</p></div>`],
-    ['','Поширені запитання',`<details><summary>Чи можна бронювати будинок за годинами?</summary><p>Продаж житла за годинами має власні правила та потребує окремої перевірки. Приклад на цій сторінці стосується сеансу або процедури.</p></details><p><a href="/hotel-events">Бронювання залів і подій</a></p>`]
-  ]
- },
  '/hotel-process-audit':{
   title:'Безкоштовний аудит процесів готелю | VDALO',
   description:'Оберіть один процес готелю. Підготуйте реальний приклад і розберіть із командою VDALO, де виникають затримки та ручна робота.',
@@ -593,7 +580,7 @@ function pageContent(config,pathname,hasVisual,relatedContent){
  const context=trail||`<p class="eyebrow${mark ? ' seo-design-kicker' : ''}">${mark}${e(config.eyebrow||'VDALO / ДЛЯ ГОТЕЛЮ')}</p>`;
  const guide=practicalGuides[pathname];
  const guideHtml=guide?section('ПРАКТИЧНИЙ ЧЕКЛІСТ',guide[0],`<ol>${guide[1].map(item=>`<li>${e(item)}</li>`).join('')}</ol>`):'';
- const heroVisual = productPreview(pathname) || (config.heroPreview
+ const heroVisual = config.feature ? featureHero(config.feature) : productPreview(pathname) || (config.heroPreview
   ? workflowPreview(config.heroPreview, config.heroPreview.icon)
   : visual
    ? `<figure class="seo-hero-visual design-archviz">${visual}</figure>`
@@ -708,6 +695,11 @@ export function renderSeoPage(pathname,{preview=false}={}){
   .replace('</head>',`<link rel="stylesheet" href="/seo-pages.css?v=${assetVersion('seo-pages.css')}">${pageIconPath(pathname) || config.heroPreview ? pageDesignStyles : ''}${productAssets(pathname)}${pathname==='/hotel-channel-manager'?`<script src="/channel-catalog.js?v=${assetVersion('channel-catalog.js')}" defer></script>`:''}</head>`)
   .replace(/<nav id="navigation"[\s\S]*?<\/nav>/,nav=>nav.replace(/href="#([^"]+)"/g,'href="/#$1"'))
   .replace(/<footer[\s\S]*?<\/footer>/,footer=>footer.replace(/href="#([^"]+)"/g,'href="/#$1"'));
+
+ if(config.feature){
+  const image=e(origin)+'/v1/assets/'+config.feature.cover+'-1200.jpg';
+  html=html.replace(/<meta property="og:image" content="[^"]*">/,'<meta property="og:image" content="'+image+'"><meta property="og:image:alt" content="'+e(config.feature.alt)+'"><meta property="og:image:type" content="image/jpeg"><meta name="twitter:image" content="'+image+'"><meta name="twitter:image:alt" content="'+e(config.feature.alt)+'">').replace('</head>',featureAssets+'</head>');
+ }
  if(example&&!guide)html=html.replace('</main>',()=>`<div class="seo-wrap pms-visual-wrap">${example}</div></main>`);
  if(preview)html=html.replace(/<link rel="canonical"[^>]*>|<meta property="og:url"[^>]*>|<script type="application\/ld\+json">[\s\S]*?<\/script>/g,'');
  return html;
