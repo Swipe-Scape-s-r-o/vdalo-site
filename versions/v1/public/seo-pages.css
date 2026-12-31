@@ -296,3 +296,22 @@
 
 .site-builder-property-grid .seo-card{min-height:0}
 @media(min-width:601px){.site-builder-property-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Commercial examples follow the order of the guest journey. */
+.seo-hero[data-scenario-hero]{padding-block:clamp(36px,5vw,76px)}
+[data-scenario-hero] .seo-lead{max-width:51ch}
+[data-scenario-hero] .workflow-preview dd{overflow-wrap:anywhere}
+.scenario-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:26px 0 0;padding:0;counter-reset:step}
+.scenario-steps>li{position:relative;display:block;padding:26px;border:1px solid #e8d8e2;border-radius:20px;background:#fff;counter-increment:step}
+.scenario-steps>li::before{content:counter(step,decimal-leading-zero);display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#ffe3ee;color:#57283f;font-weight:700;font-variant-numeric:tabular-nums}
+.scenario-steps>li h3{margin:18px 0 10px;font-size:clamp(1.25rem,1.6vw,1.5rem);line-height:1.2}
+.scenario-steps>li p{margin:0;font-size:1.05rem;line-height:1.55}
+@media(max-width:850px){
+ .scenario-steps{grid-template-columns:1fr;gap:12px}
+ .scenario-steps>li{padding:20px}
+ .scenario-steps>li::before{position:absolute;width:34px;height:34px}
+ .scenario-steps>li h3{display:flex;align-items:center;min-height:34px;margin:0 0 12px 46px}
+ .ds2 .seo-page .seo-hero[data-scenario-hero]:has(.product-release-breadcrumb){padding-block:26px 32px}
+ .ds2 .seo-page [data-scenario-hero]>.seo-hero-grid{padding-block:0}
+ [data-scenario-hero] .seo-hero-copy>.seo-hero-actions{margin-top:18px;gap:6px 16px}
+}
