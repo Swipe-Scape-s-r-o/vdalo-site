@@ -1,3 +1,4 @@
+import {hotelScenarios} from './content/hotel-scenarios-ua.mjs';
 import {channelFinder,productPreview,productPath,hasProductPath,productPreload,productPreviewTargets} from './product-preview.mjs';
 import {renderPage,escape} from './render.mjs';
 import {renderPricing} from './pricing.mjs';
@@ -35,7 +36,7 @@ import {salesChannelCount,salesChannelNames} from './channel-directory.mjs';
 const e=escape;
 const origin='https://www.vdalo.tech';
 const auditButton=(text='Обговорити процеси',kind='audit',interest='',formContext,className='button')=>kind==='trial'?`<a class="${className}" href="${signupHref('seo_page')}" data-location="seo-page">${e(text)} <span aria-hidden="true">↗</span></a>`:`<button class="${className}" type="button" data-open="${kind}" data-location="seo-page"${interest?` data-interest="${e(interest)}"`:''}${formContext?` data-form-context="${e(formContext)}"`:''}>${e(text)} <span aria-hidden="true">↗</span></button>`;
-const cta=(title,copy,text,kind='audit')=>`<section class="seo-cta"><div><p class="eyebrow">НАСТУПНИЙ КРОК</p><h2>${title}</h2><p>${copy}</p></div>${auditButton(text,kind,title)}</section>`;
+const cta=(title,copy,text,kind='audit',context,interest=title)=>`<section class="seo-cta"><div><p class="eyebrow">НАСТУПНИЙ КРОК</p><h2>${title}</h2><p>${copy}</p></div>${auditButton(text,kind,interest,context)}</section>`;
 const list=items=>`<ul class="seo-checklist">${items.map(x=>`<li>${e(x)}</li>`).join('')}</ul>`;
 const cards=items=>`<div class="seo-card-grid">${items.map(([title,copy,url,label,icon,id])=>{
  const mark=icon?`<span class="design-mark workflow-card-mark" aria-hidden="true">${designIcon(icon,{lazy:true})}</span>`:'';
@@ -276,7 +277,7 @@ const pages={
     <p><strong>Що потребує зв’язку.</strong> Зміна або скасування бронювання, зміна ціни, оплата карткою, робота з рахунками й перегляд повної історії бронювань.</p>
     <p><strong>Захист на пристрої.</strong> Локальні дані зашифровані та доступні за окремим PIN. Після п’яти невдалих спроб система стирає локальні дані з пристрою.</p>
     <p><strong>Після відновлення зв’язку.</strong> VDALO синхронізує офлайн-дії. Якщо той самий номер тим часом забронювали через канал продажу, система повідомить про конфлікт. Рішення приймає працівник.</p>
-    <p>Якщо «Аварійний стіл» недоступний, скористайтеся <a href="/tools/front-desk-shift-handover/">резервним журналом передачі зміни</a>. <a href="/blog/hotel-downtime-plan">План роботи та звірки після збою</a> допоможе розподілити дії між працівниками.</p>
+    <p><a href="/hotel-offline-mode">Як працює рецепція без інтернету</a>. Якщо «Аварійний стіл» недоступний, скористайтеся <a href="/tools/front-desk-shift-handover/">резервним журналом передачі зміни</a>. <a href="/blog/hotel-downtime-plan">План роботи та звірки після збою</a> допоможе розподілити дії між працівниками.</p>
    `,'downtime-reception-workflow'],
    ['ПІДГОТОВКА КОМАНДИ','Домовтеся, що означає «готово»',`<p>«Прибирання завершено», «потрібна перевірка» і «готовий до поселення» описують різні етапи. Погодьте, хто перевіряє кімнату та як рецепція дізнається про ремонт або іншу причину затримки. <a href="/blog/status-gotovnosti-nomera-housekeeping">Прочитати про статуси готовності номера</a>.</p>`]
   ],
@@ -394,6 +395,21 @@ Object.assign(seoRelatedPages, {
  '/pricing':[['/hotel-pms-modules','Актуальні статуси модулів'],['/hotel-finance','Фінансовий облік'],['/hotel-tourist-tax','Туристичний збір у PMS'],['/hotel-multi-property','Кілька об’єктів і ролі']],
  '/hotel-tourist-tax':[['/tourist-tax/','Довідник ставок за містами'],['/hotel-finance','Фінансовий облік PMS'],['/pricing','Тарифи й модулі']],
 });
+for (const item of hotelScenarios) {
+ const {title,description,h1,lead,caption,rows,note,icon}=item;
+ pages[item.path]={
+  title,description,h1,lead,breadcrumbLabel:item.name,
+  formContext:item.path.slice(1),heroCta:item.button,heroSecondary:item.jump,heroSecondaryHref:'#workflow-example',
+  heroPreview:{caption,rows,note,icon},
+  sections:[
+   ['ПРАКТИЧНИЙ ПРИКЛАД',e(item.heading),`<ol class="scenario-steps">${item.steps.map(([label,copy])=>`<li><h3>${e(label)}</h3><p>${e(copy)}</p></li>`).join('')}</ol>`,'workflow-example'],
+   ['',e(item.detail),`<p>${e(item.copy)}</p>`],
+   ['','Часті запитання',`<div class="product-release-faq">${item.faq.map(([q,a])=>`<details><summary>${e(q)}</summary><p>${e(a)}</p></details>`).join('')}</div>`]
+  ],
+  extra:cta(e(item.closing),e(item.test),'Залишити заявку','audit',item.path.slice(1),h1)
+ };
+}
+
 function relatedPages(pathname, links=seoRelatedPages[pathname], relativeFeatureLinks=true){
  if(!links?.length)return '';
  return `<nav class="seo-section seo-related" aria-labelledby="seo-related-title"><div class="seo-content"><p class="eyebrow">ПОВ’ЯЗАНІ МАТЕРІАЛИ</p><h2 id="seo-related-title">Що переглянути далі</h2><ul>${links.map(([href,label])=>{const safeHref=relativeFeatureLinks&&/^\/hotel-[a-z0-9-]+$/.test(href)?href.slice(1):href;return `<li><a href="${e(safeHref)}">${e(label)} <span aria-hidden="true">↗</span></a></li>`;}).join('')}</ul></div></nav>`;
@@ -582,7 +598,7 @@ function pageContent(config,pathname,hasVisual,relatedContent){
   : visual
    ? `<figure class="seo-hero-visual design-archviz">${visual}</figure>`
    : `<figure class="seo-hero-visual${config.heroPortrait?' seo-hero-portrait':''}" style="--hero-position:${e(config.heroPosition||'center')}"><img src="/assets/${e(config.heroImage)}" width="${e(config.heroWidth||1536)}" height="${e(config.heroHeight||1024)}" alt="${e(config.heroAlt)}" title="${e(config.heroAlt)}" fetchpriority="high"></figure>`);
- return `<section class="seo-hero"><div class="seo-wrap seo-hero-grid"><div class="seo-hero-copy">${context}<h1>${e(config.h1)}</h1><p class="seo-lead">${e(config.lead)}</p>${config.status?`<p class="seo-status-pill"><span>СТАТУС</span>${e(config.status)}</p>`:''}${config.previewNote?`<p class="product-release-preview-note">${e(config.previewNote)}</p>`:''}${channelFinder(pathname)}<div class="seo-hero-actions">${primary}${secondary}</div>${productSectionLinks(config.sectionLinks,hasVisual,config.heroPrimaryHref,config.heroSecondaryHref)}</div>${heroVisual}</div></section>${productPath(pathname)}${config.embedded?.()||''}<div class="seo-wrap">${body}${briefSection(config)}${articleBridges[pathname]?articleBridge(pathname):''}${pathname==='/integrations'?partnerIntegrationBridge:''}${relatedContent}${config.extra||''}${guideHtml}${renderPageContext(pathname)}${relatedPages(pathname)}</div>`;
+ return `<section class="seo-hero"${config.heroSecondaryHref==='#workflow-example'?' data-scenario-hero':''}><div class="seo-wrap seo-hero-grid"><div class="seo-hero-copy">${context}<h1>${e(config.h1)}</h1><p class="seo-lead">${e(config.lead)}</p>${config.status?`<p class="seo-status-pill"><span>СТАТУС</span>${e(config.status)}</p>`:''}${config.previewNote?`<p class="product-release-preview-note">${e(config.previewNote)}</p>`:''}${channelFinder(pathname)}<div class="seo-hero-actions">${primary}${secondary}</div>${productSectionLinks(config.sectionLinks,hasVisual,config.heroPrimaryHref,config.heroSecondaryHref)}</div>${heroVisual}</div></section>${productPath(pathname)}${config.embedded?.()||''}<div class="seo-wrap">${body}${briefSection(config)}${articleBridges[pathname]?articleBridge(pathname):''}${pathname==='/integrations'?partnerIntegrationBridge:''}${relatedContent}${config.extra||''}${guideHtml}${renderPageContext(pathname)}${relatedPages(pathname)}</div>`;
 }
 
 const productSectionIcons = {
