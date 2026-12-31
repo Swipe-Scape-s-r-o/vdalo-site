@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {hotelScenarios} from '../versions/v1/content/hotel-scenarios-ua.mjs';
 import {renderRouteForReview} from '../scripts/review-render.mjs';
 
-for (const {path,h1,rows,faq,screen,demo,example} of hotelScenarios) {
+for (const {path,h1,rows,faq,example} of hotelScenarios) {
  test(path+' provides a readable scenario, links and structured service data',async()=>{
   const {html}=await renderRouteForReview(path);
   const main=html.match(/<main[\s\S]*?<\/main>/)[0];
@@ -14,11 +14,12 @@ for (const {path,h1,rows,faq,screen,demo,example} of hotelScenarios) {
   assert.ok((await renderRouteForReview('/sitemap.xml')).html.includes('<loc>https://www.vdalo.tech'+path+'</loc>'));
   assert.ok(!main.includes('Внутрішній перегляд'));
   if(example)assert.ok(main.includes('id="spa-hotel-workflow"'));
-  if(screen){
-   assert.ok(main.includes('alt="'+screen.alt+'"'));
-   assert.ok(main.includes('/v1/assets/'+screen.src));
-   assert.equal((main.match(/name="scenario"/g)||[]).length,demo.options.length);
-   for(const [choice,title] of demo.options)assert.ok(main.includes(choice)&&main.includes(title));
+  if(['/hotel-resource-booking','/hotel-staff-access'].includes(path)){
+   assert.equal((main.match(/data-hx-zoom/g)||[]).length,5);
+   assert.ok(faq.length>=8);
+   for(const kind of path.endsWith('access')?['roles','discount']:['schedule','income'])assert.ok(main.includes('data-hx="'+kind+'"'));
+   assert.match(html,/<meta property="og:image" content="[^"]+vdalo-[^"]+-1200.jpg">/);
+   assert.match(html,/<meta name="twitter:image:alt" content="[^"]+">/);
   }
   for(const [,value] of rows)assert.ok(main.includes(value));
   for(const [question] of faq)assert.ok(main.includes(question));
