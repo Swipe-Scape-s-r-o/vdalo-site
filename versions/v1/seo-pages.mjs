@@ -395,24 +395,18 @@ Object.assign(seoRelatedPages, {
  '/pricing':[['/hotel-pms-modules','Актуальні статуси модулів'],['/hotel-finance','Фінансовий облік'],['/hotel-tourist-tax','Туристичний збір у PMS'],['/hotel-multi-property','Кілька об’єктів і ролі']],
  '/hotel-tourist-tax':[['/tourist-tax/','Довідник ставок за містами'],['/hotel-finance','Фінансовий облік PMS'],['/pricing','Тарифи й модулі']],
 });
-function scenarioDemo({label,options}){
- return `<fieldset class="hotel-choice"><legend>${e(label)}</legend>
-  <div class="hotel-options">${options.map(([choice],i)=>`<label><input type="radio" name="scenario" value="${i}"${i===0?' checked':''}><span>${e(choice)}</span></label>`).join('')}</div>
-  <div aria-live="polite">${options.map(([,title,description],i)=>`<div class="hotel-result" data-choice="${i}"><strong>${e(title)}</strong><p>${e(description)}</p></div>`).join('')}</div>
- </fieldset>`;
-}
-function scenarioScreen({src,width,height,alt,caption}){
- return `<figure class="scenario-screen"><a href="/v1/assets/${e(src)}" aria-label="Відкрити знімок у повному розмірі"><img src="/v1/assets/${e(src)}" width="${width}" height="${height}" loading="lazy" alt="${e(alt)}"></a><figcaption><span class="screen-hint">Гортайте знімок убік. </span>${e(caption)} <a href="/v1/assets/${e(src)}">Збільшити знімок</a></figcaption></figure>`;
-}
+import {featureAssets,featureHero,enhanced} from './hotel-examples.mjs';
 for (const item of hotelScenarios) {
+ const feature=enhanced(item);
  const {title,description,h1,lead,caption,rows,note,icon}=item;
  pages[item.path]={
   title,description,h1,lead,breadcrumbLabel:item.name,
   formContext:item.path.slice(1),heroCta:item.button,heroSecondary:item.jump,heroSecondaryHref:'#workflow-example',
-  heroPreview:{caption,rows,note,icon},
+  feature,heroPreview:{caption,rows,note,icon},
   sections:[
-   ['ПРАКТИЧНИЙ ПРИКЛАД',e(item.heading),`${item.demo?scenarioDemo(item.demo):''}<ol class="scenario-steps">${item.steps.map(([label,copy])=>`<li><h3>${e(label)}</h3><p>${e(copy)}</p></li>`).join('')}</ol>`,'workflow-example'],
-   ['',e(item.detail),`<p>${e(item.copy)}</p>${item.screen?scenarioScreen(item.screen):''}`],
+   ['ПРАКТИЧНИЙ ПРИКЛАД',e(item.heading),`${feature?.examples||''}<ol class="scenario-steps">${item.steps.map(([label,copy])=>`<li><h3>${e(label)}</h3><p>${e(copy)}</p></li>`).join('')}</ol>`,'workflow-example'],
+   ['',e(item.detail),`<p>${e(item.copy)}</p>${feature?.setup||''}`],
+   ...(feature?.after||[]),
    ...(item.example?[['',e(item.example[0]),`<p>${e(item.example[1])}</p>`,'spa-hotel-workflow']]:[]),
    ['','Часті запитання',`<div class="product-release-faq">${item.faq.map(([q,a])=>`<details><summary>${e(q)}</summary><p>${e(a)}</p></details>`).join('')}</div>`]
   ],
@@ -586,7 +580,7 @@ function pageContent(config,pathname,hasVisual,relatedContent){
  const context=trail||`<p class="eyebrow${mark ? ' seo-design-kicker' : ''}">${mark}${e(config.eyebrow||'VDALO / ДЛЯ ГОТЕЛЮ')}</p>`;
  const guide=practicalGuides[pathname];
  const guideHtml=guide?section('ПРАКТИЧНИЙ ЧЕКЛІСТ',guide[0],`<ol>${guide[1].map(item=>`<li>${e(item)}</li>`).join('')}</ol>`):'';
- const heroVisual = productPreview(pathname) || (config.heroPreview
+ const heroVisual = config.feature ? featureHero(config.feature) : productPreview(pathname) || (config.heroPreview
   ? workflowPreview(config.heroPreview, config.heroPreview.icon)
   : visual
    ? `<figure class="seo-hero-visual design-archviz">${visual}</figure>`
@@ -701,6 +695,11 @@ export function renderSeoPage(pathname,{preview=false}={}){
   .replace('</head>',`<link rel="stylesheet" href="/seo-pages.css?v=${assetVersion('seo-pages.css')}">${pageIconPath(pathname) || config.heroPreview ? pageDesignStyles : ''}${productAssets(pathname)}${pathname==='/hotel-channel-manager'?`<script src="/channel-catalog.js?v=${assetVersion('channel-catalog.js')}" defer></script>`:''}</head>`)
   .replace(/<nav id="navigation"[\s\S]*?<\/nav>/,nav=>nav.replace(/href="#([^"]+)"/g,'href="/#$1"'))
   .replace(/<footer[\s\S]*?<\/footer>/,footer=>footer.replace(/href="#([^"]+)"/g,'href="/#$1"'));
+
+ if(config.feature){
+  const image=e(origin)+'/v1/assets/'+config.feature.cover+'-1200.jpg';
+  html=html.replace(/<meta property="og:image" content="[^"]*">/,'<meta property="og:image" content="'+image+'"><meta property="og:image:alt" content="'+e(config.feature.alt)+'"><meta property="og:image:type" content="image/jpeg"><meta name="twitter:image" content="'+image+'"><meta name="twitter:image:alt" content="'+e(config.feature.alt)+'">').replace('</head>',featureAssets+'</head>');
+ }
  if(example&&!guide)html=html.replace('</main>',()=>`<div class="seo-wrap pms-visual-wrap">${example}</div></main>`);
  if(preview)html=html.replace(/<link rel="canonical"[^>]*>|<meta property="og:url"[^>]*>|<script type="application\/ld\+json">[\s\S]*?<\/script>/g,'');
  return html;
