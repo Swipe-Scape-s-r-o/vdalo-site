@@ -395,6 +395,15 @@ Object.assign(seoRelatedPages, {
  '/pricing':[['/hotel-pms-modules','Актуальні статуси модулів'],['/hotel-finance','Фінансовий облік'],['/hotel-tourist-tax','Туристичний збір у PMS'],['/hotel-multi-property','Кілька об’єктів і ролі']],
  '/hotel-tourist-tax':[['/tourist-tax/','Довідник ставок за містами'],['/hotel-finance','Фінансовий облік PMS'],['/pricing','Тарифи й модулі']],
 });
+function scenarioDemo({label,options}){
+ return `<fieldset class="hotel-choice"><legend>${e(label)}</legend>
+  <div class="hotel-options">${options.map(([choice],i)=>`<label><input type="radio" name="scenario" value="${i}"${i===0?' checked':''}><span>${e(choice)}</span></label>`).join('')}</div>
+  <div aria-live="polite">${options.map(([,title,description],i)=>`<div class="hotel-result" data-choice="${i}"><strong>${e(title)}</strong><p>${e(description)}</p></div>`).join('')}</div>
+ </fieldset>`;
+}
+function scenarioScreen({src,width,height,alt,caption}){
+ return `<figure class="scenario-screen"><a href="/v1/assets/${e(src)}" aria-label="Відкрити знімок у повному розмірі"><img src="/v1/assets/${e(src)}" width="${width}" height="${height}" loading="lazy" alt="${e(alt)}"></a><figcaption><span class="screen-hint">Гортайте знімок убік. </span>${e(caption)} <a href="/v1/assets/${e(src)}">Збільшити знімок</a></figcaption></figure>`;
+}
 for (const item of hotelScenarios) {
  const {title,description,h1,lead,caption,rows,note,icon}=item;
  pages[item.path]={
@@ -402,8 +411,9 @@ for (const item of hotelScenarios) {
   formContext:item.path.slice(1),heroCta:item.button,heroSecondary:item.jump,heroSecondaryHref:'#workflow-example',
   heroPreview:{caption,rows,note,icon},
   sections:[
-   ['ПРАКТИЧНИЙ ПРИКЛАД',e(item.heading),`<ol class="scenario-steps">${item.steps.map(([label,copy])=>`<li><h3>${e(label)}</h3><p>${e(copy)}</p></li>`).join('')}</ol>`,'workflow-example'],
-   ['',e(item.detail),`<p>${e(item.copy)}</p>`],
+   ['ПРАКТИЧНИЙ ПРИКЛАД',e(item.heading),`${item.demo?scenarioDemo(item.demo):''}<ol class="scenario-steps">${item.steps.map(([label,copy])=>`<li><h3>${e(label)}</h3><p>${e(copy)}</p></li>`).join('')}</ol>`,'workflow-example'],
+   ['',e(item.detail),`<p>${e(item.copy)}</p>${item.screen?scenarioScreen(item.screen):''}`],
+   ...(item.example?[['',e(item.example[0]),`<p>${e(item.example[1])}</p>`,'spa-hotel-workflow']]:[]),
    ['','Часті запитання',`<div class="product-release-faq">${item.faq.map(([q,a])=>`<details><summary>${e(q)}</summary><p>${e(a)}</p></details>`).join('')}</div>`]
   ],
   extra:cta(e(item.closing),e(item.test),'Залишити заявку','audit',item.path.slice(1),h1)
@@ -440,23 +450,6 @@ const launchPreviewPages={
  ...researchWorkflowPreviews,
  ...hotelCasePreviews,
  '/tools/hotel-ota-payout-template/':otaPayoutPreview,
- '/hotel-resource-booking':{
-  title:'Погодинне бронювання чанів, саун і SPA | VDALO',
-  description:'Зіставте тривалість сеансу, час підготовки й доступність ресурсу. Перевірте перенесення та нарахування на прикладі готелю.',
-  h1:'Погодинне бронювання чанів, саун і SPA в готелі',
-  lead:'Два гості просять чан на одну годину. Перш ніж підтвердити другий запит, звірте ресурс, тривалість сеансу й час підготовки.',
-  heroCta:'Перевірити бронювання ресурсу',heroPrimaryHref:'/contact',
-  heroSecondary:'Переглянути контрольні слоти',heroSecondaryHref:'#hourly-resource-slots',
-  heroImage:'home-property-resorts-768.webp',heroAlt:'Курортний комплекс із басейном і терасами',heroWidth:768,heroHeight:512,
-  previewNote:'Внутрішній перегляд. Слоти й суми навчальні. Потрібні налаштування ресурсу, перевірка зайнятості, перенесення та нарахування в PMS.',
-  sections:[
-    ['НАЛАШТУВАННЯ','Ресурс і тривалість',`<p>Візьміть один чан, 60 хвилин на сеанс і 15 хвилин на підготовку. Перше підтверджене бронювання триває з 16:00 до 17:00. Підготовка триває до 17:15. У тестовому кабінеті перевірте, де видно цей проміжок і хто має право змінити запис.</p>`],
-    ['КАЛЕНДАР','Як вести зайнятість',`<div id="hourly-resource-slots" tabindex="-1"><table class="product-release-table"><caption>Три запити на один ресурс</caption><thead><tr><th scope="col">Початок</th><th scope="col">Очікуваний результат</th></tr></thead><tbody><tr><th scope="row">16:30</th><td>Сеанс перетинається з підтвердженим бронюванням.</td></tr><tr><th scope="row">17:00</th><td>Попередній сеанс завершився, але ресурс іще готують.</td></tr><tr><th scope="row">17:15</th><td>Можливий початок, якщо наступні 60 хвилин і час підготовки вільні.</td></tr></tbody></table></div>`],
-    ['ПЕРЕНЕСЕННЯ','Що бачить працівник при зміні часу',`<p>Перенесіть другий запис із 17:15 на 18:30 у тестовому сценарії. Звірте, що попередній слот звільнився, новий зайнятий і працівник бачить той самий запис гостя. Якщо погоджена сума становить 700 грн і ціна під час перенесення залишилася та сама, у фоліо має лишитися одне нарахування на 700 грн. Звірте це окремо в доступній конфігурації.</p>`],
-    ['ДЛЯ SPA-ГОТЕЛЮ','Кабінет, спеціаліст і проживання',`<div id="spa-hotel-workflow"><p>Гість проживає в готелі й просить 45-хвилинну процедуру о 18:30. Кабінет вільний, але спеціаліст зайнятий до 19:15. За вільного кабінету й спеціаліста наступний час для перевірки – 19:15. Після перенесення звірте запис, час спеціаліста, зв’язок із проживанням та одну позицію в рахунку. Під час запуску окремо перевірте, чи доступна одночасна перевірка обох ресурсів у вашій конфігурації.</p></div>`],
-    ['','Поширені запитання',`<details><summary>Чи можна бронювати будинок за годинами?</summary><p>Продаж житла за годинами має власні правила та потребує окремої перевірки. Приклад на цій сторінці стосується сеансу або процедури.</p></details><p><a href="/hotel-events">Бронювання залів і подій</a></p>`]
-  ]
- },
  '/hotel-process-audit':{
   title:'Безкоштовний аудит процесів готелю | VDALO',
   description:'Оберіть один процес готелю. Підготуйте реальний приклад і розберіть із командою VDALO, де виникають затримки та ручна робота.',
