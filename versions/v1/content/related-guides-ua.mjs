@@ -1,3 +1,4 @@
+import {hotelScenarios} from './hotel-scenarios-ua.mjs';
 import launch from './pms-launch/articles.json' with {type:'json'};
 import preopening from './preopening/articles.json' with {type:'json'};
 import occupancy from './occupancy/articles.json' with {type:'json'};
@@ -6,6 +7,7 @@ import {newPageGuides} from './new-page-guides-ua.mjs';
 import {readingGuides} from './reading-guides-ua.mjs';
 
 export const relatedGuides = {
+ ...Object.fromEntries(hotelScenarios.map(({path,guide})=>[path,[...guide,{placement:'product',action:['/hotel-pms-modules','Переглянути модулі VDALO']}]])),
  ...Object.fromEntries([...bookingUa,...occupancy,...preopening,...launch].map(({slug,practice})=>['/blog/'+slug,practice])),
  '/blog/yak-stvoryty-sait-hoteliu-z-broniuvanniam': [
   'Перевірте шлях гостя перед стартом',
