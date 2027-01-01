@@ -51,7 +51,7 @@
 .contact-layout,.seo-wrap:has(>.contact-layout)>.prepared-shortcuts{max-width:1060px}
 .seo-wrap:has(>.contact-layout)>.prepared-shortcuts{padding-inline:0;margin-bottom:1.75rem}
 .seo-page:has(.contact-layout) .seo-hero{padding-block:clamp(1.75rem,4vw,3.75rem)}
-.seo-page:has(.contact-layout) .seo-hero h1{letter-spacing:-.03em}
+.seo-page:has(.contact-layout) .seo-hero h1{letter-spacing:var(--heading-tracking,-.012em)}
 @media(min-width:761px){
  .seo-page:has(.contact-layout) .seo-hero-visual{aspect-ratio:1.65;max-height:340px}
 }
@@ -126,7 +126,7 @@
 .prepared-copy .article-task{display:flex;align-items:flex-start;gap:.55rem;list-style:none}
 .prepared-copy .article-task input{margin-top:.4rem;flex:0 0 auto}
 .blog-page .blog-hero{padding-block:64px 56px}
-.blog-page .blog-hero h1{font-size:clamp(2.15rem,4.4vw,3.6rem);line-height:1.08;letter-spacing:-.04em}
+.blog-page .blog-hero h1{font-size:clamp(2.15rem,4.4vw,3.6rem);line-height:1.08;letter-spacing:var(--heading-tracking,-.012em)}
 .blog-page .blog-hero .blog-lead{font-size:1.1rem}
 @media(max-width:767px){
  .editorial-reading .case-article-body{grid-template-columns:minmax(0,1fr)}

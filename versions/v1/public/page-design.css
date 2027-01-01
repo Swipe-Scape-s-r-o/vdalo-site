@@ -199,7 +199,7 @@
 }
 .seo-hero-visual.design-archviz img { object-fit: contain; }
 .seo-hero .seo-hero-grid:has(> .design-archviz) h1 {
-  letter-spacing: -.035em;
+  letter-spacing:var(--heading-tracking,-.012em);
   word-spacing: .055em;
 }
 .seo-hero .seo-hero-grid:has(> .design-archviz) .seo-secondary {
@@ -236,7 +236,7 @@
   color: #fff5f7;
 }
 .seo-hero :is(.seo-hero-grid, .product-release-hero-grid):has(> .workflow-preview) h1 {
-  letter-spacing: -.035em;
+  letter-spacing:var(--heading-tracking,-.012em);
   word-spacing: .055em;
 }
 .seo-hero :is(.seo-hero-grid, .product-release-hero-grid):has(> .workflow-preview) .seo-secondary {
@@ -281,7 +281,7 @@
 .product-release-example .workflow-steps strong { display: block; margin-bottom: 3px; }
 .product-release-details .seo-content .workflow-detail-link { margin-top: 14px; }
 .product-release-hero-grid:has(> .product-release-stage-property) h1 {
-  letter-spacing: -.035em;
+  letter-spacing:var(--heading-tracking,-.012em);
   word-spacing: .055em;
 }
 
@@ -398,7 +398,7 @@
 }
 .tool-wrap:has(> .page-context-panel) .tool-faq details > p { margin: 0; padding: 0 16px 16px; }
 
-.product-release-hero h1 { letter-spacing: -.034em; word-spacing: .045em; }
+.product-release-hero h1 { letter-spacing:var(--heading-tracking,-.012em); word-spacing: .045em; }
 .product-release-hero .seo-secondary { min-height: 44px; display: inline-flex; align-items: center; gap: .25em; }
 .product-release-hero .seo-secondary:focus-visible { outline: 3px solid #fff5f7; outline-offset: 4px; }
 .product-release-details .design-mark { width: 2.8rem; border-radius: .75rem; }
