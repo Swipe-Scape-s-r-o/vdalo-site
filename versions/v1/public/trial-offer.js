@@ -135,7 +135,8 @@
  }
 
  const offer=document.querySelector('#home-trial-offer');
- if(!offer||typeof offer.showModal!=='function'){
+ const invite=document.querySelector('#trial-invite');
+ if(!invite||!offer||typeof offer.showModal!=='function'){
   if(contact)contact.hidden=false;
   return;
  }
@@ -184,9 +185,12 @@
   });
   protectedAreas.forEach(element=>observer.observe(element));
  }
+ // These areas delay only the invitation, independently of the gift launcher.
+ const trialAreas=[...new Set([...interactive,...protectedAreas,
+  ...document.querySelectorAll('main .service-case,main .hx-box,main [data-hx-zoom],main details')])];
  const hash=window.location?.hash;
  const entryTarget=hash ? document.getElementById(hash.slice(1)) : null;
- const entersInteractive=entryTarget && interactive.some(element=>element.contains(entryTarget)||entryTarget.contains(element));
+ const entersInteractive=entryTarget && trialAreas.some(element=>element.contains(entryTarget)||entryTarget.contains(element));
  // An expired timer can run before the browser finishes scrolling to the entry anchor.
  const entryUntil=entersInteractive ? performance.now()+2500 : 0;
  const sessionKey='vdalo-home-trial-offer-v1',elapsedKey='vdalo-site-trial-active-ms-v1',contactKey='vdalo-site-contact-visible-v1';
@@ -202,8 +206,11 @@
  let contactShownAt=-Infinity;
  let holidayTimer,hoverTimer,holidayRequest=0,nearGift=false;
  const activeTime=()=>Math.min(trialDelay,elapsed+(activeFrom===null?0:performance.now()-activeFrom));
+ let quietUntil=0;
  const checkpoint=()=>{
-  elapsed=activeTime();activeFrom=null;
+  // Carry any remaining quiet time into the next page, even after the timer expired.
+  elapsed=Math.min(activeTime(),trialDelay-Math.max(0,quietUntil-performance.now()));
+  activeFrom=null;
   if(!finished||!contactReady)session.set(elapsedKey,String(elapsed));
   clearTimeout(timer);
   clearTimeout(contactTimer);
@@ -211,7 +218,7 @@
   nearGift=false;
   stopHoliday();
  };
- const stop=()=>{finished=true;clearTimeout(timer);session.set(sessionKey,'seen');};
+ const stop=()=>{invite.hidden=true;finished=true;clearTimeout(timer);session.set(sessionKey,'seen');};
  const dismiss=()=>{stop();if(offer.open)offer.close();};
  const hasOpenLayer=()=>document.querySelector('dialog[open],#navigation.open,#navigation details[open],.modal.open,.modal.is-open,.cookie-consent:not([hidden])');
  const isBlocked=()=>{
@@ -223,6 +230,35 @@
   });
   return editing||blocked||contactMenu?.open||interactiveVisible||performance.now()<entryUntil;
  };
+ // Leave the reader in control. A visible invitation yields to the next page interaction.
+ const pauseTrial=event=>{
+  if(invite.contains(event.target))return;
+  if(!invite.hidden){
+   if(event.type==='scroll'&&invite.contains(document.activeElement))return;
+   stop();
+  }
+  if(!finished)quietUntil=performance.now()+15000;
+ };
+ for(const type of ['scroll','pointerdown','keydown','input','focusin']){
+  document.addEventListener(type,pauseTrial,{capture:true,passive:true});
+ }
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!invite.hidden)stop();
+ });
+ invite.querySelector('.trial-invite-close').addEventListener('click',stop);
+ invite.querySelector('.trial-invite-start').addEventListener('click',()=>{
+  if(invite.hidden||hasOpenLayer())return;
+  stop();
+  offer.showModal();
+  offer.querySelector('form')?.dispatchEvent(new Event('vdalo:lead-open'));
+ });
+ const trialBusy=()=>performance.now()<quietUntil||isBlocked()||
+  document.querySelector('main details[open]:focus-within')||
+  trialAreas.some(area=>{
+   if(area.matches?.('details:not([open])'))return false;
+   const rect=area.getBoundingClientRect();
+   return rect.height>0&&rect.bottom>0&&rect.top<window.innerHeight;
+  });
  const stopHoliday=()=>{
   if(!holiday)return;
   clearTimeout(hoverTimer);
@@ -300,12 +336,11 @@
  const attempt=()=>{
   if(finished||document.hidden)return;
   if(seen()){stop();return;}
-  if(isBlocked()){timer=setTimeout(attempt,1000);return;}
+  if(trialBusy()){timer=setTimeout(attempt,1000);return;}
   if(!contactReady)showContact();
   const remainingGap=promptGap-(performance.now()-contactShownAt);
   if(remainingGap>0){timer=setTimeout(attempt,remainingGap);return;}
-  stopHoliday();stop();offer.showModal();
-  offer.querySelector('form')?.dispatchEvent(new Event('vdalo:lead-open'));
+  stopHoliday();stop();invite.hidden=false;
  };
  const showContact=()=>{
   if(contactReady||document.hidden)return;
