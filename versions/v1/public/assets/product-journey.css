@@ -49,7 +49,7 @@
  .peek-device{width:min(248px,90%)}
  .peek-head{font-size:1em}
 }
-.seo-hero:has(.product-peek) h1{letter-spacing:-.025em;word-spacing:.04em;text-wrap:balance}
+.seo-hero:has(.product-peek) h1{letter-spacing:var(--heading-tracking,-.012em);word-spacing:.04em;text-wrap:balance}
 #module-pricing .seo-content{max-width:none}
 #module-pricing{scroll-margin-top:88px}
 .price-public-catalog .module-controls{margin-top:16px}

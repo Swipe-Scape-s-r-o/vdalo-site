@@ -2,7 +2,7 @@
 :root{--sand:#EADFCF;--stone:#C9C0B8;--ink:#1A121C;--white:#fff;--success:#2F8F62;--warning:#C58A35;--error:#C64B62;--soft:#fcfaf9;--border:rgba(57,35,62,.12);--muted:#6a606c}
 .ds2 .wrap{max-width:1280px;padding-inline:48px}
 .ds2 .section{padding-block:96px;background:var(--soft);color:var(--plum);border-top:1px solid var(--border)}
-.ds2 .section h2{font-size:clamp(34px,3.5vw,48px);line-height:1.12;letter-spacing:-.035em;font-weight:700;max-width:800px}
+.ds2 .section h2{font-size:clamp(34px,3.5vw,48px);line-height:1.12;letter-spacing:var(--heading-tracking,-.012em);font-weight:700;max-width:800px}
 .ds2 .section .large-copy{font-size:17px;line-height:1.7;max-width:640px;color:var(--muted)}
 .ds2 .eyebrow{font-size:11px;letter-spacing:.09em;font-weight:500;color:var(--muted);margin-bottom:20px}
 .ds2 .accent,.ds2 .word-highlight{color:inherit;background:none;text-decoration:none;box-shadow:none;padding:0}
@@ -15,7 +15,7 @@
 .ds2 .button{font-weight:600;min-height:48px;font-size:14px;padding:14px 23px;box-shadow:none}
 .ds2 .hero-v3{background:var(--soft);color:var(--plum);padding:64px 0 80px;overflow:hidden}
 .ds2 .hero-v3 .hero-v2-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:72px;align-items:center;min-height:0;padding-bottom:0}
-.ds2 .hero-v3 h1{font-size:clamp(58px,6vw,82px);font-weight:700;letter-spacing:-.055em;line-height:1.04;margin:0 0 26px;max-width:620px}
+.ds2 .hero-v3 h1{font-size:clamp(58px,6vw,82px);font-weight:700;letter-spacing:var(--heading-tracking,-.012em);line-height:1.04;margin:0 0 26px;max-width:620px}
 .ds2 .hero-v3 h1 .pink-word{color:var(--plum)}
 .ds2 .hero-v3 .hero-v2-description{font-size:18px;line-height:1.7;max-width:455px;color:var(--muted);margin:0}
 .ds2 .hero-v3 .hero-v2-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:32px}
@@ -30,7 +30,7 @@
 .ds2 .pms-section{background:#fff}
 .ds2 .pms-intro{gap:64px;margin-bottom:40px;align-items:start}
 .ds2 .related-guide{width:min(970px,calc(100% - 48px));margin:28px auto 48px;padding:clamp(20px,4vw,36px);border:1px solid #e6d7e3;border-top:3px solid #c96591;border-radius:20px;background:#fff;color:#39233e}
-.ds2 .related-guide h2{max-width:31ch;margin:0 0 12px;font-size:clamp(1.45rem,3vw,2rem);line-height:1.16;letter-spacing:-.03em;text-wrap:pretty;scroll-margin-top:12px}
+.ds2 .related-guide h2{max-width:31ch;margin:0 0 12px;font-size:clamp(1.45rem,3vw,2rem);line-height:1.16;letter-spacing:var(--heading-tracking,-.012em);text-wrap:pretty;scroll-margin-top:12px}
 .ds2 .related-guide h3{margin:0 0 8px;font-size:1.06rem;line-height:1.35}
 .ds2 .related-guide p{max-width:68ch;margin:0;color:#544b55;font-size:1rem;line-height:1.65}
 .ds2 .related-guide p+p{margin-top:12px}
@@ -326,7 +326,7 @@
 .ds2 .hero-v3{background:var(--plum);color:var(--soft);padding:54px 0 64px}
 .ds2 .hero-v3 .hero-v2-grid{grid-template-columns:1.16fr 1fr;gap:56px}
 .ds2 .hero-v3 .eyebrow{color:#d4c5d7;font-size:11px;letter-spacing:.13em}
-.ds2 .hero-v3 h1{font-size:clamp(64px,6.6vw,94px);font-weight:800;line-height:1;letter-spacing:-.05em;margin-bottom:24px}
+.ds2 .hero-v3 h1{font-size:clamp(64px,6.6vw,94px);font-weight:800;line-height:1;letter-spacing:var(--heading-tracking,-.012em);margin-bottom:24px}
 .ds2 .hero-v3 h1 .pink-word{color:var(--pink)}
 .ds2 .hero-v3 .hero-v2-description{font-size:18px;color:#e0d5e3;line-height:1.65;max-width:505px}
 .ds2 .hero-v3 .hero-v2-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px;margin-top:32px;max-width:510px}
@@ -337,7 +337,7 @@
 .ds2 .hero-v3 .hero-product-link{color:#e0d5e3;margin-top:28px;font-size:12px}
 .ds2 .hero-v3 .hero-v2-photo>img{height:500px;border-radius:0;clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);object-position:54% 50%;animation:ds2-architecture-in 720ms var(--ease) both}
 .ds2 .hero-v3 figcaption{color:#cfc1d2;margin-top:16px;text-align:right;font-size:11px;letter-spacing:.02em}
-.ds2 .section h2{font-size:clamp(36px,4.1vw,58px);font-weight:800;line-height:1.06;letter-spacing:-.04em;max-width:900px}
+.ds2 .section h2{font-size:clamp(36px,4.1vw,58px);font-weight:800;line-height:1.06;letter-spacing:var(--heading-tracking,-.012em);max-width:900px}
 .ds2 .section .eyebrow{letter-spacing:.13em;font-weight:600}
 .ds2 .pms-section{padding-block:104px;background:#fff}
 .ds2 .calendar-shell{border-radius:14px;box-shadow:0 20px 60px #39233e08}

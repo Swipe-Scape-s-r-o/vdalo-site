@@ -8,7 +8,7 @@
 .editorial-reading .reader-hero{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:center;gap:clamp(28px,4vw,64px);padding:20px 0 48px;border-bottom:1px solid var(--reader-line)}
 .editorial-reading .article-header,.editorial-reading .hotel-case-hero{min-width:0;max-width:none;margin:0;padding:0;background:none;color:var(--reader-ink)}
 .editorial-reading .article-eyebrow,.editorial-reading .article-header>.eyebrow{display:inline-flex;align-items:center;max-width:100%;margin:0 0 18px;color:var(--reader-accent);font-size:11px;font-weight:750;letter-spacing:.09em;line-height:1.6;text-transform:uppercase}
-.editorial-reading .article-header h1,.editorial-reading .hotel-case-hero h1{max-width:24ch;margin:0;color:var(--reader-ink);font-size:clamp(32px,3.4vw,48px);font-weight:750;line-height:1.13;letter-spacing:-.035em;text-wrap:balance;overflow-wrap:break-word}
+.editorial-reading .article-header h1,.editorial-reading .hotel-case-hero h1{max-width:24ch;margin:0;color:var(--reader-ink);font-size:clamp(32px,3.4vw,48px);font-weight:750;line-height:1.13;letter-spacing:var(--heading-tracking,-.012em);text-wrap:balance;overflow-wrap:break-word}
 .editorial-reading .article-lead,.editorial-reading .case-lead{max-width:57ch;margin:22px 0 26px;color:#665565;font-size:17px;line-height:1.7}
 .editorial-reading .reader-byline{display:flex;flex-direction:column;align-items:flex-start;gap:13px;margin:0;padding-top:20px;border-top:1px solid var(--reader-line)}
 .editorial-reading .reader-author{display:inline-flex;gap:11px;align-items:center;min-height:44px;color:var(--reader-ink);text-decoration:none}
