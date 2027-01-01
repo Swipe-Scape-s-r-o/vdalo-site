@@ -215,13 +215,15 @@ function reviseService(html,page){
  if(!content)throw new Error(`Missing service content ${page.route}`);
  const pricing=classNode(html,'seo-pricing');
  const widget=pricing?outer(html,pricing):'';
+ const check=nodes.find(node=>node.parent===content&&hasClass(node,'service-case'));
+ const example=check?outer(html,check):'';
  const shortcuts=serviceShortcuts[page.route];
  const navigation=shortcuts?shortcutNav('Швидкі посилання',shortcuts):'';
  if(page.route==='/contact'){
   const previousBody=inner(html,content)+md(page.body);
-  return replaceInner(html,content,preserveAnchors(previousBody,navigation+renderContactBody()));
+  return replaceInner(html,content,preserveAnchors(previousBody,navigation+renderContactBody()+example));
  }
- const body=navigation+renderServicePanels(page);
+ const body=navigation+renderServicePanels(page)+example;
  const productSections=page.route==='/hotel-automation'
   ? nodes.filter(node=>node.parent===content&&(node.attrs.id==='pms-visual-example'||hasClass(node,'related-guide'))).map(node=>outer(html,node)).join('')
   : '';
