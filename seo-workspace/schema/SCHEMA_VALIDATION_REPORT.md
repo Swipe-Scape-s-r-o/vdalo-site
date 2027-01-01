@@ -1,8 +1,8 @@
 # JSON-LD local validation report
 
-- Date: 2026-12-31
-- Rendered indexable routes: 1400
-- Passed routes: 1400
+- Date: 2027-01-01
+- Rendered indexable routes: 1402
+- Passed routes: 1402
 - Errors: 0
 - Method: direct server-template rendering, centralized schema transformation, JSON parsing, node-ID/reference checks, page-type checks, and content-policy checks.
 - External Google Rich Results Test and Schema.org Validator: not run; local changes are not deployed and those validators need public URLs.

@@ -13,6 +13,18 @@ for(const box of document.querySelectorAll('[data-hx]')){
    slider.setAttribute('aria-valuetext',b.textContent);
   }
   switch(box.dataset.hx){
+   case 'reports':{
+    const sold=num('sold'),revenue=sold*num('rate'),difference=revenue-392000;
+    const occupancy=(sold/245).toLocaleString('uk-UA',{style:'percent',maximumFractionDigits:1});
+    const delta=difference?'На '+money(Math.abs(difference))+(difference>0?' більше':' менше'):'Так само, як за перший тиждень';
+    result('Виручка за проживання',money(revenue),'Завантаження '+occupancy+' · RevPAR '+money(Math.round(revenue/245))+' · '+delta);
+    break;
+   }
+   case 'crm':{
+    const next={wait:'Погодьте наступний дзвінок і залиште нотатку колезі.',yes:'Звірте наявність на обидві ночі й оформіть бронювання.',no:'Запишіть причину відмови. Суму пропозиції не зараховуйте до продажів.'};
+    result('Орієнтовна сума за дві ночі',money(num('rooms')*4000),next[field('decision').value]);
+    break;
+   }
    case 'schedule':{
     const cells=Array.from(box.querySelector('.hx-grid').children);
     const start=num('time'),end=start+num('length'),row=(num('unit')+1)*7+1;
@@ -58,10 +70,29 @@ for(const link of document.querySelectorAll('[data-hx-zoom]')){
   dialog.className='hx-dialog';
   dialog.setAttribute('aria-label',link.firstElementChild.alt);
   dialog.innerHTML='<button type="button">Закрити ×</button><div tabindex="0"></div>';
-  dialog.lastElementChild.append(link.firstElementChild.cloneNode());
+  const image=link.firstElementChild.cloneNode();
+  image.loading='eager';
+  const viewer=dialog.lastElementChild;
+  viewer.append(image);
+  viewer.setAttribute('aria-label','Перегляд знімка');
+  viewer.setAttribute('role','region');
+  const fit=document.createElement('button');
+  function updateFit(){
+   fit.hidden=Number(image.getAttribute('width'))<=viewer.clientWidth;
+  }
+  fit.type='button';
+  fit.textContent='Умістити';
+  fit.addEventListener('click',()=>{
+   const fitted=viewer.classList.toggle('hx-fit');
+   fit.textContent=fitted?'Збільшити':'Умістити';
+   viewer.scrollTo(0,0);
+  });
+  dialog.insertBefore(fit,viewer);
   document.body.append(dialog);
   dialog.addEventListener('click',event=>{if(event.target===dialog||event.target===dialog.firstElementChild)dialog.close()});
-  dialog.addEventListener('close',()=>{dialog.remove();link.focus({preventScroll:true})});
+  dialog.addEventListener('close',()=>{window.removeEventListener('resize',updateFit);dialog.remove();link.focus({preventScroll:true})});
   dialog.showModal();
+  updateFit();
+  window.addEventListener('resize',updateFit);
  });
 }

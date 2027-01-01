@@ -9,7 +9,7 @@ const collectionPages = new Set(['/solutions', '/integrations', '/blog', '/cases
 const servicePages = new Set([
   '/hotel-booking-calendar',
   '/hotel-check-in',
-  '/hotel-operations','/hotel-telegram-bot','/hotel-loyalty','/hotel-offline-mode','/hotel-upsell','/hotel-resource-booking','/hotel-staff-access',
+  '/hotel-operations','/hotel-telegram-bot','/hotel-loyalty','/hotel-offline-mode','/hotel-upsell','/hotel-resource-booking','/hotel-staff-access','/hotel-crm','/hotel-reports',
   '/guest-communication',
   '/hotel-automation',
 ]);
