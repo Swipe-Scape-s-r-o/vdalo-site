@@ -13,6 +13,12 @@ for (const {path,h1,rows,faq,example} of hotelScenarios) {
   assert.equal((await renderRouteForReview(path)).status,200);
   assert.ok((await renderRouteForReview('/sitemap.xml')).html.includes('<loc>https://www.vdalo.tech'+path+'</loc>'));
   assert.ok(!main.includes('Внутрішній перегляд'));
+  if(['/hotel-reports','/hotel-crm'].includes(path)){
+   assert.equal((main.match(/data-hx-zoom/g)||[]).length,3);
+   assert.ok(main.includes('data-hx="'+path.slice(7)+'"'));
+   assert.ok(faq.length>=6);
+   assert.match(html,/<meta property="og:image" content="[^"]+vdalo-[^"]+-1200.jpg">/);
+  }
   if(example)assert.ok(main.includes('id="spa-hotel-workflow"'));
   if(['/hotel-resource-booking','/hotel-staff-access'].includes(path)){
    assert.equal((main.match(/data-hx-zoom/g)||[]).length,5);

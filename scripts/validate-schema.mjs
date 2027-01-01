@@ -30,7 +30,7 @@ const origin = 'https://www.vdalo.tech';
 // Structured data and SEO metadata are authored in the source HTML. The Vite
 // bundle is not needed for schema validation, which should also run pre-build.
 const qrStudioHtml = await readFile(new URL('../qr-lab/index.html', import.meta.url), 'utf8');
-const serviceRoutes = new Set(['/hotel-booking-calendar','/hotel-check-in','/hotel-operations','/hotel-telegram-bot','/hotel-loyalty','/hotel-offline-mode','/hotel-upsell','/hotel-resource-booking','/hotel-staff-access','/guest-communication','/hotel-automation']);
+const serviceRoutes = new Set(['/hotel-booking-calendar','/hotel-check-in','/hotel-operations','/hotel-telegram-bot','/hotel-loyalty','/hotel-offline-mode','/hotel-upsell','/hotel-resource-booking','/hotel-staff-access','/hotel-crm','/hotel-reports','/guest-communication','/hotel-automation']);
 const renderers = new Map([
   ['/', () => render.renderPage({ origin, full: true, homepage: true })],
   ...seo.seoRoutes().map(path => [path, () => seo.renderSeoPage(path)]),

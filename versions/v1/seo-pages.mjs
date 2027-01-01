@@ -395,6 +395,7 @@ Object.assign(seoRelatedPages, {
  '/pricing':[['/hotel-pms-modules','Актуальні статуси модулів'],['/hotel-finance','Фінансовий облік'],['/hotel-tourist-tax','Туристичний збір у PMS'],['/hotel-multi-property','Кілька об’єктів і ролі']],
  '/hotel-tourist-tax':[['/tourist-tax/','Довідник ставок за містами'],['/hotel-finance','Фінансовий облік PMS'],['/pricing','Тарифи й модулі']],
 });
+import {serviceCheck,hasScreens} from './service-checks.mjs';
 import {featureAssets,featureHero,enhanced} from './hotel-examples.mjs';
 for (const item of hotelScenarios) {
  const feature=enhanced(item);
@@ -556,7 +557,7 @@ function channelContact(path,href){
  return name?` data-open="audit" data-interest="Підключення ${name}" data-form-context="channels"`:'';
 }
 function pageContent(config,pathname,hasVisual,relatedContent){
- if(pathname==='/pricing')return `<section class="pricing-selection-hero" id="pricing-calculator" tabindex="-1" aria-labelledby="price-selection-title"><div class="seo-wrap">${renderPricingSelection()}</div></section><div class="seo-wrap">${config.extra}${relatedPages(pathname)}</div>`;
+ if(pathname==='/pricing')return `<section class="pricing-selection-hero" id="pricing-calculator" tabindex="-1" aria-labelledby="price-selection-title"><div class="seo-wrap">${renderPricingSelection()}</div></section><div class="seo-wrap">${serviceCheck(pathname)}${config.extra}${relatedPages(pathname)}</div>`;
  const primary=config.heroPrimaryHref
   ?`<a class="button" href="${e(config.heroPrimaryHref)}" data-location="seo-page"${channelContact(pathname,config.heroPrimaryHref)}>${e(config.heroCta)} <span aria-hidden="true">${config.heroPrimaryHref.startsWith('#')?'↓':'↗'}</span></a>`
   :auditButton(config.heroCta||'Обговорити мій процес',config.heroKind||'audit',config.h1,config.formContext);
@@ -566,7 +567,7 @@ function pageContent(config,pathname,hasVisual,relatedContent){
  if(focusHeroSecondary) sectionTargets.add(config.heroSecondaryHref);
  if(pathname!=='/hotel-tourist-tax' && config.heroPrimaryHref?.startsWith('#')) sectionTargets.add(config.heroPrimaryHref);
  const focusAllTargets = pathname==='/solutions'||pathname==='/help'||pathname==='/updates'||pathname==='/compare/pms-vs-excel';
- const body=config.sections.map(([eyebrow,title,html,id])=>section(eyebrow,title,html,id,Boolean(id)&&(focusAllTargets||sectionTargets.has('#'+id)))).join('');
+ const body=config.sections.map(([eyebrow,title,html,id],index)=>section(eyebrow,title,html,id,Boolean(id)&&(focusAllTargets||sectionTargets.has('#'+id)))+(index===0?serviceCheck(pathname):'')).join('');
  const secondary=config.heroSecondaryContact
   ?auditButton(config.heroSecondary,'audit',config.h1,config.formContext,'seo-secondary')
   :`<a class="seo-secondary" href="${e(config.heroSecondaryHref||'/solutions')}">${e(config.heroSecondary||'Переглянути можливості')} <span aria-hidden="true">${focusHeroSecondary?'↓':'↗'}</span></a>`;
@@ -641,7 +642,7 @@ function productPageContent(config, pathname, hasVisual, relatedContent) {
   : art
   ? `<figure class="product-release-stage product-release-stage-property">${art}</figure>`
   : `<div class="product-release-stage product-release-stage-icon" aria-hidden="true">${pageMark(pathname, '', {hero:true})}</div>`;
- return `<section class="seo-hero product-release-hero"><div class="seo-wrap">${breadcrumbs}<div class="product-release-hero-grid"><div>${previewNote}<h1>${e(config.h1)}</h1><p class="seo-lead">${e(config.lead)}</p><div class="seo-hero-actions">${action('hero',config.heroAction)}${secondary}</div>${productSectionLinks(config.sectionLinks,hasVisual,config.heroAction?.[0]||config.ctaHref||'/contact',secondaryHref)}</div>${visual}</div></div></section><div class="seo-wrap product-release-body"><div class="product-release-example">${example}</div><div class="product-release-details">${sections}</div>${briefSection(config)}${renderPageContext(pathname)}${faq}${relatedContent}<div class="product-release-action">${config.contactContext?`<p class="product-release-preparation">${e(config.contactContext)}</p>`:''}${action('final')}</div>${links}</div>`;
+ return `<section class="seo-hero product-release-hero"><div class="seo-wrap">${breadcrumbs}<div class="product-release-hero-grid"><div>${previewNote}<h1>${e(config.h1)}</h1><p class="seo-lead">${e(config.lead)}</p><div class="seo-hero-actions">${action('hero',config.heroAction)}${secondary}</div>${productSectionLinks(config.sectionLinks,hasVisual,config.heroAction?.[0]||config.ctaHref||'/contact',secondaryHref)}</div>${visual}</div></div></section><div class="seo-wrap product-release-body"><div class="product-release-example">${example}</div>${serviceCheck(pathname)}<div class="product-release-details">${sections}</div>${briefSection(config)}${renderPageContext(pathname)}${faq}${relatedContent}<div class="product-release-action">${config.contactContext?`<p class="product-release-preparation">${e(config.contactContext)}</p>`:''}${action('final')}</div>${links}</div>`;
 }
 
 export function seoRoutes(){return [...Object.keys(pages),...Object.keys(productReleasePages),'/partners'];}
@@ -696,6 +697,7 @@ export function renderSeoPage(pathname,{preview=false}={}){
   .replace(/<nav id="navigation"[\s\S]*?<\/nav>/,nav=>nav.replace(/href="#([^"]+)"/g,'href="/#$1"'))
   .replace(/<footer[\s\S]*?<\/footer>/,footer=>footer.replace(/href="#([^"]+)"/g,'href="/#$1"'));
 
+ if(hasScreens(pathname))html=html.replace('</head>',featureAssets+'</head>');
  if(config.feature){
   const image=e(origin)+'/v1/assets/'+config.feature.cover+'-1200.jpg';
   html=html.replace(/<meta property="og:image" content="[^"]*">/,'<meta property="og:image" content="'+image+'"><meta property="og:image:alt" content="'+e(config.feature.alt)+'"><meta property="og:image:type" content="image/jpeg"><meta name="twitter:image" content="'+image+'"><meta name="twitter:image:alt" content="'+e(config.feature.alt)+'">').replace('</head>',featureAssets+'</head>');

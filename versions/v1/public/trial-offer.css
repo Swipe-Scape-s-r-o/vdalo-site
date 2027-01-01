@@ -430,3 +430,21 @@ body[data-contact-form-visible] .site-contact-widget:not(:has(details[open])) { 
  .reader-gift-slot details[open] summary::after { transform:rotate(225deg) }
  .reader-gift-slot .site-contact-menu { position:static;width:100%;border:0;border-top:1px solid #e8cddd;border-radius:0 0 16px 16px;box-shadow:none }
 }
+
+.trial-invite[hidden],body:has(.trial-invite:not([hidden])) [data-site-contact]{display:none!important}
+.trial-invite{
+ position:fixed;right:24px;bottom:24px;z-index:90;box-sizing:border-box;
+ width:min(340px,calc(100% - 24px));padding:20px;border:1px solid #e8d5e0;border-radius:20px;
+ background:#fff9fc;color:#39233e;box-shadow:0 12px 40px #39233e26;
+ font:400 16px/1.4 Inter,Arial,sans-serif;text-align:left;
+}
+.trial-invite strong{display:block;padding-right:30px;font-size:19px;line-height:1.25;letter-spacing:-.03em}
+.trial-invite p{margin:6px 18px 14px 0;font:inherit;color:#624e64}
+.trial-invite button{display:flex;align-items:center;justify-content:center;min-height:44px;background:#ff8fc1;color:#39233e;border:0;border-radius:32px;padding:8px 18px;font:inherit;font-weight:700;cursor:pointer;gap:12px}
+.trial-invite .trial-invite-close{position:absolute;top:8px;right:6px;background:transparent;width:44px;padding:0}
+.trial-invite button:hover{background:#ffadd1}
+.trial-invite button:focus-visible{outline:3px solid #522650;outline-offset:2px}
+@media(max-width:600px){
+ .trial-invite{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:calc(100% - 24px);padding:16px;font-size:15px}
+ .trial-invite .trial-invite-start{width:100%}
+}

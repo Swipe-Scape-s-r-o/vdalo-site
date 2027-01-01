@@ -67,3 +67,7 @@ body:has(.hx-dialog[open]){overflow:hidden}
 .hx-box,.hx-shot{scroll-margin-top:100px}
 .hx-shot a:focus-visible{outline-offset:-4px}
 @media(max-width:360px){.hx-grid{font-size:12px}.seo-content .hx-box table{font-size:12px}}
+.hx-dialog button{display:inline-flex;align-items:center;min-height:44px}.hx-dialog button+button{background:#ffe1ed;color:#39233e;margin-left:8px}.hx-dialog .hx-fit img{max-width:100%}.hx-dialog>div:focus-visible{outline:2px solid #9a245f;outline-offset:2px}
+
+.hx-dialog button[hidden]{display:none}
+.hx-dialog button:focus-visible{outline:3px solid #902453;outline-offset:3px}
