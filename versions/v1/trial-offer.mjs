@@ -33,7 +33,13 @@ export function renderTrialOffer({ improvedCopy = false } = {}) {
   button: improvedCopy ? 'Замовити дзвінок' : 'Попросити допомогу зі стартом',
   note: improvedCopy ? 'Банківська картка не потрібна.' : 'Без банківської картки. Команда погодить початок тесту.'
  });
- return `<dialog id="home-trial-offer" class="home-trial-offer" data-site-trial-offer aria-labelledby="home-trial-offer-title" aria-describedby="${improvedCopy ? 'home-offer-duration ' : ''}home-trial-offer-copy">
+ return `<aside class="trial-invite" id="trial-invite" aria-labelledby="trial-invite-label" hidden>
+ <button type="button" class="trial-invite-close" aria-label="Закрити запрошення">${closeIcon}</button>
+ <strong id="trial-invite-label">14 днів безкоштовно</strong>
+ <p>Допоможемо запустити VDALO у вашому готелі.</p>
+ <button type="button" class="trial-invite-start" aria-haspopup="dialog" aria-controls="home-trial-offer">Замовити дзвінок <span aria-hidden="true">→</span></button>
+</aside>
+<dialog id="home-trial-offer" class="home-trial-offer" data-site-trial-offer aria-labelledby="home-trial-offer-title" aria-describedby="${improvedCopy ? 'home-offer-duration ' : ''}home-trial-offer-copy">
  <button type="button" class="home-offer-close" data-home-offer-dismiss aria-label="Закрити пропозицію" autofocus>${closeIcon}</button>
  ${improvedCopy ? `<span class="home-offer-duration" id="home-offer-duration">${icon('calendar')}14 днів безкоштовно</span>` : ''}
  <div class="home-offer-scroll${improvedCopy ? ' home-offer-callback' : ''}">
