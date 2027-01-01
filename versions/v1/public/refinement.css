@@ -2,7 +2,7 @@
 .ds2 .problem-peek{padding-block:38px 42px;background:#f4ecef;border-top:1px solid var(--border);color:var(--plum)}
 .ds2 .problem-peek-heading{display:flex;align-items:end;justify-content:space-between;gap:32px}
 .ds2 .problem-peek-heading .eyebrow{margin-bottom:10px}
-.ds2 .problem-peek-heading h2{font-size:clamp(25px,3vw,34px);line-height:1.15;letter-spacing:-.03em;max-width:560px}
+.ds2 .problem-peek-heading h2{font-size:clamp(25px,3vw,34px);line-height:1.15;letter-spacing:var(--heading-tracking,-.012em);max-width:560px}
 .ds2 .problem-peek-heading>a{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:13px;font-weight:600;text-underline-offset:4px}
 .ds2 .problem-peek ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;list-style:none;padding:0;margin:26px 0 0}
 .ds2 .problem-peek li{border-top:1px solid #39233e24;padding:14px 0 0 18px;position:relative;font-size:14px;line-height:1.55}
@@ -149,7 +149,7 @@
 /* Desktop layouts for the homepage refinement blocks */
 .trust-strip{padding:36px 0 32px;background:#fff5f7;border-block:1px solid #f0e2e9;color:#39233e}
 .trust-strip-heading{max-width:760px;margin-bottom:23px}
-.trust-strip-heading h2{margin:8px 0;color:#39233e;font:800 clamp(24px,3vw,34px)/1.12 'Inter Tight',sans-serif;letter-spacing:-.035em}
+.trust-strip-heading h2{margin:8px 0;color:#39233e;font:800 clamp(24px,3vw,34px)/1.12 'Inter Tight',sans-serif;letter-spacing:var(--heading-tracking,-.012em)}
 .trust-strip-heading>p:last-child,.trust-case-summary>p{margin:0;color:#655a68;font-size:14px;line-height:1.55}
 .trust-strip-inner{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:14px}
 .trust-metric{display:grid;gap:5px;min-width:0}
@@ -183,7 +183,7 @@
 .author-card{display:grid;grid-template-columns:124px minmax(0,1fr);align-items:center;gap:34px;padding:34px;border:1px solid #eadfe7;border-radius:24px;background:#fff;box-shadow:0 12px 34px rgba(57,35,62,.055)}
 .author-portrait{display:grid;place-items:center;overflow:hidden;border:1px solid #ead8e2;border-radius:50%;background:#39233e}
 .author-monogram{display:grid;width:100%;height:100%;place-items:center;color:#fff5f7;font:800 72px/1 'Inter Tight',sans-serif}
-.author-card h2{max-width:800px;margin:10px 0 14px;color:#39233e;font:800 clamp(30px,4vw,46px)/1.04 'Inter Tight',sans-serif;letter-spacing:-.04em}
+.author-card h2{max-width:800px;margin:10px 0 14px;color:#39233e;font:800 clamp(30px,4vw,46px)/1.04 'Inter Tight',sans-serif;letter-spacing:var(--heading-tracking,-.012em)}
 .author-card>div:last-child>p:not(.eyebrow){max-width:780px;color:#635966;font-size:15px;line-height:1.7}
 .author-link{display:inline-flex;align-items:center;min-height:44px;margin:0 14px 0 0;color:#7f3159;font-weight:700}
 .author-card .button{margin-top:8px}
@@ -291,7 +291,7 @@
 .ds2 .problem-story-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(28px,5vw,76px)}
 .ds2 .problem-story-copy{min-width:0;max-width:570px}
 .ds2 .problem-story-copy .eyebrow{margin-bottom:16px;color:#87375f}
-.ds2 .problem-story-copy h2{margin:0;color:#39233e;font:800 clamp(32px,4vw,48px)/1.08 'Inter Tight',sans-serif;letter-spacing:-.04em}
+.ds2 .problem-story-copy h2{margin:0;color:#39233e;font:800 clamp(32px,4vw,48px)/1.08 'Inter Tight',sans-serif;letter-spacing:var(--heading-tracking,-.012em)}
 .ds2 .problem-story-copy>.large-copy{margin:18px 0 0;color:#5f5361;font-size:18px;line-height:1.65}
 .ds2 .problem-story-photo{position:relative;min-width:0;margin:0;overflow:hidden;border-radius:20px;background:#f1e8ed;aspect-ratio:3/2}
 .ds2 .problem-story-photo img{display:block;width:100%;height:100%;object-fit:cover}
@@ -339,7 +339,7 @@
  .ds2 .seo-hero-grid{position:relative;isolation:isolate;display:block;min-height:0;padding:26px 18px 26px;overflow:hidden;border-radius:20px}
  .ds2 .seo-hero-copy{position:relative;z-index:1;display:block}
  .ds2 .seo-hero-copy>.eyebrow{margin-bottom:14px}
- .ds2 .seo-hero-copy>h1{font-size:clamp(2.2rem,9.7vw,3rem);line-height:1.02;letter-spacing:-.05em}
+ .ds2 .seo-hero-copy>h1{font-size:clamp(2.2rem,9.7vw,3rem);line-height:1.06;letter-spacing:var(--heading-tracking,-.012em)}
  .ds2 .seo-hero-copy>.seo-lead{margin:18px 0 22px;color:#fff7f9;font-size:1rem;line-height:1.55}
  .ds2 .seo-hero-visual{position:absolute;z-index:0;inset:0;grid-area:auto;width:100%;height:100%;max-height:none;margin:0;aspect-ratio:auto;border-radius:20px;box-shadow:none}
  .ds2 .seo-hero-visual:after{background:linear-gradient(110deg,#241326f2 0%,#39233ee8 58%,#39233ec9 100%),linear-gradient(0deg,#241326e0 0%,transparent 82%)}
@@ -413,7 +413,7 @@
 .ds2 .problem-solution-sequence{padding-block:clamp(52px,7vw,88px);background:#f8f1f5}
 .ds2 .problem-sequence-heading{max-width:760px;margin:0 auto 34px;text-align:center}
 .ds2 .problem-sequence-heading .eyebrow{margin-bottom:12px;color:#87375f}
-.ds2 .problem-sequence-heading h2{margin:0;color:#39233e;font:800 clamp(30px,4vw,46px)/1.08 'Inter Tight',sans-serif;letter-spacing:-.04em;text-wrap:balance}
+.ds2 .problem-sequence-heading h2{margin:0;color:#39233e;font:800 clamp(30px,4vw,46px)/1.08 'Inter Tight',sans-serif;letter-spacing:var(--heading-tracking,-.012em);text-wrap:balance}
 .ds2 .problem-sequence-heading>p:last-child{max-width:650px;margin:14px auto 0;color:#625763;font-size:17px;line-height:1.6}
 .ds2 .problem-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
 .ds2 .problem-card{min-width:0;overflow:hidden;border:1px solid #eadde5;border-radius:20px;background:#fff;box-shadow:0 12px 34px #39233e0b}
@@ -455,7 +455,7 @@
 .ds2 .integration-qualification{max-width:550px;margin:12px auto 0;text-align:center;font-size:12px;line-height:1.55}
 .ds2 .direct-booking-section{background:#fff5f7}
 .ds2 .direct-booking-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,.9fr);align-items:center;gap:clamp(32px,7vw,100px)}
-.ds2 .direct-booking-layout h2{max-width:690px;font:800 clamp(34px,4.1vw,54px)/1.06 'Inter Tight',sans-serif;letter-spacing:-.04em;text-wrap:balance}
+.ds2 .direct-booking-layout h2{max-width:690px;font:800 clamp(34px,4.1vw,54px)/1.06 'Inter Tight',sans-serif;letter-spacing:var(--heading-tracking,-.012em);text-wrap:balance}
 .ds2 .direct-booking-layout .large-copy{max-width:670px;margin:18px 0 26px;color:#625763;font-size:17px;line-height:1.65}
 .ds2 .direct-booking-flow{padding:24px;border:1px solid #eadde5;border-radius:24px;background:#fff;box-shadow:0 14px 38px #39233e0c}
 .ds2 .direct-booking-sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
