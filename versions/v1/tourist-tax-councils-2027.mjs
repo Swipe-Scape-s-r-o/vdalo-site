@@ -1,6 +1,7 @@
 // Decisions consulted for the 2027 estimator. Each list contains settlement codes, not geographical prefixes.
 // Pairs are domestic/inbound in hundredths of one percent. Bands use inclusive upper limits in kopiykas.
 // Shared limits with conflicting rates require manual verification. Last ceiling matches the input limit.
+// null means the category needs manual confirmation, never a zero rate.
 const decisions = [
   // Перегінська селищна ТГ
   [["UA26060210080057398","UA26060210010093770","UA26060210130087208","UA26060210110064526"], {"url":"https://tax.gov.ua/data/material/000/912/1053837/37491c2f_9aeb_43d3_b9a6_c3422a0877d3.pdf#page=70","label":"Зведення ДПС на 2027 рік (PDF)","all":[50,100]}],
@@ -166,5 +167,15 @@ const decisions = [
   [["UA05020130010017278"], {"url":"https://lityn-selrada.gov.ua/images/2024/sesiy/42/6525.pdf#page=3","label":"Літинська рада, рішення №6525, додаток 1 (PDF)","all":[50,100]}],
   // Почаївська міська ТГ
   [["UA61020130010032621"], {"url":"https://storage.googleapis.com/svoi-upload/469/335276/%D0%A2%D1%83%D1%80%D0%B8%D1%81%D1%82%D0%B8%D1%87%D0%BD%D0%B8%D0%B9-2023.pdf#page=2","label":"Почаївська рада, рішення №1919, додаток 1 (PDF)","all":[30,300]}],
+  // Великобичківська селищна ТГ
+  [["UA21060030020068473","UA21060030050047582"], {"url":"https://storage.googleapis.com/svoi-upload/42/601932/706f3dfd-cbaf-4ff1-a655-7eb0ad1814e4.pdf","label":"Великобичківська рада, рішення №2007, п. 2 (PDF)","all":[50,60]}],
+  // Немирівська міська ТГ
+  [["UA05020170010087489"], {"url":"https://tax.gov.ua/data/material/000/912/1053823/3c8e690e_eccb_4a86_8a7d_4a05c17e980c.pdf#page=56","label":"Немирівська рада, рішення №1653, ДПС 2027 (PDF)","hotel":[50,100],"hostel":[50,100],"apartment":[50,100],"cottage":[50,100]}],
+  // Смілянська міська ТГ
+  [["UA71080390010069946"], {"url":"https://tax.gov.ua/data/material/000/912/1053852/58773f20_47ac_4337_87ac_100d9285962c.pdf#page=39","label":"Смілянська рада, рішення №45-2/VIII, ДПС 2027 (PDF)","hotel":[null,500]}],
+  // Здолбунівська територіальна громада
+  [["UA56060250010051586"], {"url":"https://zdgromada.gov.ua/wp-content/uploads/2024/04/410.-pro-vstanovlennya-turystychnogo-zboru.doc","label":"Здолбунівська рада, рішення №410, п. 1.2 (DOC)","all":[10,100]}],
+  // Шепетівська територіальна громада
+  [["UA68060330010023704"], {"url":"https://shepetivka-rada.gov.ua/wp-content/uploads/2021/07/14-Pro-mistsevi-podatki-ta-zbori-2022.pdf#page=26","label":"Шепетівська рада, рішення №14, додаток 8 (PDF)","all":[50,200]}],
 ];
 export const councilRates = Object.fromEntries(decisions.flatMap(([codes, rule])=>codes.map(code=>[code,rule])));

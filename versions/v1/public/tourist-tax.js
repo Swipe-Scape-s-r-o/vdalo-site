@@ -404,7 +404,7 @@ if (currentForm) {
   const box = document.getElementById('tt-price-box');
   // A prior year's annex is not evidence that the same schedule applies in 2027.
   const unconfirmed = new Map([
-    [["bryukhovychi","vynnyky","volya-homuletska","dublyany","zarudtsi","zashkiv","malekhiv","mali-hrybovychi","ryasne-ruske","lviv"], 'Львівська громада. Ставки на 2027 рік не підтверджено. Уточніть у міській раді ставку за добу на одну особу, особливо для вартості 750 або 1 200 грн. Введіть перевірену ставку вручну.'],
+    [["bryukhovychi","vynnyky","volya-homuletska","dublyany","zarudtsi","zashkiv","malekhiv","mali-hrybovychi","ryasne-ruske","lviv"], 'Львівська громада. Ставки на 2027 рік не підтверджено. Уточніть у міській раді, чи діє ухвала №6373 та яку ставку застосувати за добу на одну особу, особливо для вартості 750 або 1 200 грн. Введіть перевірену ставку вручну.'],
     [["volosyanka","tukhlya","khashchovanya","yalynkuvate","verkhnya-rozhanka","holovetsko","hrabovets","kalne","lavochne","lybokhora","nyzhnya-rozhanka","oporets","pshonets","ternavka","khitar","slavsko"], 'Славська громада. Ставку на 2027 рік не підтверджено. Уточніть у селищній раді, чи діє рішення №1805 для вашої адреси й типу житла. Введіть перевірену ставку вручну.'],
   ].flatMap(([slugs, note]) => slugs.map(slug => [slug, note])));
   function setRate() {
@@ -432,11 +432,12 @@ if (currentForm) {
     if (row) source.href = row.url;
     else if (notice) source.href = 'https://tax.gov.ua/zakonodavstvo/podatki-ta-zbori/stavki-mistsevih-podatkiv-ta-zboriv/lvivska-oblast/zvedena-informatsiya-2027/';
     else source.removeAttribute('href');
-    rate.readOnly = Boolean(pair || row?.bands);
-    rate.value = pair ? String(pair[category.value === 'domestic' ? 0 : 1]/100).replace('.', ',') : '';
-    hint.textContent = night.validationMessage || notice || (pair
+    const points = pair?.[category.value === 'domestic' ? 0 : 1];
+    rate.readOnly = points != null || Boolean(row?.bands);
+    rate.value = points != null ? String(points/100).replace('.', ',') : '';
+    hint.textContent = night.validationMessage || notice || (points != null
       ? 'Ставку визначено за місцевим рішенням. Для іншої ставки оберіть ручне введення.'
-      : city.value ? 'Для цього місця й типу житла ставку не підтверджено. Введіть її з рішення ради. Відсутність даних не означає нульову ставку.'
+      : city.value ? 'Для цього місця, типу житла й виду туризму ставку не підтверджено. Введіть її з рішення ради. Відсутність даних не означає нульову ставку.'
         : 'Введіть ставку з чинного рішення місцевої ради.');
   }
   for (const field of [lodging,category]) field.addEventListener('change',setRate);
