@@ -52,3 +52,16 @@ jobs:
 
       - name: Run deploy script tests
         run: node --test deploy/tests/*.test.mjs
+
+  typography:
+    name: Heading layout (Chrome)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --prefix qr-lab --no-audit --no-fund
+      - run: npm run build --prefix qr-lab
+      - run: node scripts/check-headings.mjs --all

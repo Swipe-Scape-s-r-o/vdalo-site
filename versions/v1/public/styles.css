@@ -41,3 +41,5 @@
 .commercial-legal-page .legal-partnership-note{margin:2rem 0 0;font-size:.875rem;line-height:1.6;color:#604c61}
 .legal-partnership-note a{color:#763255;text-decoration:underline;text-underline-offset:.2em}
 .legal-partnership-note a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+@media(max-width:440px){.ds2 .legal.privacy-page h1{font-size:clamp(29px,9.25vw,38px);line-height:1.1}}
