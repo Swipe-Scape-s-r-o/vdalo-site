@@ -84,7 +84,7 @@ test('batch 24 and 25 pages are public preliminary references with clear warning
 test('hub, city, assets and sitemap resolve through the actual app router',async()=>{
   const hub=await request('/tourist-tax/');
   assert.equal(hub.status,200);
-  assert.match(hub.body,/<h1>Туристичний збір в Україні у 2026 році: довідник громад і розрахунок<\/h1>/);
+  assert.match(hub.body,/<h1>Туристичний збір в Україні у 2027 році: довідник громад і розрахунок<\/h1>/);
   assert.match(hub.body,/У довіднику 1184 локації/);
   assert.match(hub.body,/tourist-tax-assets\/tourist-tax\.css\?v=[a-f0-9]+/,'the standalone tax stylesheet must be cache-versioned after updates');
   assert.match(hub.body,new RegExp(`tourist-tax-assets/tourist-tax\\.js\\?v=${assetVersion('tourist-tax.js')}`),'the calculator script URL must change whenever its bytes change');
@@ -104,7 +104,7 @@ test('hub, city, assets and sitemap resolve through the actual app router',async
   assert.match(city.body,/Розрахуйте туристичний збір/);
   assert.match(city.body,/tax\.gov\.ua\/rishennya-mistsevih-rad-/);
   assert.match(city.body,/Ставку звірено 14 жовтня 2026 року/);
-  assert.match(city.body,/Наступна планова перевірка джерел: до 1 грудня 2026 року/);
+  assert.match(city.body,/Планова дата перегляду архівних джерел: до 1 грудня 2026 року/);
   assert.match(city.body,/а не гарантія незмінності ставки/);
   assert.match(city.body,/href="\/tourist-tax\/rates\/"/,'published city pages should link to the register');
   for(const slug of ['sumy','vinnytsya','pivdenne','ternopil','zaporizhzhya','rivne','chernihiv','kolomyya','ivano-frankivsk','chernivtsi','lviv','cherkasy','berehove','uzhhorod','slavsko','vynohradiv','yasinya','tyachiv','irpin','skole','odesa']){
@@ -114,7 +114,7 @@ test('hub, city, assets and sitemap resolve through the actual app router',async
     assert.match(verifiedCity.body,/Розрахуйте туристичний збір/);
     assert.match(verifiedCity.body,/href="\/tourist-tax\/rates\/"/);
     assert.match(verifiedCity.body,slug==='odesa'?/Ставку звірено 26 жовтня 2026 року/:['vynohradiv','yasinya','tyachiv','irpin','skole'].includes(slug)?/Ставку звірено 18 жовтня 2026 року/:/Ставку звірено 14 жовтня 2026 року/);
-    assert.match(verifiedCity.body,/Наступна планова перевірка джерел: до 1 грудня 2026 року/);
+    assert.match(verifiedCity.body,/Планова дата перегляду архівних джерел: до 1 грудня 2026 року/);
   }
   const pendingCity=await request('/tourist-tax/aktove/');
   assert.equal(pendingCity.status,200,'a locality with an approved non-empty rate field should have a page');
@@ -158,7 +158,7 @@ test('hub, city, assets and sitemap resolve through the actual app router',async
   assert.equal(yasinya.status,200);
   assert.match(yasinya.body,/0,30% \/ 1,00%/);
   assert.match(yasinya.body,/UA21060070010074038/);
-  assert.match(yasinya.body,/Наступна планова перевірка джерел: до 1 грудня 2026 року/);
+  assert.match(yasinya.body,/Планова дата перегляду архівних джерел: до 1 грудня 2026 року/);
   assert.doesNotMatch(hub.body,/tourist-tax\/bukovel\//);
   const css=await request('/tourist-tax-assets/tourist-tax.css');
   assert.equal(css.status,200);

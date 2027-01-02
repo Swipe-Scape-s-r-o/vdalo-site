@@ -6,6 +6,7 @@ import {isTouristTaxPlacePublished,touristTaxReleasePlan,validateTouristTaxRelea
 // Tax readiness is deliberately independent from settlement identity and SEO state.
 // VERIFIED means the current primary sources and calculation inputs have been checked.
 const annualTaxBases = Object.freeze({
+  2027: {minimumWageOnJanuary1: 9546, url: 'https://zakon.rada.gov.ua/laws/show/5119-20#Text'},
   2026: {minimumWageOnJanuary1: 8647, url: 'https://zakon.rada.gov.ua/laws/show/4695-IX'},
 });
 
