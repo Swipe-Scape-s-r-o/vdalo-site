@@ -147,4 +147,6 @@ const groups = [
   [["UA26040190010045761"], {"pdf":"000/912/1053837/8f72faa6_1919_432f_be8e_fde912cf6242","page":30,"all":[30,100]}],
   [["UA80000000000093317"], {"pdf":"000/915/1053851/9905df8d_c110_4f00_b2a3_5052753adddb","page":27,"all":[40,100]}],
 ];
-export const rates2027 = Object.fromEntries(groups.flatMap(([codes, rate]) => codes.map(code => [code, rate])));
+import {councilRates} from './tourist-tax-councils-2027.mjs';
+const published = Object.fromEntries(groups.flatMap(([codes, rate]) => codes.map(code => [code, rate])));
+export const rates2027 = {...published, ...councilRates};

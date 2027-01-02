@@ -400,28 +400,46 @@ if (currentForm) {
   const {city, lodging, rate, category} = currentForm.elements;
   const source = document.getElementById('tt-dps');
   const hint = document.getElementById('tt-hint');
+  const night = document.getElementById('tt-night');
+  const box = document.getElementById('tt-price-box');
   function setRate() {
     pending?.abort();
     result.textContent = '';
     const option = city.selectedOptions[0];
     const row = JSON.parse(option.dataset.tax || 'null');
-    const pair = row?.all ?? row?.[lodging.value];
+    let pair = row?.all ?? row?.[lodging.value];
+    source.textContent = row?.label || 'Додаток ДПС за 2027 рік (PDF)';
+    box.hidden = night.disabled = !row?.bands;
+    night.required = !night.disabled;
+    night.setCustomValidity('');
+    if (row?.bands) {
+      const value = night.value.trim();
+      const cents = /^\d{1,7}(?:[.,]\d{1,2})?$/.test(value) ? Math.round(Number(value.replace(',','.')) * 100) : 0;
+      const warning = row.ambiguous?.includes(cents)
+        ? 'На цій межі діапазони перетинаються. Уточніть ставку в раді й оберіть ручне введення.'
+        : !cents ? 'Введіть додатну ціну за одну особу за добу. Допускається до двох знаків після коми.' : '';
+      night.setCustomValidity(warning);
+      if (!warning) pair = row.bands.find(([max])=>cents<=max)?.slice(1);
+    }
     source.hidden = !row;
     if (row) source.href = row.url;
     else source.removeAttribute('href');
-    rate.readOnly = Boolean(pair);
+    rate.readOnly = Boolean(pair || row?.bands);
     rate.value = pair ? String(pair[category.value === 'domestic' ? 0 : 1]/100).replace('.', ',') : '';
-    hint.textContent = pair
-      ? 'Ставку підставлено за даними ДПС. Для іншої ставки оберіть ручне введення.'
+    hint.textContent = night.validationMessage || (pair
+      ? 'Ставку визначено за місцевим рішенням. Для іншої ставки оберіть ручне введення.'
       : city.value ? 'Для цього місця й типу житла ставку не підтверджено. Введіть її з рішення ради. Відсутність даних не означає нульову ставку.'
-        : 'Введіть ставку з чинного рішення місцевої ради.';
+        : 'Введіть ставку з чинного рішення місцевої ради.');
   }
-  for (const field of [city,lodging,category]) field.addEventListener('change',setRate);
+  for (const field of [lodging,category]) field.addEventListener('change',setRate);
+  night.addEventListener('input',setRate);
+  city.addEventListener('change',()=>{night.value=''; setRate();});
   const options = Array.from(city.options);
   const normalize = value => value.toLocaleLowerCase('uk').replace(/['’ʼ]/g,'').trim();
   document.getElementById('tt-filter').addEventListener('input', event => {
     const term = normalize(event.target.value);
     const matches = options.slice(1).filter(option => normalize(option.text).includes(term));
+    night.value='';
     city.replaceChildren(options[0], ...matches);
     city.selectedIndex = matches.length === 1 ? 1 : 0;
     setRate();
@@ -453,7 +471,7 @@ if (currentForm) {
       const response = await fetch('/api/tourist-tax/calculate', {
         method:'POST', headers:{'Content-Type':'application/json'}, signal:request.signal,
         body:JSON.stringify({category, guests, days, ...(fields.rate.readOnly
-          ? {scenario:'city-2027', placeSlug:fields.city.value, lodging:fields.lodging.value}
+          ? {scenario:'city-2027', placeSlug:fields.city.value, lodging:fields.lodging.value, price:night.value.trim()}
           : {scenario:'manual-2027', rate})}),
       });
       if (!response.ok) throw Error();

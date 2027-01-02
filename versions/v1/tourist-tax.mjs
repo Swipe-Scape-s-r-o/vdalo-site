@@ -174,13 +174,19 @@ const localRate = place => rates2027[place?.katottgSettlementCode];
 const autoCount = [...localities.values()].filter(localRate).length;
 const lodgingNames = {hotel:'Готель', hostel:'Хостел', apartment:'Квартира', cottage:'Котедж', other:'Інше житло'};
 const percentLabel = points => String(points / 100).replace('.', ',');
-const sourceHref = row => 'https://tax.gov.ua/data/material/' + row.pdf + '.pdf#page=' + row.page;
+const sourceHref = row => row.url ?? 'https://tax.gov.ua/data/material/' + row.pdf + '.pdf#page=' + row.page;
 
-export function estimateCityTax({placeSlug, lodging, category, guests, days}) {
+export function estimateCityTax({placeSlug, lodging, category, guests, days, price}) {
   const place = localities.get(placeSlug);
   const row = localRate(place);
   if (!row || !Object.hasOwn(lodgingNames,lodging)) return {state:'RATE_UNAVAILABLE'};
-  const pair = row.all ?? row[lodging];
+  let pair = row.all ?? row[lodging];
+  if (row.bands) {
+    if (typeof price !== 'string' || !/^\d{1,7}(?:[.,]\d{1,2})?$/.test(price)) return {state:'PRICE_REQUIRED'};
+    const cents = parseAccommodationPriceCents(price.replace(',','.'));
+    if (!cents || row.ambiguous?.includes(cents)) return {state:'CHECK_PRICE'};
+    pair = row.bands.find(([max])=>cents <= max)?.slice(1);
+  }
   if (!pair) return {state:'RATE_UNAVAILABLE'};
   const rate = percentLabel(pair[category === 'domestic' ? 0 : 1]);
   const estimate = estimateCurrentTax({category, rate, guests, days});
@@ -200,17 +206,21 @@ function currentFields() {
     <select name="city" id="tt-city"><option value="">Ввести ставку вручну</option>${options.join('')}</select></div>
     <div class="tt-field tt-wide"><label for="tt-lodging">Тип житла</label>
     <select name="lodging" id="tt-lodging">${Object.entries(lodgingNames).map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</select></div>
-    <div class="tt-wide tt-rate-info" aria-live="polite"><span id="tt-hint"></span> <a id="tt-dps" target="_blank" rel="noopener" hidden>Додаток ДПС за 2027 рік (PDF)</a></div>`;
+    <div id="tt-price-box" class="tt-field tt-wide" hidden>
+      <label for="tt-night">Вартість проживання однієї особи за добу, грн</label>
+      <input id="tt-night" name="price" inputmode="decimal" maxlength="10" placeholder="Наприклад, 900" disabled>
+    </div>
+    <div class="tt-wide tt-rate-info" aria-live="polite"><span id="tt-hint"></span> <a id="tt-dps" target="_blank" rel="noopener" hidden>Джерело ставки</a></div>`;
 }
 
 function archiveNotice(canonical) {
   const place = localities.get(canonical.split('/')[2]);
   const row = localRate(place);
-  const rates = row ? Object.entries({all:'Усі типи житла',...lodgingNames}).filter(([id])=>row[id])
+  const rates = row?.bands ? 'Виберіть ціну за добу в калькуляторі' : row ? Object.entries({all:'Усі типи житла',...lodgingNames}).filter(([id])=>row[id])
     .map(([id,name])=>name+' ('+row[id].map(percentLabel).join('% / ')+'%)').join(', ') : '';
   return `<aside class="tt-year-note"><strong>Розрахунок на 2027 рік</strong>
     <p>База на 1 січня 2027 року становить ${baseLabel} грн. ${row
-      ? 'Ставки для внутрішнього та в’їзного туризму відповідно. '+rates+'. <a href="'+sourceHref(row)+'">Додаток ДПС (PDF)</a>.'
+      ? (row.bands ? 'Ставка залежить від ціни. ' : 'Внутрішній та в’їзний туризм відповідно. ')+rates+'. <a href="'+h(sourceHref(row))+'">'+h(row.label || 'Додаток ДПС (PDF)')+'</a>.'
       : 'Введіть чинну ставку з рішення ради вручну.'} Звірте умови на дату проживання. Нижче наведено архів за 2026 рік.</p>
     <a href="/tourist-tax/${place?'?city='+encodeURIComponent(place.slug):''}#tt-calculator">Розрахувати збір за 2027 рік</a></aside>`;
 }
@@ -219,7 +229,7 @@ function currentCalculator() {
   return `<section class="tt-calc-card" aria-labelledby="tt-current-title">
     <div class="tt-calc-heading"><p class="tt-eyebrow">2027 РІК</p>
     <h2 id="tt-current-title">Розрахуйте збір за ставкою громади</h2>
-    <p>Виберіть населений пункт та тип житла. Автоматичний розрахунок доступний для ${autoCount} із ${localities.size} населених пунктів принаймні для одного типу житла за даними ДПС станом на 25.09.2026. Звірте умови й пільги з рішенням ради на дату проживання. Якщо ставки різні, розрахуйте кожну групу окремо. Гостей зі звільненням не враховуйте.</p>
+    <p>Виберіть населений пункт та тип житла. Автоматичний розрахунок доступний для ${autoCount} із ${localities.size} населених пунктів принаймні для одного типу житла за рішеннями рад і зведенням ДПС від 25.09.2026. Якщо ціна змінюється, рахуйте доби з різними цінами окремо. Звірте умови й пільги з рішенням ради на дату проживання. Якщо ставки різні, розрахуйте кожну групу окремо. Гостей зі звільненням не враховуйте.</p>
     <p>Наприклад, за ставки 0,5% двоє гостей за три доби сплатять ${baseLabel} × 0,005 × 2 × 3 = 286,38 грн.</p>
     <a href="${h(currentBase.url)}" rel="noopener">База на 1 січня 2027 року, стаття 7</a></div>
     <form class="tt-calc" id="tt-current-form">

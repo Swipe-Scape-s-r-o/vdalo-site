@@ -39,13 +39,48 @@ test('2027 city quotes resolve rates on the server by place and lodging', () => 
   assert.equal(quote({days:366}).state,'INVALID_INPUT');
   const html = renderTouristTaxHub();
   assert.equal(html.match(/data-tax=/g).length,Object.keys(rates2027).length);
-  for(const [code,{pdf,page,...rates}] of Object.entries(rates2027)){
+  for(const [code,{pdf,page,url,label,bands,ambiguous,...rates}] of Object.entries(rates2027)){
     assert.match(code,/^UA\d{17}$/);
-    assert.match(pdf,/^000\/\d+\/\d+\/[a-f0-9_]+$/);
-    assert.ok(Number.isInteger(page) && page>0);
+    if(url) {
+      assert.equal(new URL(url).protocol, 'https:');
+      assert.ok(label);
+    } else {
+      assert.match(pdf,/^000\/\d+\/\d+\/[a-f0-9_]+$/);
+      assert.ok(Number.isInteger(page) && page>0);
+    }
+    if (bands) {
+      assert.equal(bands.at(-1)[0],999999999);
+      for(const [index,[max,domestic,inbound]] of bands.entries()){
+        assert.ok(max>(bands[index-1]?.[0]??0));
+        rates[index]=[domestic,inbound];
+      }
+    }
     assert.ok(Object.keys(rates).length);
     for(const [domestic,inbound] of Object.values(rates)){
       assert.ok(domestic>0 && domestic<=50 && inbound>0 && inbound<=500);
     }
   }
+});
+
+test('2027 municipal price bands use the cost per person and protect shared thresholds', () => {
+  const quote = (placeSlug,price,category='domestic',lodging='hotel') =>
+    estimateCityTax({placeSlug, lodging, price, category, days:1, guests:1, rate:'0'});
+  for(const [city,price,domestic,inbound] of [
+    ['ternopil','319,99','0,15','0,3'],['ternopil','320','0,25','0,5'],
+    ['dnipro','199.99','0,35','0,35'],['dnipro','200.01','0,5','0,5'],
+    ['dnipro','3000','0,5','0,5'],['dnipro','3000.01','0,5','1,5'],
+    ['zaporizhzhya','300','0,05','0,5'],['zaporizhzhya','600','0,25','1,5'],
+    ['zaporizhzhya','600,01','0,5','1,5'],['khmelnytskyy','1800','0,45','4,5'],
+    ['khmelnytskyy','1800.01','0,5','5'],['lutsk',undefined,'0,5','1,5'],
+    ['odesa',undefined,'0,5','1'],['shatsk',undefined,'0,5','0,5'],
+    ['truskavets',undefined,'0,2','0,2'],['yaremche',undefined,'0,5','0,5']
+  ]){
+    assert.equal(quote(city,price).rate,domestic,city);
+    assert.equal(quote(city,price,'inbound').rate,inbound,city);
+  }
+  assert.equal(quote('yaremche',undefined,'domestic','cottage').rate,'0,3');
+  for(const price of [0,null,'','200','200,00','-2','0','1.235','2e5','10000000'])
+    assert.notEqual(quote('dnipro',price).state,'CITY_ESTIMATE');
+  for(const price of ['300','600','900','1200','1500'])
+    assert.equal(quote('khmelnytskyy',price).state,'CHECK_PRICE');
 });
