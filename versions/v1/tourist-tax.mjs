@@ -218,11 +218,13 @@ function archiveNotice(canonical) {
   const place = localities.get(canonical.split('/')[2]);
   const row = localRate(place);
   const rates = row?.bands ? 'Виберіть ціну за добу в калькуляторі' : row ? Object.entries({all:'Усі типи житла',...lodgingNames}).filter(([id])=>row[id])
-    .map(([id,name])=>name+' ('+row[id].map(x=>x == null ? 'уточніть у раді' : percentLabel(x)+'%').join(' / ')+')').join(', ') : '';
+    .map(([id,name])=>name+' ('+row[id].map(x=>x == null ? 'дані уточнюються' : percentLabel(x)+'%').join(' / ')+')').join(', ') : '';
   return `<aside class="tt-year-note"><strong>Розрахунок на 2027 рік</strong>
     <p>База на 1 січня 2027 року становить ${baseLabel} грн. ${row
       ? (row.bands ? 'Ставка залежить від ціни. ' : 'Внутрішній та в’їзний туризм відповідно. ')+rates+'. <a href="'+h(sourceHref(row))+'">'+h(row.label || 'Додаток ДПС (PDF)')+'</a>.'
-      : 'Введіть чинну ставку з рішення ради вручну.'} Звірте умови на дату проживання. Нижче наведено архів за 2026 рік.</p>
+        + (!row.all && !row.bands && Object.keys(lodgingNames).some(id=>!row[id]) ? ' Дані уточнюються для інших типів житла.' : '')
+        + (row.ambiguous?.length ? ' Дані уточнюються для цін на межі діапазонів.' : '')
+      : (place ? '<strong>Дані уточнюються.</strong> ' : '') + 'Чинну ставку з рішення ради можна ввести вручну.'} Звірте умови на дату проживання. Нижче наведено архів за 2026 рік.</p>
     <a href="/tourist-tax/${place?'?city='+encodeURIComponent(place.slug):''}#tt-calculator">Розрахувати збір за 2027 рік</a></aside>`;
 }
 
