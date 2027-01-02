@@ -426,9 +426,11 @@ if (currentForm) {
       night.setCustomValidity(warning);
       if (!warning) pair = row.bands.find(([max])=>cents<=max)?.slice(1);
     }
-    const notice = !row && unconfirmed.get(city.value);
+    const notice = row?.label?.startsWith('Кутська рада') && category.value === 'inbound'
+      ? 'У Кутській громаді дані ради й ДПС про в’їзний туризм різняться. Уточніть ставку для свого типу житла й введіть її вручну.'
+      : !row && unconfirmed.get(city.value);
     source.hidden = !row && !notice;
-    if (notice) source.textContent = 'Зведення ДПС для Львівської області на 2027 рік';
+    if (!row && notice) source.textContent = 'Зведення ДПС для Львівської області на 2027 рік';
     if (row) source.href = row.url;
     else if (notice) source.href = 'https://tax.gov.ua/zakonodavstvo/podatki-ta-zbori/stavki-mistsevih-podatkiv-ta-zboriv/lvivska-oblast/zvedena-informatsiya-2027/';
     else source.removeAttribute('href');

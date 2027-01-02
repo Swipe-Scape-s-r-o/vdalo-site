@@ -58,7 +58,8 @@ test('2027 city quotes resolve rates on the server by place and lodging', () => 
     assert.ok(Object.keys(rates).length);
     for(const [domestic,inbound] of Object.values(rates)){
       assert.ok(domestic === null || (Number.isInteger(domestic) && domestic>0 && domestic<=50));
-      assert.ok(Number.isInteger(inbound) && inbound>0 && inbound<=500);
+      assert.ok(domestic !== null || inbound !== null);
+      assert.ok(inbound === null || (Number.isInteger(inbound) && inbound>0 && inbound<=500));
     }
   }
 });
@@ -113,6 +114,7 @@ test('2027 council decisions cover the listed settlements and respect lodging li
     [['kobyletska-polyana','kosivska-polyana'],'0,5','0,6'],
     [['nemyriv'],'0,5','1'],
     [['zdolbuniv'],'0,1','1'],
+    [['boratyn'],'0,5','1'],
     [['shepetivka'],'0,5','2'],
     [["tysmenytsya","klubivtsi"],'0,25','0,25'],
   ]) for (const slug of slugs) {
@@ -124,6 +126,13 @@ test('2027 council decisions cover the listed settlements and respect lodging li
   for (const slug of ['lviv','slavsko','hoholeve'])
     assert.equal(quote(slug,'inbound').state,'RATE_UNAVAILABLE',slug);
   assert.equal(quote('shyshaky','domestic','cottage').state,'RATE_UNAVAILABLE');
+  for (const slug of ['kuty','tyudiv','velykyy-rozhyn','malyy-rozhyn','roztoky-068659','stari-kuty']) {
+    for (const lodging of ['hotel','hostel','apartment','cottage']) {
+      assert.equal(quote(slug,'domestic',lodging).totalCents,'4773');
+      assert.equal(quote(slug,'inbound',lodging).state,'RATE_UNAVAILABLE');
+    }
+    assert.equal(quote(slug,'domestic','other').state,'RATE_UNAVAILABLE');
+  }
   assert.equal(quote('smila','domestic').state,'RATE_UNAVAILABLE');
   assert.equal(quote('smila','inbound').totalCents,'47730');
   assert.equal(quote('smila','inbound','hostel').state,'RATE_UNAVAILABLE');

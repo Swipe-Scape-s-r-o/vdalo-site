@@ -177,5 +177,9 @@ const decisions = [
   [["UA56060250010051586"], {"url":"https://zdgromada.gov.ua/wp-content/uploads/2024/04/410.-pro-vstanovlennya-turystychnogo-zboru.doc","label":"Здолбунівська рада, рішення №410, п. 1.2 (DOC)","all":[10,100]}],
   // Шепетівська територіальна громада
   [["UA68060330010023704"], {"url":"https://shepetivka-rada.gov.ua/wp-content/uploads/2021/07/14-Pro-mistsevi-podatki-ta-zbori-2022.pdf#page=26","label":"Шепетівська рада, рішення №14, додаток 8 (PDF)","all":[50,200]}],
+  // Кутська селищна ТГ
+  [["UA26100050010044811","UA26100050070043743","UA26100050020036916","UA26100050030056821","UA26100050040068659","UA26100050060091840"], {"url":"https://kuty-rada.gov.ua/wp-content/uploads/pro-vstanovlennya-turystychnogo-zboru-na-terytoriyi-kutskoyi-terytorialnoyi-gromady-kosivskogo-rajonu-ivano-frankivskoyi-oblasti.docx","label":"Кутська рада, рішення №73-8/2021, п. 1.1 (DOCX)","hotel":[50,null],"hostel":[50,null],"apartment":[50,null],"cottage":[50,null]}],
+  // Боратинська територіальна громада
+  [["UA07080030010027168"], {"url":"https://bortg.gov.ua/sites/bortg.gov.ua/files/inline-files/rishennya-turistichnogo-zboru-no13-7-vid-14.07.2022.pdf","label":"Боратинська рада, рішення №13/7, п. 2 (PDF)","all":[50,100]}],
 ];
 export const councilRates = Object.fromEntries(decisions.flatMap(([codes, rule])=>codes.map(code=>[code,rule])));
