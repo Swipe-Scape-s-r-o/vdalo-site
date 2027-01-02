@@ -104,3 +104,5 @@
 @media(max-width:560px){.tool-group-nav a{flex:1 1 11rem}.tool-quick-guide{padding:14px 16px}}
 @media print{.tool-quick-guide,.tool-group-nav{display:none!important}}
 @media(max-width:700px){.ds2 .tool-hub-page .tool-hero{min-height:0;padding:25px 22px}.tool-hub-page .tool-group-nav a{font-size:14px}}
+
+@media(max-width:355px){.ds2 .tool-page .tool-hero h1{font-size:clamp(30px,10.25vw,36px);line-height:1.08}}
