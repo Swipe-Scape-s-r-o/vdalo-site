@@ -465,7 +465,9 @@ if (currentForm) {
       }
       const amount = new Intl.NumberFormat('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(data.totalCents)/100);
       if (data.state === 'CITY_ESTIMATE') {
-        result.textContent = 'Орієнтовно ' + amount + ' грн за 2027 рік. ' + data.name + ', ' + data.minimumWage + ' грн × ' + rate + '% × ' + guests + ' ос. × ' + days + ' діб.';
+        const unit = {one:'доба', few:'доби', many:'діб'}[new Intl.PluralRules('uk-UA').select(days)];
+        const base = new Intl.NumberFormat('uk-UA').format(data.minimumWage);
+        result.textContent = 'Орієнтовно ' + amount + ' грн за 2027 рік. ' + data.name + ', ' + base + ' грн × ' + data.rate + '% × ' + guests + ' ос. × ' + days + ' ' + unit + '.';
         return;
       }
       result.textContent = 'Орієнтовна сума за 2027 рік за введеною ставкою: ' + amount + ' грн. Ставку громади не перевірено автоматично.';
