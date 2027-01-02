@@ -140,3 +140,15 @@ test('2027 council decisions cover the listed settlements and respect lodging li
   assert.equal(quote('sokilets','inbound').state,'RATE_UNAVAILABLE');
   assert.equal(quote('skole','inbound','cottage').totalCents,'23865');
 });
+
+import {renderTouristTaxCity as cityPage, renderTouristTaxBatch004Place as placePage} from '../versions/v1/tourist-tax.mjs';
+
+test('2027 pages distinguish missing and partial rates from the archive', () => {
+  const note = slug => (cityPage(slug) || placePage(slug)).match(/<aside class="tt-year-note">([\s\S]*?)<\/aside>/)[1];
+  for (const slug of ['lviv','slavsko','pechera','vasylkiv','novopokrovka']) {
+    assert.match(note(slug), /Дані уточнюються/);
+    assert.match(note(slug), /вручну/);
+  }
+  assert.match(note('kuty'), /0,5% \/ дані уточнюються/);
+  assert.doesNotMatch(note('boratyn'), /дані уточнюються/i);
+});
