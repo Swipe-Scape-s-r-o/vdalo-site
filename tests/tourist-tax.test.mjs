@@ -71,7 +71,7 @@ test('Kyiv page uses the official 2026 DPS rates and calculates within the verif
   assert.match(page,/<title>Туристичний збір у Києві 2026: ставки та калькулятор \| VDALO<\/title>/);
   assert.match(page,/34,59 грн/);
   assert.match(page,/86,47 грн/);
-  assert.match(page,/Наступна планова перевірка джерел: до 1 грудня 2026 року/);
+  assert.match(page,/Планова дата перегляду архівних джерел: до 1 грудня 2026 року/);
   const domestic=calculateTouristTax({placeSlug:'kyyiv',start:'2026-10-20',days:3,guestGroups:[{category:'domestic',guests:2}]});
   const inbound=calculateTouristTax({placeSlug:'kyyiv',start:'2026-10-20',days:2,guestGroups:[{category:'inbound',guests:2}]});
   const nextYear=calculateTouristTax({placeSlug:'kyyiv',start:'2027-01-01',days:1,guestGroups:[{category:'domestic',guests:1}]});
@@ -595,7 +595,7 @@ test('Berehove 2026 rate, geography, calculation period and page copy use the DP
   assert.equal(calculateTouristTax({placeSlug:'berehove',start:'2027-01-01',days:2,guestGroups:[{category:'domestic',guests:2}]}).state,'RATE_OUT_OF_PERIOD');
   const page=renderTouristTaxCity('berehove');
   assert.match(page,/Ставку звірено 14 жовтня 2026 року/);
-  assert.match(page,/Наступна планова перевірка джерел: до 1 грудня 2026 року/);
+  assert.match(page,/Планова дата перегляду архівних джерел: до 1 грудня 2026 року/);
   assert.match(page,/0,25%/);
 });
 

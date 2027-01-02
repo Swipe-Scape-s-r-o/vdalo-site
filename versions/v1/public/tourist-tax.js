@@ -289,6 +289,14 @@ if (calculatorForm && calculationOutput) {
     event.preventDefault();
     resetCalculation();
     const start = form.elements.start.value;
+    if (start && !start.startsWith('2026-')) {
+      output.textContent = 'Для архівного розрахунку виберіть дату 2026 року. ';
+      const link = document.createElement('a');
+      link.href = '/tourist-tax/#tt-calculator';
+      link.textContent = 'Розрахувати збір за 2027 рік';
+      output.append(link);
+      return;
+    }
     const days = Number(form.elements.days.value);
     const domesticGuests = Number(form.elements.domesticGuests.value);
     const inboundGuests = Number(form.elements.inboundGuests.value);
@@ -381,6 +389,88 @@ if (calculatorForm && calculationOutput) {
         calculationRequest = null;
         output.removeAttribute('aria-busy');
       }
+    }
+  });
+}
+
+const currentForm = document.getElementById('tt-current-form');
+if (currentForm) {
+  const result = document.getElementById('tt-current-result');
+  let pending;
+  const {city, lodging, rate, category} = currentForm.elements;
+  const source = document.getElementById('tt-dps');
+  const hint = document.getElementById('tt-hint');
+  function setRate() {
+    pending?.abort();
+    result.textContent = '';
+    const option = city.selectedOptions[0];
+    const row = JSON.parse(option.dataset.tax || 'null');
+    const pair = row?.all ?? row?.[lodging.value];
+    source.hidden = !row;
+    if (row) source.href = row.url;
+    else source.removeAttribute('href');
+    rate.readOnly = Boolean(pair);
+    rate.value = pair ? String(pair[category.value === 'domestic' ? 0 : 1]/100).replace('.', ',') : '';
+    hint.textContent = pair
+      ? 'Ставку підставлено за даними ДПС. Для іншої ставки оберіть ручне введення.'
+      : city.value ? 'Для цього місця й типу житла ставку не підтверджено. Введіть її з рішення ради. Відсутність даних не означає нульову ставку.'
+        : 'Введіть ставку з чинного рішення місцевої ради.';
+  }
+  for (const field of [city,lodging,category]) field.addEventListener('change',setRate);
+  const options = Array.from(city.options);
+  const normalize = value => value.toLocaleLowerCase('uk').replace(/['’ʼ]/g,'').trim();
+  document.getElementById('tt-filter').addEventListener('input', event => {
+    const term = normalize(event.target.value);
+    const matches = options.slice(1).filter(option => normalize(option.text).includes(term));
+    city.replaceChildren(options[0], ...matches);
+    city.selectedIndex = matches.length === 1 ? 1 : 0;
+    setRate();
+    if (!matches.length) hint.textContent = 'Нічого не знайдено. Уточніть назву або введіть ставку вручну.';
+    else if (term && matches.length > 1) hint.textContent = 'Знайдено варіантів: ' + matches.length + '. Виберіть населений пункт зі списку.';
+  });
+  const citySlug = new URLSearchParams(location.search).get('city');
+  if (citySlug) {
+    city.value = citySlug;
+    if (city.selectedIndex < 0) city.selectedIndex = 0;
+  }
+  setRate();
+
+  currentForm.addEventListener('input', () => {
+    pending?.abort();
+    result.textContent = '';
+  });
+  currentForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    pending?.abort();
+    const request = pending = new AbortController();
+    const fields = currentForm.elements;
+    const category = fields.category.value;
+    const rate = fields.rate.value.trim();
+    const guests = Number(fields.guests.value);
+    const days = Number(fields.days.value);
+    result.textContent = 'Розраховуємо…';
+    try {
+      const response = await fetch('/api/tourist-tax/calculate', {
+        method:'POST', headers:{'Content-Type':'application/json'}, signal:request.signal,
+        body:JSON.stringify({category, guests, days, ...(fields.rate.readOnly
+          ? {scenario:'city-2027', placeSlug:fields.city.value, lodging:fields.lodging.value}
+          : {scenario:'manual-2027', rate})}),
+      });
+      if (!response.ok) throw Error();
+      const data = await response.json();
+      if (request.signal.aborted) return;
+      if (data.state !== (fields.rate.readOnly ? 'CITY_ESTIMATE' : 'MANUAL_ESTIMATE')) {
+        result.textContent = 'Введіть ставку від 0 до ' + (category === 'domestic' ? '0,5' : '5') + '% з точністю до двох знаків після коми.';
+        return;
+      }
+      const amount = new Intl.NumberFormat('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(data.totalCents)/100);
+      if (data.state === 'CITY_ESTIMATE') {
+        result.textContent = 'Орієнтовно ' + amount + ' грн за 2027 рік. ' + data.name + ', ' + data.minimumWage + ' грн × ' + rate + '% × ' + guests + ' ос. × ' + days + ' діб.';
+        return;
+      }
+      result.textContent = 'Орієнтовна сума за 2027 рік за введеною ставкою: ' + amount + ' грн. Ставку громади не перевірено автоматично.';
+    } catch {
+      if (!request.signal.aborted) result.textContent = 'Розрахунок недоступний. Спробуйте ще раз.';
     }
   });
 }
