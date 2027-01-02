@@ -101,6 +101,14 @@ test('2027 council decisions cover the listed settlements and respect lodging li
     [["klevan"],'0,3','0,3'],
     [["horodok"],'0,5','0,5'],
     [["buky-cherkaska"],'0,5','0,5'],
+    [["verchany","vivnya","holobutiv","dobrivlyany-034601","dobryany","zhulyn","podorozhnye","sykhiv","slobidka","strilkiv","uhersko"],'0,5','1'],
+    [["kozelets","danivka","kalytyanske","karasynivka","lemeshi","mostyshche-050126"],'0,3','1'],
+    [["bolekhivtsi","bronytsya"],'0,5','3'],
+    [["shyshaky"],'0,5','3'],
+    [["khyriv","staryava","terlo"],'0,3','3'],
+    [["zazym-ya","rozhny","litky","litochky","pohreby","pukhivka"],'0,3','1'],
+    [["lityn"],'0,5','1'],
+    [["pochayiv"],'0,3','3'],
     [["tysmenytsya","klubivtsi"],'0,25','0,25'],
   ]) for (const slug of slugs) {
     assert.equal(quote(slug,'domestic').rate,domestic,slug);
@@ -108,5 +116,8 @@ test('2027 council decisions cover the listed settlements and respect lodging li
   }
   for(const slug of ['lviv','slavsko','volosyanka','bryukhovychi','tysmenytsya'])
     assert.equal(quote(slug,'domestic','cottage').state,'RATE_UNAVAILABLE',slug);
+  for (const slug of ['lviv','slavsko','hoholeve'])
+    assert.equal(quote(slug,'inbound').state,'RATE_UNAVAILABLE',slug);
+  assert.equal(quote('shyshaky','domestic','cottage').state,'RATE_UNAVAILABLE');
   assert.equal(quote('skole','inbound','cottage').totalCents,'23865');
 });

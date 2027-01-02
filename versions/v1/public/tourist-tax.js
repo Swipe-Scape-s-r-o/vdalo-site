@@ -404,8 +404,8 @@ if (currentForm) {
   const box = document.getElementById('tt-price-box');
   // A prior year's annex is not evidence that the same schedule applies in 2027.
   const unconfirmed = new Map([
-    [["bryukhovychi","vynnyky","volya-homuletska","dublyany","zarudtsi","zashkiv","malekhiv","mali-hrybovychi","ryasne-ruske","lviv"], 'Львівська громада. Ставки та цінові межі на 2027 рік не підтверджено. Уточніть ставку для вартості проживання однієї особи за добу й введіть її вручну.'],
-    [["volosyanka","tukhlya","khashchovanya","yalynkuvate","verkhnya-rozhanka","holovetsko","hrabovets","kalne","lavochne","lybokhora","nyzhnya-rozhanka","oporets","pshonets","ternavka","khitar","slavsko"], 'Славська громада. Ставку на 2027 рік не підтверджено. Уточніть її в селищній раді й введіть вручну.'],
+    [["bryukhovychi","vynnyky","volya-homuletska","dublyany","zarudtsi","zashkiv","malekhiv","mali-hrybovychi","ryasne-ruske","lviv"], 'Львівська громада. Ставки на 2027 рік не підтверджено. Уточніть у міській раді ставку за добу на одну особу, особливо для вартості 750 або 1 200 грн. Введіть перевірену ставку вручну.'],
+    [["volosyanka","tukhlya","khashchovanya","yalynkuvate","verkhnya-rozhanka","holovetsko","hrabovets","kalne","lavochne","lybokhora","nyzhnya-rozhanka","oporets","pshonets","ternavka","khitar","slavsko"], 'Славська громада. Ставку на 2027 рік не підтверджено. Уточніть у селищній раді, чи діє рішення №1805 для вашої адреси й типу житла. Введіть перевірену ставку вручну.'],
   ].flatMap(([slugs, note]) => slugs.map(slug => [slug, note])));
   function setRate() {
     pending?.abort();
