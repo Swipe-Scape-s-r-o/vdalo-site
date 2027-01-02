@@ -84,3 +84,29 @@ test('2027 municipal price bands use the cost per person and protect shared thre
   for(const price of ['300','600','900','1200','1500'])
     assert.equal(quote('khmelnytskyy',price).state,'CHECK_PRICE');
 });
+
+test('2027 council decisions cover the listed settlements and respect lodging limits', () => {
+  const quote = (placeSlug,category,lodging='hotel') =>
+    estimateCityTax({placeSlug,category,lodging,days:1,guests:1});
+  for (const [slugs,domestic,inbound] of [
+    [["strilky","babyno","busovysko","velyka-volosyanka","verkhniy-luzhok","vytsiv","halivka","hrozovo","dnistryk","lopushanka-khomyna","mshanets","nedilna","ploske-049063","rip-yana","smerechka","topilnytsya","tur-ye","yasenytsya-zamkova"],'0,2','1'],
+    [["verkhnye-synovydne","hrebeniv","dubyna","korostiv","urych","kam-yanka","korchyn","krushelnytsya","mezhybrody","nyzhnye-synovydne","pidhorodtsi","pobuk","sopit","tyshivnytsya","trukhaniv","yamelnytsya","skole"],'0,5','2,5'],
+    [["nadvirna","verkhniy-maydan","hvizd","lisna-tarnovytsya","loyeva","molodkiv","nazavyziv","strymba"],'0,5','2'],
+    [["lyutizh","novi-petrivtsi","stari-petrivtsi"],'0,5','5'],
+    [["velyatyno","vyshkovo","shayan"],'0,3','1'],
+    [["karpaty-selyshche","synyak","chynadiyovo","vilkhovytsya"],'0,5','5'],
+    [["zvenyhorodka"],'0,5','5'],
+    [["zolotonosha"],'0,3','1'],
+    [["illintsi"],'0,3','3'],
+    [["klevan"],'0,3','0,3'],
+    [["horodok"],'0,5','0,5'],
+    [["buky-cherkaska"],'0,5','0,5'],
+    [["tysmenytsya","klubivtsi"],'0,25','0,25'],
+  ]) for (const slug of slugs) {
+    assert.equal(quote(slug,'domestic').rate,domestic,slug);
+    assert.equal(quote(slug,'inbound').rate,inbound,slug);
+  }
+  for(const slug of ['lviv','slavsko','volosyanka','bryukhovychi','tysmenytsya'])
+    assert.equal(quote(slug,'domestic','cottage').state,'RATE_UNAVAILABLE',slug);
+  assert.equal(quote('skole','inbound','cottage').totalCents,'23865');
+});

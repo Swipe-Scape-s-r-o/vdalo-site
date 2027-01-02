@@ -402,6 +402,11 @@ if (currentForm) {
   const hint = document.getElementById('tt-hint');
   const night = document.getElementById('tt-night');
   const box = document.getElementById('tt-price-box');
+  // A prior year's annex is not evidence that the same schedule applies in 2027.
+  const unconfirmed = new Map([
+    [["bryukhovychi","vynnyky","volya-homuletska","dublyany","zarudtsi","zashkiv","malekhiv","mali-hrybovychi","ryasne-ruske","lviv"], 'Львівська громада. Ставки та цінові межі на 2027 рік не підтверджено. Уточніть ставку для вартості проживання однієї особи за добу й введіть її вручну.'],
+    [["volosyanka","tukhlya","khashchovanya","yalynkuvate","verkhnya-rozhanka","holovetsko","hrabovets","kalne","lavochne","lybokhora","nyzhnya-rozhanka","oporets","pshonets","ternavka","khitar","slavsko"], 'Славська громада. Ставку на 2027 рік не підтверджено. Уточніть її в селищній раді й введіть вручну.'],
+  ].flatMap(([slugs, note]) => slugs.map(slug => [slug, note])));
   function setRate() {
     pending?.abort();
     result.textContent = '';
@@ -421,12 +426,15 @@ if (currentForm) {
       night.setCustomValidity(warning);
       if (!warning) pair = row.bands.find(([max])=>cents<=max)?.slice(1);
     }
-    source.hidden = !row;
+    const notice = !row && unconfirmed.get(city.value);
+    source.hidden = !row && !notice;
+    if (notice) source.textContent = 'Зведення ДПС для Львівської області на 2027 рік';
     if (row) source.href = row.url;
+    else if (notice) source.href = 'https://tax.gov.ua/zakonodavstvo/podatki-ta-zbori/stavki-mistsevih-podatkiv-ta-zboriv/lvivska-oblast/zvedena-informatsiya-2027/';
     else source.removeAttribute('href');
     rate.readOnly = Boolean(pair || row?.bands);
     rate.value = pair ? String(pair[category.value === 'domestic' ? 0 : 1]/100).replace('.', ',') : '';
-    hint.textContent = night.validationMessage || (pair
+    hint.textContent = night.validationMessage || notice || (pair
       ? 'Ставку визначено за місцевим рішенням. Для іншої ставки оберіть ручне введення.'
       : city.value ? 'Для цього місця й типу житла ставку не підтверджено. Введіть її з рішення ради. Відсутність даних не означає нульову ставку.'
         : 'Введіть ставку з чинного рішення місцевої ради.');
