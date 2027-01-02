@@ -289,6 +289,14 @@ if (calculatorForm && calculationOutput) {
     event.preventDefault();
     resetCalculation();
     const start = form.elements.start.value;
+    if (start && !start.startsWith('2026-')) {
+      output.textContent = 'Для архівного розрахунку виберіть дату 2026 року. ';
+      const link = document.createElement('a');
+      link.href = '/tourist-tax/#tt-calculator';
+      link.textContent = 'Розрахувати збір за 2027 рік';
+      output.append(link);
+      return;
+    }
     const days = Number(form.elements.days.value);
     const domesticGuests = Number(form.elements.domesticGuests.value);
     const inboundGuests = Number(form.elements.inboundGuests.value);
@@ -381,6 +389,44 @@ if (calculatorForm && calculationOutput) {
         calculationRequest = null;
         output.removeAttribute('aria-busy');
       }
+    }
+  });
+}
+
+const currentForm = document.getElementById('tt-current-form');
+if (currentForm) {
+  const result = document.getElementById('tt-current-result');
+  let pending;
+  currentForm.addEventListener('input', () => {
+    pending?.abort();
+    result.textContent = '';
+  });
+  currentForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    pending?.abort();
+    const request = pending = new AbortController();
+    const fields = currentForm.elements;
+    const category = fields.category.value;
+    const rate = fields.rate.value.trim();
+    const guests = Number(fields.guests.value);
+    const days = Number(fields.days.value);
+    result.textContent = 'Розраховуємо…';
+    try {
+      const response = await fetch('/api/tourist-tax/calculate', {
+        method:'POST', headers:{'Content-Type':'application/json'}, signal:request.signal,
+        body:JSON.stringify({scenario:'manual-2027', category, rate, guests, days}),
+      });
+      if (!response.ok) throw Error();
+      const data = await response.json();
+      if (request.signal.aborted) return;
+      if (data.state !== 'MANUAL_ESTIMATE') {
+        result.textContent = 'Введіть ставку від 0 до ' + (category === 'domestic' ? '0,5' : '5') + '% з точністю до двох знаків після коми.';
+        return;
+      }
+      const amount = new Intl.NumberFormat('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(data.totalCents)/100);
+      result.textContent = 'Орієнтовна сума за 2027 рік за введеною ставкою: ' + amount + ' грн. Ставку громади не перевірено автоматично.';
+    } catch {
+      if (!request.signal.aborted) result.textContent = 'Розрахунок недоступний. Спробуйте ще раз.';
     }
   });
 }

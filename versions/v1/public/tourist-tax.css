@@ -54,3 +54,9 @@
 
 @media(max-width:520px){.tt-batch004-page .tt-city-hero h1{font-size:clamp(25px,calc(10vw - 7px),42px);line-height:1.1;text-wrap:balance;overflow-wrap:anywhere}}
 @media(max-width:520px){.tt-main:not(.tt-batch004-page) .tt-city-hero h1{font-size:clamp(30px,9.5vw,46px);line-height:1.08}}
+
+.tt-year-note{margin:20px 0;padding:18px 20px;border-radius:16px;background:#fff0f5;color:#39233e;font-size:16px;line-height:1.55}
+.tt-year-note p{margin:6px 0}
+.tt-year-note a,.tt-calc-heading a{color:#8b2855;text-underline-offset:3px}
+#tt-calculator{scroll-margin-top:24px}
+#tt-current-form .tt-result{grid-column:1/-1}
