@@ -60,3 +60,9 @@
 .tt-year-note a,.tt-calc-heading a{color:#8b2855;text-underline-offset:3px}
 #tt-calculator{scroll-margin-top:24px}
 #tt-current-form .tt-result{grid-column:1/-1}
+#tt-current-form .tt-wide{grid-column:1/-1;min-width:0}
+#tt-current-form select{min-width:0;max-width:100%;width:100%;text-overflow:ellipsis}
+#tt-current-form input[readonly]{background:#f7edf5;color:#39233e;font-weight:700}
+.tt-rate-info{font-size:15px;line-height:1.55}
+.tt-rate-info a{color:inherit;text-underline-offset:3px}
+.tt-rate-info a[hidden]{display:none}
