@@ -66,3 +66,5 @@
 .tt-rate-info{font-size:15px;line-height:1.55}
 .tt-rate-info a{color:inherit;text-underline-offset:3px}
 .tt-rate-info a[hidden]{display:none}
+
+#tt-price-box[hidden]{display:none}
