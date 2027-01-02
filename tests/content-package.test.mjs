@@ -50,6 +50,7 @@ test('every existing form preserves its action, fields, required constraints and
   // Keep the original form contracts apart from intentionally added forms.
   const addedPricingForms=['data-price-selection','data-price-request'];
   const withoutOffer=editElements(withoutSiteOffer(html),node=>node.tag==='form'&&(
+   (page.route==='/tourist-tax/'&&node.attrs.id==='tt-current-form')||
    addedPricingForms.some(attribute=>Object.hasOwn(node.attrs,attribute))||
    (page.route==='/blog'&&node.attrs.class==='blog-search'&&node.attrs.action==='/blog'&&node.attrs.method==='get')||
    (page.route==='/'&&node.attrs['data-form-variant']==='homepage-faq')
